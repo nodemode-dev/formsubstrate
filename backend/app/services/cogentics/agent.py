@@ -5,7 +5,7 @@ import subprocess
 from pathlib import Path
 from typing import Any, Awaitable, Callable, Optional
 
-from app.core import workspace_root as ws
+from app.core import proctree, workspace_root as ws
 from app.services.cogentics import checkpoints, usage
 from app.services.cogentics.llm import Client
 from app.services.cogentics.paths import root as ws_root, safe_target
@@ -49,8 +49,18 @@ def write_file(path: str, content: str) -> dict:
 
 
 def run_shell(command: str, timeout: int = 60) -> dict:
-    proc = subprocess.run(command, shell=True, cwd=str(ws_root()), capture_output=True, text=True, timeout=timeout)
-    return {"returncode": proc.returncode, "stdout": proc.stdout[-20_000:], "stderr": proc.stderr[-20_000:]}
+    proc = subprocess.Popen(command, shell=True, cwd=str(ws_root()), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, **proctree.group_kwargs())
+    try:
+        stdout, stderr = proc.communicate(timeout=timeout)
+    except BaseException:
+        proctree.kill_tree(proc.pid)
+        proc.kill()
+        try:
+            proc.communicate(timeout=proctree.DRAIN_TIMEOUT)
+        except subprocess.TimeoutExpired:
+            proc.wait()
+        raise
+    return {"returncode": proc.returncode, "stdout": stdout[-20_000:], "stderr": stderr[-20_000:]}
 
 
 def _obj(props: dict, required: list[str]) -> dict:

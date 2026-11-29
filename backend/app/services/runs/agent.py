@@ -3,7 +3,7 @@ import json
 import os
 from typing import Awaitable, Callable
 
-from app.core import workspace_root as ws
+from app.core import winshim, workspace_root as ws
 from app.core.binres import agent_argv, agent_env, find_agent
 from app.services.runs import worktree
 
@@ -81,8 +81,12 @@ async def _run_claude(*, role: str, task: str, context: str, cfg: dict, evaluato
     except worktree.WorktreeError as err:
         raise AgentError(str(err)[:400])
     env = await asyncio.to_thread(agent_env, env, exe)
+    try:
+        spawn = agent_argv([*argv, *extra], env)
+    except winshim.Refused as err:
+        raise AgentError(str(err))
     proc = await asyncio.create_subprocess_exec(
-        *agent_argv([*argv, *extra]), cwd=cwd, env=env, stdin=asyncio.subprocess.PIPE,
+        *spawn, cwd=cwd, env=env, stdin=asyncio.subprocess.PIPE,
         stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE, limit=LINE_LIMIT)
     procs.add(proc)
     state = {"text": "", "final": None, "error": None, "streamed": False}
