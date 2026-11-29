@@ -3,6 +3,7 @@ import atexit
 import json
 import os
 import shlex
+import shutil
 from dataclasses import dataclass, field
 from typing import Any, Optional
 from urllib.parse import urlsplit
@@ -10,7 +11,7 @@ from urllib.parse import urlsplit
 import httpx
 import keyring
 
-from app.core import config
+from app.core import config, winshim
 from app.core import workspace_root as ws
 from app.services.library import activity
 from app.services.library.paths import atomic_write, clean_name, library_dir
@@ -19,7 +20,8 @@ from app.services.library.registry import Tool, tools
 PROTOCOL = "2024-11-05"
 SERVICE = "formsubstrate"
 FILE = "mcp-servers.json"
-ENV_ALLOW = frozenset({"PATH", "HOME", "LANG", "TMPDIR", "USER", "SHELL", "TERM", "SYSTEMROOT", "USERPROFILE", "APPDATA", "TEMP", "TMP"})
+ENV_ALLOW = frozenset({"PATH", "HOME", "LANG", "TMPDIR", "USER", "SHELL", "TERM", "SYSTEMROOT", "USERPROFILE", "APPDATA", "TEMP", "TMP",
+                       "PATHEXT", "LOCALAPPDATA", "PROGRAMDATA", "PROGRAMFILES", "PROGRAMFILES(X86)", "SYSTEMDRIVE", "COMSPEC", "WINDIR"})
 RESULT_MAX = 20000
 DETAIL_MAX = 300
 
@@ -36,9 +38,26 @@ def redact_url(url: str) -> str:
     return f"{parts.scheme}://{parts.hostname}{port}{tail}"
 
 
+def split_command(command: str, windows: bool | None = None) -> list[str]:
+    if not (os.name == "nt" if windows is None else windows):
+        return shlex.split(command)
+    words = shlex.split(command, posix=False)
+    return [word[1:-1] if len(word) >= 2 and word[0] == word[-1] == '"' else word for word in words]
+
+
+def stdio_argv(command: str, env: dict | None = None, windows: bool | None = None) -> list[str]:
+    argv = split_command(command, windows)
+    if not argv or not (os.name == "nt" if windows is None else windows):
+        return argv
+    path = (env if env is not None else os.environ).get("PATH")
+    program = shutil.which(argv[0], path=path) or argv[0]
+    words = [program, *argv[1:]]
+    return winshim.batch_argv(words, env) if winshim.is_batch(program) else words
+
+
 def redact_command(command: str) -> str:
     try:
-        argv = shlex.split(command)
+        argv = split_command(command)
     except ValueError:
         return ""
     if not argv:
@@ -83,8 +102,8 @@ class _StdioSession:
         self._lock = asyncio.Lock()
 
     async def start(self) -> None:
-        argv = shlex.split(self.command)
         env = {k: v for k, v in os.environ.items() if (k in ENV_ALLOW or k.startswith("LC_") or k in self.env_names) and not k.startswith("FORMSUBSTRATE_")}
+        argv = stdio_argv(self.command, env)
         cwd = ws.current() or os.path.expanduser("~")
         self.proc = await asyncio.create_subprocess_exec(*argv, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL, env=env, cwd=cwd)
 
@@ -321,7 +340,11 @@ class McpClientManager:
                 continue
             key = f"user-{cfg.name}"
             if cfg.transport == "stdio":
-                argv = shlex.split(cfg.command)
+                try:
+                    argv = stdio_argv(cfg.command)
+                except ValueError as error:
+                    notes.append(f"the MCP server {cfg.name} is not written into a session file: {error}")
+                    continue
                 if argv:
                     entries[key] = {"command": argv[0], "args": argv[1:]}
             elif cfg.header_names:
