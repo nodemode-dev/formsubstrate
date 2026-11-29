@@ -1,4 +1,5 @@
 import asyncio
+import contextlib
 import os
 import re
 import secrets
@@ -174,6 +175,12 @@ async def start_clone(url_raw: object, dest_raw: object, folder_raw: object) -> 
     if sum(1 for j in _jobs.values() if j["state"] == "running") >= CLONE_MAX_RUNNING:
         raise Refused(429, "too many clones are running; wait for one to finish")
     git = gitops._git_bin()
+    try:
+        os.mkdir(target)
+    except FileExistsError:
+        raise Refused(409, f"{name} already exists in the destination folder")
+    except OSError as err:
+        raise Refused(400, f"the destination folder cannot be written: {err.strerror or err}")
     job = {"id": secrets.token_hex(8), "kind": "clone", "state": "running", "progress": 0.0, "message": "Starting", "path": target, "name": name, "error": "", "finished": 0.0, "cancel": False, "proc": None, "task": None}
     _jobs[job["id"]] = job
     job["task"] = asyncio.create_task(_run_clone(job, git, url, dest, target))
@@ -230,7 +237,6 @@ async def _run_clone(job: dict, git: str, url: str, dest: str, target: str) -> N
     argv = [git, "-c", "protocol.allow=never", "-c", "protocol.https.allow=always", "-c", "protocol.ssh.allow=always", "-c", "core.askPass=", "clone", "--progress", "--", url, target]
     tail: list[str] = []
     proc = None
-    owned = not os.path.lexists(target)
     try:
         env = gitops._env(await _git_env(git, dest))
         proc = await asyncio.create_subprocess_exec(*argv, cwd=dest, env=env, stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.PIPE, start_new_session=os.name == "posix")
@@ -249,26 +255,21 @@ async def _run_clone(job: dict, git: str, url: str, dest: str, target: str) -> N
     except asyncio.CancelledError:
         if proc is not None and proc.returncode is None:
             await asyncio.shield(gitops._reap(proc))
-        if owned:
-            await asyncio.shield(asyncio.to_thread(_drop_partial, target))
+        await asyncio.shield(asyncio.to_thread(_drop_partial, target))
         _finish(job, "cancelled", "cancelled")
         raise
     except (OSError, gitops.Refused) as err:
-        if owned:
-            await asyncio.to_thread(_drop_partial, target)
+        await asyncio.to_thread(_drop_partial, target)
         _finish(job, "failed", f"git could not be started: {err}")
         return
     if job["cancel"]:
-        if owned:
-            await asyncio.to_thread(_drop_partial, target)
+        await asyncio.to_thread(_drop_partial, target)
         _finish(job, "cancelled", "cancelled")
     elif timed_out:
-        if owned:
-            await asyncio.to_thread(_drop_partial, target)
+        await asyncio.to_thread(_drop_partial, target)
         _finish(job, "failed", "the clone took longer than 15 minutes and was stopped")
     elif code != 0:
-        if owned:
-            await asyncio.to_thread(_drop_partial, target)
+        await asyncio.to_thread(_drop_partial, target)
         message = next((line for line in reversed(tail) if line.startswith(("fatal", "error", "remote"))), tail[-1] if tail else "git clone failed")
         _finish(job, "failed", message)
     else:
@@ -304,6 +305,10 @@ async def shutdown() -> None:
         task.cancel()
     if tasks:
         await asyncio.gather(*tasks, return_exceptions=True)
+    for job in running:
+        if job["state"] == "running":
+            with contextlib.suppress(OSError):
+                os.rmdir(job["path"])
 
 
 def _bindable(port: int) -> bool:
