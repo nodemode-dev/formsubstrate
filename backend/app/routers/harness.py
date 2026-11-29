@@ -17,9 +17,11 @@ NEVER_IMPORT = ("runs", "cogentics")
 NEEDS_TRUST = ("plugins",)
 
 
-def _group(path: str) -> str:
-    parts = path.split("/")
-    return parts[1] if len(parts) >= 3 else ""
+def _group(real: str) -> str | None:
+    parts = os.path.relpath(real, ws.real_root()).split(os.sep)
+    if not parts or parts[0].lower() != ROOT:
+        return None
+    return parts[1].lower() if len(parts) >= 3 else ""
 
 
 def _tree() -> tuple[str, list[str]]:
@@ -101,8 +103,11 @@ def _plan(body: Harness, trust: bool) -> tuple[list[dict], list[tuple[str, str]]
             real, _ = ws.resolve(path, write=True)
         except ws.Refused as e:
             raise HTTPException(status_code=e.status, detail=e.detail)
-        group = _group(path)
-        entry = {"path": path, "group": group, "bytes": size, "action": "overwrite" if os.path.exists(real) else "write", "reason": ""}
+        group = _group(real)
+        if group is None:
+            manifest.append({"path": path, "group": "", "bytes": 0, "action": "skip", "reason": "outside .formsubstrate"})
+            continue
+        entry ={"path": path, "group": group, "bytes": size, "action": "overwrite" if os.path.exists(real) else "write", "reason": ""}
         if group in NEVER_IMPORT:
             entry.update(action="skip", reason="run records and agent logs are never imported")
         elif group in NEEDS_TRUST and not trust:
