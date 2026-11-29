@@ -17,7 +17,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel, Field
 
-from app.core import binres, config, workspace_root
+from app.core import binres, config, winshim, workspace_root
 from app.core.local_guard import WINDOW_TOKEN, require_window
 from app.services import formnet, ptyhost_client
 from app.services.ptyhost_client import PtyHostError, PtyHostMissing
@@ -57,8 +57,11 @@ def owned_argv(argv: list[str]) -> list[str]:
     if not os.path.isabs(program) or not os.path.isfile(program):
         raise HTTPException(400, "the command must be the absolute path of an existing program")
     if sys.platform == "win32":
-        if program.lower().endswith((".bat", ".cmd")):
-            return [os.environ.get("COMSPEC") or "cmd.exe", "/c", *argv]
+        if winshim.is_batch(program):
+            try:
+                return winshim.batch_argv(argv)
+            except winshim.Refused as exc:
+                raise HTTPException(400, str(exc)) from exc
         return argv
     if not os.access(program, os.X_OK):
         raise HTTPException(400, "that program is not executable")
@@ -374,8 +377,12 @@ async def launch(
         env.update(await asyncio.to_thread(formnet.terminal_env, env))
         if env_extra:
             env.update(env_extra)
+        try:
+            spawn = binres.agent_argv(argv, env) if agent else argv
+        except winshim.Refused as exc:
+            raise HTTPException(400, str(exc)) from exc
         await client.request(
-            {"op": "spawn", "id": tid, "cwd": cwd, "argv": binres.agent_argv(argv) if agent else argv, "env": env, "cols": cols, "rows": rows,
+            {"op": "spawn", "id": tid, "cwd": cwd, "argv": spawn, "env": env, "cols": cols, "rows": rows,
              "meta": {"title": label, "kind": kind, "sessionId": session_id}},
             ("spawned",),
         )

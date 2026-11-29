@@ -51,10 +51,16 @@ def agent_env(env: dict[str, str], path: str | None = None) -> dict[str, str]:
     return agent_lookup.child_env(path, base=env, shell_timeout=SHELL_WAIT, keep=kept)
 
 
-def agent_argv(argv: list[str]) -> list[str]:
+def agent_argv(argv: list[str], env: dict | None = None) -> list[str]:
+    from app.core import winshim
     from app.services import agent_lookup
 
-    return agent_lookup.start_argv(argv) if agent_lookup.windows() else list(argv)
+    if not agent_lookup.windows():
+        return list(argv)
+    words = [str(word) for word in argv]
+    if words and winshim.is_batch(words[0]):
+        return winshim.batch_argv(words, env)
+    return agent_lookup.start_argv(words, env)
 
 
 def warm() -> None:
