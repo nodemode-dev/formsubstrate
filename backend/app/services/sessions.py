@@ -238,8 +238,8 @@ def new_id() -> str:
             return value
 
 
-async def _run(argv: list[str], cwd: str | None = None, timeout: int = GIT_TIMEOUT) -> tuple[int, str, str]:
-    proc = await asyncio.create_subprocess_exec(*argv, cwd=cwd, stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
+async def _run(argv: list[str], cwd: str | None = None, timeout: int = GIT_TIMEOUT, env: dict | None = None) -> tuple[int, str, str]:
+    proc = await asyncio.create_subprocess_exec(*argv, cwd=cwd, env=env, stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
     try:
         out, err = await asyncio.wait_for(proc.communicate(), timeout)
     except asyncio.TimeoutError:
@@ -915,7 +915,7 @@ async def resume(session_id: str) -> dict:
 
 
 async def _dirty(path: str) -> list[str]:
-    code, out, err = await _run([_git(), *gitsafe.flags(await gitops._repo_configs(path)), "status", "--porcelain"], cwd=path)
+    code, out, err = await _run([_git(), "status", "--porcelain"], cwd=path, env=gitsafe.child_env(await gitops._repo_configs(path)))
     if code != 0:
         raise Refused(409, "could not read the worktree status: " + (err.strip() or "unknown error"))
     return [line for line in out.splitlines() if line.strip()]

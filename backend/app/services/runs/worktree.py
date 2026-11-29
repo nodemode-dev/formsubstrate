@@ -198,7 +198,7 @@ async def discard(run_id: str) -> None:
     path = entry.get("worktree") if isinstance(entry, dict) else None
     gates.close_session(sid)
     if isinstance(path, str) and os.path.isdir(path):
-        code, out, _ = await sv._run([sv._git(), *gitsafe.flags(await gitops._repo_configs(path)), "status", "--porcelain"], cwd=path)
+        code, out, _ = await sv._run([sv._git(), "status", "--porcelain"], cwd=path, env=gitsafe.child_env(await gitops._repo_configs(path)))
         if code != 0 or out.strip():
             KEPT.add(run_id)
             return

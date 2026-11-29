@@ -142,16 +142,16 @@ def _clip(text: str, size: int = ERR_MAX) -> str:
 async def _repo_configs(root: str) -> list[str]:
     if trust.is_trusted():
         return list(gitsafe.BASE)
-    code, out, _ = await _exec(gitsafe.query_argv(_git_bin()), root, timeout=gitsafe.LOOKUP_TIMEOUT)
-    return [*gitsafe.BASE, *gitsafe.overrides(_text(out))]
+    return await asyncio.to_thread(gitsafe.repo_configs, _git_bin(), root, _env())
 
 
 async def run(root: str, args: list[str], configs: list[str] | None = None, env: dict | None = None, stdin: bytes | None = None, timeout: int = GIT_TIMEOUT) -> tuple[int, str, str]:
     argv = [_git_bin(), "-c", "core.quotepath=off"]
-    for entry in [*await _repo_configs(root), *(configs or [])]:
+    for entry in configs or []:
         argv += ["-c", entry]
     argv += args
-    code, out, err = await _exec(argv, root, env, stdin, timeout)
+    safe = gitsafe.config_env(await _repo_configs(root), _env(env))
+    code, out, err = await _exec(argv, root, {**(env or {}), **safe}, stdin, timeout)
     return code, _text(out), _text(err)
 
 

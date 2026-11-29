@@ -151,7 +151,7 @@ def _git_summary(root: str) -> dict:
         return {"branch": None, "changed": 0}
     try:
         configs = gitsafe.BASE if trust.is_trusted(root) else gitsafe.repo_configs(git, root)
-        result = subprocess.run([git, *gitsafe.flags(configs), "status", "--porcelain", "-b", "-uno"], cwd=root, capture_output=True, text=True, timeout=2, check=False)
+        result = subprocess.run([git, "status", "--porcelain", "-b", "-uno"], cwd=root, env=gitsafe.child_env(configs), stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=2, check=False)
     except (OSError, subprocess.SubprocessError):
         return {"branch": None, "changed": 0}
     if result.returncode != 0:
