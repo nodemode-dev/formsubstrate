@@ -4,7 +4,7 @@ import json
 import os
 from typing import Any
 
-from app.core import workspace_root as ws
+from app.core import proctree, workspace_root as ws
 
 LIST_MAX = 500
 READ_MAX = 200_000
@@ -79,17 +79,28 @@ def _write(path: str, content: str) -> dict:
     return {"written": rel, "bytes": len(content.encode("utf-8"))}
 
 
+def _stop(proc: asyncio.subprocess.Process) -> None:
+    proctree.kill_tree(proc.pid)
+    try:
+        proc.kill()
+    except ProcessLookupError:
+        pass
+
+
 async def _shell(command: str) -> dict:
     base = ws.real_root()
     proc = await asyncio.create_subprocess_shell(
         command, cwd=base, stdin=asyncio.subprocess.DEVNULL,
-        stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT)
+        stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT, **proctree.group_kwargs())
     try:
         out, _ = await asyncio.wait_for(proc.communicate(), SHELL_TIMEOUT)
     except asyncio.TimeoutError:
-        proc.kill()
+        await asyncio.to_thread(_stop, proc)
         await proc.wait()
         return {"error": f"timed out after {SHELL_TIMEOUT}s"}
+    except BaseException:
+        await asyncio.shield(asyncio.to_thread(_stop, proc))
+        raise
     return {"exit": proc.returncode, "output": out.decode("utf-8", "replace")[-SHELL_OUT:]}
 
 
