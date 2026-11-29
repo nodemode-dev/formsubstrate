@@ -5,8 +5,8 @@ import os
 from pathlib import Path
 from typing import Any, Optional
 
-from app.core import config
-from app.services import gates
+from app.core import config, gitsafe
+from app.services import gates, gitops
 from app.services import sessions as sv
 
 REGISTRY_NAME = "run-worktrees.json"
@@ -198,7 +198,7 @@ async def discard(run_id: str) -> None:
     path = entry.get("worktree") if isinstance(entry, dict) else None
     gates.close_session(sid)
     if isinstance(path, str) and os.path.isdir(path):
-        code, out, _ = await sv._run([sv._git(), "status", "--porcelain"], cwd=path)
+        code, out, _ = await sv._run([sv._git(), *gitsafe.flags(await gitops._repo_configs(path)), "status", "--porcelain"], cwd=path)
         if code != 0 or out.strip():
             KEPT.add(run_id)
             return
