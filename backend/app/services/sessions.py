@@ -12,7 +12,7 @@ import threading
 from datetime import datetime, timezone
 from pathlib import Path
 
-from app.core import config, gitsafe, workspace_root as ws
+from app.core import config, gitsafe, trust, workspace_root as ws
 from app.core.binres import find_agent, find_bin
 from app.services import agent_programs
 from app.services import formslot as formslot_service
@@ -697,6 +697,8 @@ def _discover_claude_session(item: dict) -> None:
 
 
 async def prepare_worktree(root: str, base: str, tag: str, branch: str) -> tuple[str, str, Path, list[str]]:
+    if not trust.is_trusted(root):
+        raise Refused(403, "trust this workspace before starting an agent session (File > Trust This Workspace); making its worktree runs the repository's own checkout programs")
     top, name = await _repo_of(root)
     git = _git()
     code, _, err = await _run([git, "rev-parse", "--verify", "--quiet", f"{base}^{{commit}}"], cwd=top)

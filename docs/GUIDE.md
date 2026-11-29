@@ -42,12 +42,14 @@ Trusting a workspace lets Substrate:
 - start language servers and debug adapters that live inside the project, and any custom language server you added in Preferences;
 - read the project's debug launch file (`.formsubstrate/launch.json`);
 - list and run the project's tasks (the task file and the scripts in `package.json`);
+- start agent sessions, because making a session's worktree checks out the project with its own settings and hooks;
+- run the project's own git hooks (such as `pre-commit`, `commit-msg` or `post-merge`) when Substrate commits, merges, switches branches or makes a worktree;
 - run Studio graphs through Claude, and graphs that contain tool nodes (the simulator without tool nodes needs no trust);
 - let Cogentics channels run agent turns;
 - let triggers start recipes;
 - load plugins from the project's `.formsubstrate/plugins` folder (bundled plugins load without trust).
 
-Without trust you can still edit, search, review and commit.
+Without trust you can still edit, search, review and commit. Commits and merges Substrate makes in a workspace you have not trusted skip the project's own git hooks; once you trust it, they run as usual.
 
 ## Editing, search, palette, previews, split and panels
 
@@ -73,7 +75,7 @@ For real agent work, use Agents > New Claude Code Session (`Shift+Ctrl+A`). Give
 - **Interactive** opens a Claude Code terminal in the dock.
 - **Headless** runs a prompt you type and streams the transcript. It has no person to approve each tool, so the permission mode you pick matters: the default is Accept edits, which lets it change files inside its own worktree only. Bash and other tools are denied. Change the default under Preferences > Agents.
 
-Either way the session gets its own git worktree and branch. Your own working copy is never touched. The Sessions section on the left and Agents > Agent Sessions list them, and Home groups them by state. Sessions get Substrate's MCP server, formMCP and formslot through a `.formsubstrate/mcp.json` in their worktree.
+Either way the session gets its own git worktree and branch. Your own working copy is never touched. A session starts only in a trusted workspace; until you trust it, New Session says so and makes no worktree. The Sessions section on the left and Agents > Agent Sessions list them, and Home groups them by state. Sessions get Substrate's MCP server, formMCP and formslot through a `.formsubstrate/mcp.json` in their worktree.
 
 **Other agent programs.** The New Session dialog has an Agent field with four programs: Claude Code, Codex, Cursor and Antigravity. Each row shows where the program was found and its version, or the install line when it was not found; a program that was not found cannot be picked. Substrate never installs one. If a program is installed where Substrate does not look, give its path under Preferences > Agents > Agent programs. Every session gets its own worktree, branch and terminal whichever program runs it, and its row in the Sessions list names the program when it is not Claude Code. What differs:
 

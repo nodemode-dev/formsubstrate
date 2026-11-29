@@ -139,10 +139,19 @@ def _clip(text: str, size: int = ERR_MAX) -> str:
     return "\n".join(lines).strip()[:size]
 
 
+def _own_hooks() -> str:
+    try:
+        return str(ensure_hooks())
+    except OSError:
+        logging.getLogger("formsubstrate").warning("the commit-msg hook folder could not be written; git runs with no hooks", exc_info=True)
+        return str(config.data_dir() / HOOKS_NAME)
+
+
 async def _repo_configs(root: str) -> list[str]:
     if trust.is_trusted():
         return list(gitsafe.BASE)
-    return await asyncio.to_thread(gitsafe.repo_configs, _git_bin(), root, _env())
+    found = await asyncio.to_thread(gitsafe.repo_configs, _git_bin(), root, _env())
+    return [*found, f"core.hooksPath={await asyncio.to_thread(_own_hooks)}"]
 
 
 async def run(root: str, args: list[str], configs: list[str] | None = None, env: dict | None = None, stdin: bytes | None = None, timeout: int = GIT_TIMEOUT) -> tuple[int, str, str]:
