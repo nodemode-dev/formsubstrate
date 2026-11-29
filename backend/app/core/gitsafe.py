@@ -19,7 +19,7 @@ def flags(configs: list[str]) -> list[str]:
     return [word for entry in configs for word in ("-c", entry)]
 
 
-def config_env(configs: list[str], base: dict | None = None) -> dict[str, str]:
+def config_env(configs: list[str | tuple[str, str]], base: dict | None = None) -> dict[str, str]:
     current = os.environ if base is None else base
     try:
         start = max(0, int(current.get("GIT_CONFIG_COUNT") or 0))
@@ -27,14 +27,19 @@ def config_env(configs: list[str], base: dict | None = None) -> dict[str, str]:
         start = 0
     extra: dict[str, str] = {}
     for at, entry in enumerate(configs, start):
-        key, _, value = entry.rpartition("=")
+        key, value = entry if isinstance(entry, tuple) else _split(entry)
         extra[f"GIT_CONFIG_KEY_{at}"] = key
         extra[f"GIT_CONFIG_VALUE_{at}"] = value
     extra["GIT_CONFIG_COUNT"] = str(start + len(configs))
     return extra
 
 
-def child_env(configs: list[str], base: dict | None = None) -> dict[str, str]:
+def _split(entry: str) -> tuple[str, str]:
+    key, _, value = entry.rpartition("=")
+    return key, value
+
+
+def child_env(configs: list[str | tuple[str, str]], base: dict | None = None) -> dict[str, str]:
     current = dict(os.environ if base is None else base)
     return {**current, **config_env(configs, current)}
 
