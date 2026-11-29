@@ -379,4 +379,5 @@ export const fr: Record<string, string> = {
   'This workspace must be trusted before its tasks can run. Use File > Trust This Workspace.': 'Cet espace de travail doit être approuvé avant que ses tâches puissent s’exécuter. Utilisez Fichier > Faire confiance à cet espace de travail.',
   'answering': 'répond', 'build task': 'tâche de build', 'default build task': 'tâche de build par défaut', 'does not start': 'ne démarre pas', 'not answering': 'ne répond pas',
   'running': 'en cours d’exécution', 'test task': 'tâche de test', 'this shortcut belongs to': 'ce raccourci appartient à', '{n} problem': '{n} problème', '{n} problems': '{n} problèmes',
+  'Third-party notices': 'Mentions des tiers', 'The licence texts of the third-party software that ships with Substrate. THIRD-PARTY-NOTICES.txt beside the app holds the same text.': 'Les textes de licence des logiciels tiers fournis avec Substrate. Le fichier THIRD-PARTY-NOTICES.txt à côté de l’app contient le même texte.',
 };

@@ -3,8 +3,9 @@ import json
 import os
 from typing import Awaitable, Callable
 
-from app.core import winshim, workspace_root as ws
+from app.core import workspace_root as ws
 from app.core.binres import agent_argv, agent_env, find_agent
+from app.services.agent_lookup import CommandLineRefused
 from app.services.runs import worktree
 
 Emit = Callable[[str, str | None], Awaitable[None]]
@@ -83,7 +84,7 @@ async def _run_claude(*, role: str, task: str, context: str, cfg: dict, evaluato
     env = await asyncio.to_thread(agent_env, env, exe)
     try:
         spawn = agent_argv([*argv, *extra], env)
-    except winshim.Refused as err:
+    except CommandLineRefused as err:
         raise AgentError(str(err))
     proc = await asyncio.create_subprocess_exec(
         *spawn, cwd=cwd, env=env, stdin=asyncio.subprocess.PIPE,

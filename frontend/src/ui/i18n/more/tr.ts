@@ -362,4 +362,5 @@ export const tr: Record<string, string> = {
   'This workspace must be trusted before its tasks can run. Use File > Trust This Workspace.': 'Görevlerinin çalışabilmesi için önce bu çalışma alanına güvenilmesi gerekir. Dosya > Bu Çalışma Alanına Güven komutunu kullanın.',
   'answering': 'yanıt veriyor', 'build task': 'derleme görevi', 'default build task': 'varsayılan derleme görevi', 'does not start': 'başlamıyor', 'not answering': 'yanıt vermiyor',
   'running': 'çalışıyor', 'test task': 'test görevi', 'this shortcut belongs to': 'bu kısayol şu komuta ait:', '{n} problem': '{n} sorun', '{n} problems': '{n} sorun',
+  'Third-party notices': 'Üçüncü taraf bildirimleri', 'The licence texts of the third-party software that ships with Substrate. THIRD-PARTY-NOTICES.txt beside the app holds the same text.': 'Substrate ile birlikte gelen üçüncü taraf yazılımların lisans metinleri. Uygulamanın yanındaki THIRD-PARTY-NOTICES.txt aynı metni içerir.',
 };

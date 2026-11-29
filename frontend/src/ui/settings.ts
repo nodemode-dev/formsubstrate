@@ -10,6 +10,7 @@ import { detailOf } from '../io/workspace';
 import { setTrusted } from '../io/trust';
 import type { Commands } from './commands';
 import { KeysPage } from './keys-page';
+import { noticesBlock } from './notices';
 import { confirmAction, Dialog } from './dialogs';
 import { el, patchList, q, setChecked, setClass, setHidden, setText, setTitle, setValue } from './dom';
 import { icon } from './icons';
@@ -336,7 +337,10 @@ export class SettingsDialog {
       ],
       'Language Servers': [grp('Servers', nt('Language servers are found on this system and used when they are installed.')), this.lspCard(), this.debugCard()],
       Keys: [grp('Shortcuts', (this.keysPage = new KeysPage(ctx.commands)).el, nt('Change sets a new shortcut for a command, Remove leaves it without one and Reset puts its default back. A change is saved at once and kept after a restart. Shortcuts that belong to the text editor itself, such as folding, the keys inside the find panel, indenting and extra cursors, are not commands and cannot be changed here.'))],
-      Updates: [grp('Version', versionRow.el, nt('Updates come through FormPortal.'))],
+      Updates: [
+        grp('Version', versionRow.el, nt('Updates come through FormPortal.')),
+        grp('Third-party notices', noticesBlock(), nt('The licence texts of the third-party software that ships with Substrate. THIRD-PARTY-NOTICES.txt beside the app holds the same text.')),
+      ],
     };
     for (const name of SECTIONS) this.add(name, ...content[name]);
 

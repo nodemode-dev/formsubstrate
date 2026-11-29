@@ -58,6 +58,9 @@ def selfcheck() -> int:
         import formsubstrate_ptyhost
 
         info["app"] = "ok"
+        from app.core import config
+
+        info["notices"] = "ok" if config.notices_path().is_file() else f"missing: {config.NOTICES_NAME}"
     except Exception as exc:
         info["app"] = f"failed: {exc!r}"
         print(json.dumps(info))

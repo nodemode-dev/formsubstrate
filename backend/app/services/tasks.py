@@ -11,8 +11,9 @@ import sys
 import time
 from pathlib import Path
 
-from app.core import binres, debug_launch, lsp, trust, winshim
+from app.core import binres, debug_launch, lsp, trust
 from app.core import workspace_root as ws
+from app.services.agent_lookup import CommandLineRefused, batch_file
 
 OWN = ".formsubstrate/tasks.json"
 VSCODE = ".vscode/tasks.json"
@@ -424,10 +425,10 @@ def plan(task: dict, root: str) -> tuple[list[str], str, dict[str, str]]:
             return [os.environ.get("COMSPEC") or "cmd.exe", "/d", "/s", "/c", line], cwd, env
         return [*terminal.shell_argv(), "-c", line], cwd, env
     program = _program(command, cwd, root, env)
-    if windows and program.lower().endswith((".bat", ".cmd")):
+    if windows and batch_file(program):
         try:
-            return winshim.batch_argv([program, *args], {**os.environ, **env}), cwd, env
-        except winshim.Refused as exc:
+            return binres.windows_argv([program, *args], {**os.environ, **env}), cwd, env
+        except CommandLineRefused as exc:
             raise ws.Refused(400, str(exc)) from exc
     if not windows and not os.access(program, os.X_OK):
         raise ws.Refused(400, "that program is not executable")

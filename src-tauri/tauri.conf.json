@@ -37,6 +37,11 @@
     "longDescription": "Substrate (FormSubstrate) is a code and text editor in the Form family shell that runs Claude Code sessions in their own git worktrees, reviews and commits their work, and shows formslot.",
     "copyright": "Copyright (C) 2026 NodeAgentc, Inc.",
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "resources": {
+      "../LICENSE": "LICENSE",
+      "../NOTICE.md": "NOTICE.md",
+      "../THIRD-PARTY-NOTICES.txt": "THIRD-PARTY-NOTICES.txt"
+    },
     "macOS": {
       "minimumSystemVersion": "11.0",
       "hardenedRuntime": true,

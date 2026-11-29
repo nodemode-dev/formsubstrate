@@ -364,4 +364,5 @@ export const el: Record<string, string> = {
   'This workspace must be trusted before its tasks can run. Use File > Trust This Workspace.': 'Αυτός ο χώρος εργασίας πρέπει να θεωρηθεί αξιόπιστος για να μπορούν να εκτελεστούν οι εργασίες του. Χρησιμοποιήστε Αρχείο > Εμπιστοσύνη σε αυτόν τον χώρο εργασίας.',
   'answering': 'απαντά', 'build task': 'εργασία δόμησης', 'default build task': 'προεπιλεγμένη εργασία δόμησης', 'does not start': 'δεν ξεκινά', 'not answering': 'δεν απαντά',
   'running': 'εκτελείται', 'test task': 'εργασία δοκιμών', 'this shortcut belongs to': 'αυτή η συντόμευση ανήκει στην εντολή', '{n} problem': '{n} πρόβλημα', '{n} problems': '{n} προβλήματα',
+  'Third-party notices': 'Σημειώσεις τρίτων', 'The licence texts of the third-party software that ships with Substrate. THIRD-PARTY-NOTICES.txt beside the app holds the same text.': 'Τα κείμενα αδειών του λογισμικού τρίτων που διατίθεται με το Substrate. Το THIRD-PARTY-NOTICES.txt δίπλα στην εφαρμογή περιέχει το ίδιο κείμενο.',
 };

@@ -83,6 +83,7 @@ pyinstaller --noconfirm --clean --onedir --name formsubstrate-engine \
   --add-data "$FORMSUBSTRATE_ROOT/backend/app/services/recipes/presets${sep}app/services/recipes/presets" \
   --add-data "$FORMSUBSTRATE_ROOT/backend/app/services/library/bundled${sep}app/services/library/bundled" \
   --add-data "$FORMSUBSTRATE_ROOT/backend/skills${sep}skills" \
+  --add-data "$FORMSUBSTRATE_ROOT/THIRD-PARTY-NOTICES.txt${sep}." \
   --collect-submodules app --collect-submodules uvicorn --collect-submodules keyring \
   --copy-metadata keyring \
   --hidden-import formsubstrate_ptyhost --hidden-import formsubstrate_mcp --hidden-import ptyprocess \

@@ -355,4 +355,5 @@ export const th: Record<string, string> = {
   'answering': 'ตอบสนอง', 'build task': 'งานบิลด์', 'default build task': 'งานบิลด์เริ่มต้น', 'does not start': 'เริ่มไม่ได้', 'not answering': 'ไม่ตอบสนอง',
   'running': 'กำลังทำงาน', 'test task': 'งานทดสอบ', 'this shortcut belongs to': 'แป้นพิมพ์ลัดนี้เป็นของคำสั่ง',
   '{n} problem': '{n} ปัญหา', '{n} problems': '{n} ปัญหา',
+  'Third-party notices': 'ประกาศของบุคคลที่สาม', 'The licence texts of the third-party software that ships with Substrate. THIRD-PARTY-NOTICES.txt beside the app holds the same text.': 'ข้อความสัญญาอนุญาตของซอฟต์แวร์บุคคลที่สามที่มาพร้อมกับ Substrate ไฟล์ THIRD-PARTY-NOTICES.txt ข้างแอปมีข้อความเดียวกัน',
 };

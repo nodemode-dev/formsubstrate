@@ -355,4 +355,5 @@ export const ja: Record<string, string> = {
   'answering': '応答あり', 'build task': 'ビルド タスク', 'default build task': '既定のビルド タスク', 'does not start': '起動しません', 'not answering': '応答なし',
   'running': '実行中', 'test task': 'テスト タスク', 'this shortcut belongs to': 'このショートカットの割り当て先',
   '{n} problem': '{n} 個の問題', '{n} problems': '{n} 個の問題',
+  'Third-party notices': 'サードパーティの通知', 'The licence texts of the third-party software that ships with Substrate. THIRD-PARTY-NOTICES.txt beside the app holds the same text.': 'Substrate に同梱されているサードパーティ製ソフトウェアのライセンス文です。アプリの横にある THIRD-PARTY-NOTICES.txt にも同じ文があります。',
 };

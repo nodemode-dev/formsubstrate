@@ -381,4 +381,5 @@ export const fi: Record<string, string> = {
   'This workspace must be trusted before its tasks can run. Use File > Trust This Workspace.': 'Tähän työtilaan on luotettava, ennen kuin sen tehtäviä voi suorittaa. Valitse Tiedosto > Luota tähän työtilaan.',
   'answering': 'vastaa', 'build task': 'koontitehtävä', 'default build task': 'oletuskoontitehtävä', 'does not start': 'ei käynnisty', 'not answering': 'ei vastaa',
   'running': 'käynnissä', 'test task': 'testitehtävä', 'this shortcut belongs to': 'tämä pikanäppäin kuuluu komennolle', '{n} problem': '{n} ongelma', '{n} problems': '{n} ongelmaa',
+  'Third-party notices': 'Kolmansien osapuolten ilmoitukset', 'The licence texts of the third-party software that ships with Substrate. THIRD-PARTY-NOTICES.txt beside the app holds the same text.': 'Substraten mukana toimitettavien kolmansien osapuolten ohjelmistojen lisenssitekstit. Sovelluksen vieressä oleva THIRD-PARTY-NOTICES.txt sisältää saman tekstin.',
 };

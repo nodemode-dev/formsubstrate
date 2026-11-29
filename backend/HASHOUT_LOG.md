@@ -482,7 +482,7 @@ Every `except` in `backend/` whose whole body was `pass` was read in context: 79
 
 A logged site is one line through `logging.getLogger("formsubstrate")` with the traceback attached (`exc_info=True`), the same logger `formsubstrate_engine.py` and `runtime.py` already use, so it lands in the engine log at the level the person set with `FORMSUBSTRATE_LOG_LEVEL` (info by default, so a debug line only appears when asked for). `debug` means expected, frequent and harmless; `warning` means something did not happen. Only identifiers are written (a path, a session or run or terminal id, a label), never a value, a header, a token, file content or an environment. The gate hook and the pty-host run as separate programs and do not use that logger. The hook's standard output is the protocol Claude Code reads, so its three lines go through its own `trail()` (the `sf_gate.log` file beside the script, and standard error); the pty-host's standard error is already its log file (`ptyhost.log`, opened by `ptyhost_client._start_host`), so its one line is a `formsubstrate-ptyhost:` line on standard error like the one in `data_dir`. Where a site has no `as` name the traceback carries the exception; where the hook and the pty-host need the text they name it as `exc`.
 
-`agent_lookup.py` is the family's finder, version 1.0.1, kept unchanged (see `NOTICE.md`), so its three silent sites are left as they are.
+`agent_lookup.py` is the family's finder, version 1.0.1 at the time of this audit (1.1.0 since v0.25.4), kept unchanged (see `NOTICE.md`), so its three silent sites are left as they are.
 
 | File | Function | Caught | Decision | Reason |
 | --- | --- | --- | --- | --- |

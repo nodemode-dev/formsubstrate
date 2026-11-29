@@ -373,4 +373,5 @@ export const srLatn: Record<string, string> = {
   'answering': 'odgovara', 'build task': 'zadatak izgradnje', 'default build task': 'podrazumevani zadatak izgradnje', 'does not start': 'ne pokreće se', 'not answering': 'ne odgovara',
   'running': 'pokrenut', 'test task': 'zadatak testiranja', 'this shortcut belongs to': 'ova prečica pripada komandi',
   '{n} problem': '{n} problem', '{n} problems': '{n} problema', '{n} problems#few': '{n} problema',
+  'Third-party notices': 'Obaveštenja trećih strana', 'The licence texts of the third-party software that ships with Substrate. THIRD-PARTY-NOTICES.txt beside the app holds the same text.': 'Tekstovi licenci softvera trećih strana koji se isporučuje uz Substrate. Datoteka THIRD-PARTY-NOTICES.txt pored aplikacije sadrži isti tekst.',
 };

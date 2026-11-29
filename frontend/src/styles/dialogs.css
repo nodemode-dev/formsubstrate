@@ -157,6 +157,8 @@
 .cv-prefs-agentstatus { min-height: calc(1.45em + var(--space-0)); }
 .cv-prefs-oneline { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cv-prefs-actions { display: flex; gap: var(--space-2); }
+.cv-prefs-notices { display: flex; flex-direction: column; gap: var(--space-2); }
+.cv-prefs-notices-text { max-height: 40vh; margin: 0; padding: var(--space-2); overflow: auto; border: 1px solid var(--border-color); border-radius: var(--radius); background: var(--bg-tertiary); color: var(--text-secondary); font-family: var(--font-mono); font-size: var(--fs-11); white-space: pre-wrap; overflow-wrap: anywhere; }
 .cv-prefs-keys { display: flex; flex-direction: column; }
 .cv-prefs-keyrow { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); padding: var(--space-1) 0; border-bottom: 1px solid var(--border-soft); font-size: var(--fs-12); }
 .cv-prefs-keyrow:last-child { border-bottom: 0; }

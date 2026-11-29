@@ -354,4 +354,5 @@ export const id: Record<string, string> = {
   'This workspace must be trusted before its tasks can run. Use File > Trust This Workspace.': 'Ruang kerja ini harus dipercaya sebelum tugasnya dapat dijalankan. Gunakan Berkas > Percayai Ruang Kerja Ini.',
   'answering': 'menjawab', 'build task': 'tugas build', 'default build task': 'tugas build bawaan', 'does not start': 'tidak dapat dimulai', 'not answering': 'tidak menjawab',
   'running': 'berjalan', 'test task': 'tugas pengujian', 'this shortcut belongs to': 'pintasan ini milik', '{n} problem': '{n} masalah', '{n} problems': '{n} masalah',
+  'Third-party notices': 'Pemberitahuan pihak ketiga', 'The licence texts of the third-party software that ships with Substrate. THIRD-PARTY-NOTICES.txt beside the app holds the same text.': 'Teks lisensi perangkat lunak pihak ketiga yang disertakan dengan Substrate. THIRD-PARTY-NOTICES.txt di samping aplikasi berisi teks yang sama.',
 };
