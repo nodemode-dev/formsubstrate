@@ -1036,3 +1036,11 @@ The switch is stored in `ide.json` in the data folder and defaults to on: the so
 - logged: v0.25.0 · 2026-11-22
 
 The connection was built on by default. It is now off until the person turns it on in Preferences > Agents, for three reasons. Claude Code's documentation describes this contract for its VS Code extension only and neither invites nor forbids another editor; the message shapes beyond that page come from third-party write-ups that call themselves reverse engineered; and it has never been run against the real `claude` program, only a stand-in client. Off also means an engine with a workspace open writes nothing into `~/.claude/ide` unless asked. Removed: `_enabled = raw.get("enabled") is not False if isinstance(raw, dict) else True` and the `True` fallback.
+
+### backend/app/services/gitops.py · run, _repo_configs
+
+- refers-to: backend/app/services/gitops.py :: run, _repo_configs, DIFF_FLAGS; backend/app/core/gitsafe.py; backend/app/routers/workspace.py :: _branch, _git_summary; backend/app/services/sessions.py :: _dirty
+- kind: rationale
+- logged: after v0.25.4 · 2026-11-29
+
+Every git command the engine runs passes `-c core.fsmonitor=false`, and the review diffs add `--no-textconv`, so opening a folder or reading its changes never starts a program named in the repository's own configuration. While the open workspace is not trusted, filter drivers (`clean`, `smudge`, `process`) and `gpg.*program` set in the repository's local or worktree configuration are emptied for the call (`git config --show-scope` finds them; global and system settings such as a Git LFS install are left alone). Home's recent list does the same for each folder it summarises. A trusted workspace keeps its own filters.

@@ -12,7 +12,7 @@ import threading
 from datetime import datetime, timezone
 from pathlib import Path
 
-from app.core import config, workspace_root as ws
+from app.core import config, gitsafe, workspace_root as ws
 from app.core.binres import find_agent, find_bin
 from app.services import agent_programs
 from app.services import formslot as formslot_service
@@ -915,7 +915,7 @@ async def resume(session_id: str) -> dict:
 
 
 async def _dirty(path: str) -> list[str]:
-    code, out, err = await _run([_git(), "status", "--porcelain"], cwd=path)
+    code, out, err = await _run([_git(), *gitsafe.flags(await gitops._repo_configs(path)), "status", "--porcelain"], cwd=path)
     if code != 0:
         raise Refused(409, "could not read the worktree status: " + (err.strip() or "unknown error"))
     return [line for line in out.splitlines() if line.strip()]

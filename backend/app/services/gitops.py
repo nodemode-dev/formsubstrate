@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-from app.core import config, workspace_root as ws
+from app.core import config, gitsafe, trust, workspace_root as ws
 from app.core.binres import find_bin
 
 IDENTITY_NAME = "identity.json"
@@ -40,7 +40,7 @@ TRAILER_RE = re.compile(r"^(Co-Authored-By|Claude-Session|Generated with|Signed-
 GENERATED_MARK = "Generated with [Claude Code]"
 STALE = "the file changed; reload the review"
 LIVE_STATES = ("working", "needs-input")
-DIFF_FLAGS = ["--diff-algorithm=histogram", "-U3", "--no-color", "--no-ext-diff"]
+DIFF_FLAGS = ["--diff-algorithm=histogram", "-U3", "--no-color", "--no-ext-diff", "--no-textconv"]
 SNAP_IDENT = {"GIT_AUTHOR_NAME": "formsubstrate", "GIT_AUTHOR_EMAIL": "formsubstrate@localhost", "GIT_COMMITTER_NAME": "formsubstrate", "GIT_COMMITTER_EMAIL": "formsubstrate@localhost"}
 HOOK_SCRIPT = """#!/bin/sh
 f="$1"
@@ -139,9 +139,16 @@ def _clip(text: str, size: int = ERR_MAX) -> str:
     return "\n".join(lines).strip()[:size]
 
 
+async def _repo_configs(root: str) -> list[str]:
+    if trust.is_trusted():
+        return list(gitsafe.BASE)
+    code, out, _ = await _exec(gitsafe.query_argv(_git_bin()), root, timeout=gitsafe.LOOKUP_TIMEOUT)
+    return [*gitsafe.BASE, *gitsafe.overrides(_text(out))]
+
+
 async def run(root: str, args: list[str], configs: list[str] | None = None, env: dict | None = None, stdin: bytes | None = None, timeout: int = GIT_TIMEOUT) -> tuple[int, str, str]:
     argv = [_git_bin(), "-c", "core.quotepath=off"]
-    for entry in configs or []:
+    for entry in [*await _repo_configs(root), *(configs or [])]:
         argv += ["-c", entry]
     argv += args
     code, out, err = await _exec(argv, root, env, stdin, timeout)

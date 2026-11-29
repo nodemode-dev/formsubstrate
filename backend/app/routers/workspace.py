@@ -13,7 +13,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 
-from app.core import workspace_root as ws
+from app.core import gitsafe, trust, workspace_root as ws
 from app.core.binres import find_bin
 from app.core.local_guard import require_window
 from app.services import textsearch as ts
@@ -99,7 +99,7 @@ def _branch(root: str) -> str | None:
     if not git:
         return None
     try:
-        result = subprocess.run([git, "rev-parse", "--abbrev-ref", "HEAD"], cwd=root, capture_output=True, text=True, timeout=5, check=False)
+        result = subprocess.run([git, *gitsafe.flags(gitsafe.BASE), "rev-parse", "--abbrev-ref", "HEAD"], cwd=root, capture_output=True, text=True, timeout=5, check=False)
     except (OSError, subprocess.SubprocessError):
         return None
     text = result.stdout.strip()
@@ -150,7 +150,8 @@ def _git_summary(root: str) -> dict:
     if not git or not os.path.isdir(os.path.join(root, ".git")):
         return {"branch": None, "changed": 0}
     try:
-        result = subprocess.run([git, "status", "--porcelain", "-b", "-uno"], cwd=root, capture_output=True, text=True, timeout=2, check=False)
+        configs = gitsafe.BASE if trust.is_trusted(root) else gitsafe.repo_configs(git, root)
+        result = subprocess.run([git, *gitsafe.flags(configs), "status", "--porcelain", "-b", "-uno"], cwd=root, capture_output=True, text=True, timeout=2, check=False)
     except (OSError, subprocess.SubprocessError):
         return {"branch": None, "changed": 0}
     if result.returncode != 0:
