@@ -7,8 +7,10 @@ BATCH_ENDINGS = (".cmd", ".bat")
 SHIM_MAX = 16_384
 SHIM_TARGET_RE = re.compile(r'"%(?:~dp0|dp0%)\\([^"%*?<>|]+\.(?:js|cjs|mjs))"\s+%\*', re.IGNORECASE)
 CONTROL_RE = re.compile(r"[\x00-\x1f\x7f]")
-ALWAYS_UNSAFE = ('"', "%")
-UNQUOTED_UNSAFE = frozenset("&|<>^()!")
+CMD_SPECIAL = frozenset('&|<>^()!%"')
+REFUSAL = ("a batch program started through cmd.exe cannot take an argument holding & | < > ^ ( ) ! %, "
+           "a double quote or a control character, quoted or not; pass long text through standard input or a file "
+           "if the tool supports it")
 
 
 class Refused(ValueError):
@@ -50,19 +52,13 @@ def direct_argv(words: list[str], env: dict | None = None) -> list[str] | None:
     return [node, script, *words[1:]]
 
 
-def _quoted(word: str) -> bool:
-    return not word or " " in word or "\t" in word
+def unsafe_word(word: str) -> bool:
+    return bool(CONTROL_RE.search(word)) or any(ch in CMD_SPECIAL for ch in word)
 
 
 def check_words(words: list[str]) -> None:
-    kept = bool(words) and not _quoted(words[0])
-    for word in words:
-        if CONTROL_RE.search(word):
-            raise Refused("a batch program cannot take an argument holding a line break or another control character")
-        if any(mark in word for mark in ALWAYS_UNSAFE):
-            raise Refused("a batch program cannot take an argument holding a double quote or a percent sign")
-        if not (kept and _quoted(word)) and any(ch in UNQUOTED_UNSAFE for ch in word):
-            raise Refused("a batch program cannot take an argument holding & | < > ^ ( ) or ! unless the argument holds a space and the program's path does not")
+    if any(unsafe_word(word) for word in words):
+        raise Refused(REFUSAL)
 
 
 def batch_argv(words: list[str], env: dict | None = None) -> list[str]:

@@ -11,7 +11,7 @@ import sys
 import time
 from pathlib import Path
 
-from app.core import binres, debug_launch, lsp, trust
+from app.core import binres, debug_launch, lsp, trust, winshim
 from app.core import workspace_root as ws
 
 OWN = ".formsubstrate/tasks.json"
@@ -40,7 +40,6 @@ ENV_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,127}$")
 SCRIPT_NAME = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.:@/-]{0,99}$")
 VARIABLE = re.compile(r"\$\{([^}]*)\}")
 CONTROL = re.compile(r"[\x00-\x1f\x7f]")
-BATCH_UNSAFE = re.compile(r'["&|<>^%!\x00-\x1f\x7f]')
 SEVERITIES = {"error": 1, "warning": 2, "warn": 2, "info": 3, "information": 3, "note": 3, "hint": 3}
 GROUPS = ("build", "test")
 TYPES = ("shell", "process")
@@ -426,9 +425,10 @@ def plan(task: dict, root: str) -> tuple[list[str], str, dict[str, str]]:
         return [*terminal.shell_argv(), "-c", line], cwd, env
     program = _program(command, cwd, root, env)
     if windows and program.lower().endswith((".bat", ".cmd")):
-        if any(BATCH_UNSAFE.search(part) for part in [program, *args]):
-            raise ws.Refused(400, "a batch program cannot take arguments holding quotes, percent signs, control characters or the characters & | < > ^ !")
-        return [os.environ.get("COMSPEC") or "cmd.exe", "/d", "/c", program, *args], cwd, env
+        try:
+            return winshim.batch_argv([program, *args], {**os.environ, **env}), cwd, env
+        except winshim.Refused as exc:
+            raise ws.Refused(400, str(exc)) from exc
     if not windows and not os.access(program, os.X_OK):
         raise ws.Refused(400, "that program is not executable")
     return [program, *args], cwd, env

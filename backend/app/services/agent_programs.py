@@ -2,9 +2,10 @@ import json
 import os
 import re
 import threading
+from dataclasses import replace
 from pathlib import Path
 
-from app.core import config
+from app.core import config, winshim
 
 ORDER = ("claude", "codex", "cursor", "antigravity")
 DEFAULT = "claude"
@@ -128,10 +129,20 @@ def locate(program: str):
     return agent_lookup.find(program, setting=chosen, override_vars=binres.AGENT_OVERRIDES.get(program, ()), shell_timeout=binres.SHELL_WAIT)
 
 
+def _version_check(found):
+    """The finder's --version check, except that a batch program whose own path cmd.exe would read as syntax is reported
+    as not starting instead of being run through cmd.exe."""
+    from app.services import agent_lookup
+
+    if found.path and agent_lookup.windows() and winshim.is_batch(found.path) and winshim.unsafe_word(found.path):
+        return replace(found, state="broken", version=None, error="the path of this batch program holds a character cmd.exe reads as syntax, so it is not started")
+    return agent_lookup.check(found)
+
+
 def describe(program: str) -> dict:
     from app.services import agent_lookup
 
-    found = agent_lookup.check(locate(program))
+    found = _version_check(locate(program))
     caps = CAPS[program]
     return {
         "program": program,
