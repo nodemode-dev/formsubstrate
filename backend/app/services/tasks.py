@@ -40,7 +40,7 @@ ENV_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,127}$")
 SCRIPT_NAME = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.:@/-]{0,99}$")
 VARIABLE = re.compile(r"\$\{([^}]*)\}")
 CONTROL = re.compile(r"[\x00-\x1f\x7f]")
-BATCH_UNSAFE = re.compile(r'["&|<>^%!\r\n]')
+BATCH_UNSAFE = re.compile(r'["&|<>^%!\x00-\x1f\x7f]')
 SEVERITIES = {"error": 1, "warning": 2, "warn": 2, "info": 3, "information": 3, "note": 3, "hint": 3}
 GROUPS = ("build", "test")
 TYPES = ("shell", "process")
@@ -427,7 +427,7 @@ def plan(task: dict, root: str) -> tuple[list[str], str, dict[str, str]]:
     program = _program(command, cwd, root, env)
     if windows and program.lower().endswith((".bat", ".cmd")):
         if any(BATCH_UNSAFE.search(part) for part in [program, *args]):
-            raise ws.Refused(400, "a batch program cannot take arguments holding quotes, percent signs or the characters & | < > ^ !")
+            raise ws.Refused(400, "a batch program cannot take arguments holding quotes, percent signs, control characters or the characters & | < > ^ !")
         return [os.environ.get("COMSPEC") or "cmd.exe", "/d", "/c", program, *args], cwd, env
     if not windows and not os.access(program, os.X_OK):
         raise ws.Refused(400, "that program is not executable")

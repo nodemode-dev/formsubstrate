@@ -50,15 +50,19 @@ def direct_argv(words: list[str], env: dict | None = None) -> list[str] | None:
     return [node, script, *words[1:]]
 
 
+def _quoted(word: str) -> bool:
+    return not word or " " in word or "\t" in word
+
+
 def check_words(words: list[str]) -> None:
+    kept = bool(words) and not _quoted(words[0])
     for word in words:
         if CONTROL_RE.search(word):
             raise Refused("a batch program cannot take an argument holding a line break or another control character")
         if any(mark in word for mark in ALWAYS_UNSAFE):
             raise Refused("a batch program cannot take an argument holding a double quote or a percent sign")
-        quoted = not word or " " in word or "\t" in word
-        if not quoted and any(ch in UNQUOTED_UNSAFE for ch in word):
-            raise Refused("a batch program cannot take an argument holding & | < > ^ ( ) or ! without a space")
+        if not (kept and _quoted(word)) and any(ch in UNQUOTED_UNSAFE for ch in word):
+            raise Refused("a batch program cannot take an argument holding & | < > ^ ( ) or ! unless the argument holds a space and the program's path does not")
 
 
 def batch_argv(words: list[str], env: dict | None = None) -> list[str]:
@@ -67,4 +71,4 @@ def batch_argv(words: list[str], env: dict | None = None) -> list[str]:
         return direct
     check_words(words)
     comspec = (env or os.environ).get("COMSPEC") or os.environ.get("COMSPEC") or "cmd.exe"
-    return [comspec, "/d", "/c", *words]
+    return [comspec, "/d", "/v:off", "/c", *words]
