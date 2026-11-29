@@ -160,7 +160,7 @@ def render(sections: list[Section]) -> str:
     lines += [RULE, "Shared licence texts", ""]
     for body, ident in shared.items():
         lines += [f"[[ begin shared text {ident} ]]", body.rstrip("\n"), f"[[ end shared text {ident} ]]", ""]
-    return "\n".join(lines).rstrip("\n") + "\n"
+    return "\n".join(lines).replace("\r\n", "\n").replace("\r", "\n").rstrip("\n") + "\n"
 
 
 def _read_block(lines: list[str], start: int, end_line: str) -> tuple[str, int]:
