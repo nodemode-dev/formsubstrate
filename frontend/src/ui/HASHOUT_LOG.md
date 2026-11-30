@@ -291,3 +291,18 @@ FORM-MENU-OVERLAP-FIX (guide 1.2.0, section 3), ported from FormVis 2.8.3. The b
     const x = right + w <= window.innerWidth - pad ? right : Math.max(pad, left);
     const y = Math.max(pad, Math.min(row.top - pad, window.innerHeight - h - pad));
 ```
+
+### frontend/src/ui/menu.ts · PopupMenu.list, showMore; frontend/src/styles/shell.css · .cv-menu-list, .cv-menu-more (the more-below hint)
+
+- refers-to: frontend/src/ui/menu.ts :: PopupMenu constructor, list, setItems, items, showSub, openAt, openUnder, openBeside, showMore; frontend/src/styles/shell.css :: @property --menu-more, .cv-menu:not([hidden]), .cv-menu-list, .cv-menu-more, .has-more, .no-fade
+- kind: removed-code
+- logged: v0.26.0 · 2026-11-30
+
+FORM-MENU-OVERLAP-FIX rule 8 and section 3a, from FormVis 2.8.4. A menu cut off by the cap showed nothing to say rows remain below. The card no longer scrolls: it holds `.cv-menu-list`, which scrolls and carries the rows, and `.cv-menu-more`, the pill. The fade is a `mask-image` on the list, so the rows fade into the card's own glass; a gradient over the rows would show as a band on the glass, and a mask on the card would fade its border and shadow too. `max-height` stays on the card. `--menu-more` is a registered `@property` so the mask can animate: out in 160 ms at the last row (the base rule), back in over 490 ms (the `has-more` rule, because the transition of the state being entered runs). `showMore(true)` runs just before `visibility` is cleared in every open, with `no-fade` set and a style read before it is taken off, so a long menu paints its first frame with the hint already shown and a menu that fits shows nothing. The list's `scroll` updates it, and `setItems` updates it when rows change while the menu is open (the branch menu's rows arrive after it opens). `scroll-padding-block-end` keeps a focused row out of the fade. The pill uses the glass tokens the card already uses, `--glass-bg` and `--glass-border`. Every reader of the rows or of the scroll position was in this file (`items`, `subTop`, the scroll listener); nothing outside it reads the card's children. Removed:
+
+```ts
+    this.panel = el<HTMLElement>('<div class="cv-menu" role="menu" hidden></div>');
+    this.panel.addEventListener('scroll', () => { if (this.panel.scrollTop !== this.subTop) this.closeSub(); }, { passive: true });
+```
+
+The other removed lines read `this.panel` where they now read `this.list`: `this.panel.replaceChildren()`, three `this.panel.appendChild(...)` in `setItems`, `Array.from(this.panel.children)` in `items`, `this.subTop = this.panel.scrollTop` in `showSub`, and `this.panel.scrollTop = 0` in `openAt`, `openUnder` and `openBeside`.
