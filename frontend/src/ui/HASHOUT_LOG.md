@@ -306,3 +306,15 @@ FORM-MENU-OVERLAP-FIX rule 8 and section 3a, from FormVis 2.8.4. A menu cut off 
 ```
 
 The other removed lines read `this.panel` where they now read `this.list`: `this.panel.replaceChildren()`, three `this.panel.appendChild(...)` in `setItems`, `Array.from(this.panel.children)` in `items`, `this.subTop = this.panel.scrollTop` in `showSub`, and `this.panel.scrollTop = 0` in `openAt`, `openUnder` and `openBeside`.
+
+### frontend/src/ui/menu.ts · barFloor, PopupMenu.openAt (right-click and other menus opened at a point)
+
+- refers-to: frontend/src/ui/menu.ts :: barFloor, PopupMenu.openAt; callers: frontend/src/ui/studio/context-menu.ts :: CtxMenu.show; frontend/src/ui/tabs.ts :: Tabs; frontend/src/ui/terminal-dock.ts :: TerminalDock; frontend/src/ui/editor/code-actions.ts :: ChoiceMenu.open, contextHandler; frontend/src/ui/editor/breakpoints.ts :: showMenu; frontend/src/extensions/files/index.ts; frontend/src/extensions/git/history.ts; frontend/src/extensions/git/refs.ts :: GitRefs.openMenu, the push-tag menu
+- kind: removed-code
+- logged: v0.26.0 · 2026-11-30
+
+FORM-MENU-OVERLAP-FIX rule 5 and section 3b, from FormVis 2.8.4. `openAt` still clamped a menu to 4 px from the window top, with only the stylesheet's `calc(100vh - 8px)` as a cap, so a long right-click menu could sit over the menu bar and the title. It keeps its pointer-corner placement (below and right of the point, flipped above or left when there is no room) and changes in three ways: its floor is `barFloor()`, the `.cv-menubar` bottom plus 4 px, or 4 px when the bar has no height (hidden under `.has-native-menus` for the macOS system menu); the inline `max-height` is `menuCap(floor)`, set while hidden and before measuring; and the top is never above the floor. The floor also turns on the hint (`showMore(true)` before the menu shows) and reaches its submenus through `root()`. The studio canvas's `CtxMenu` (`ui/studio/context-menu.ts`), which the guide lists as a separate context menu, opens through this same `PopupMenu.openAt`, as do every other point-anchored menu listed above, so all of them take the change with no edit of their own. Removed:
+
+```ts
+    const top = Math.max(4, Math.min(fitsBelow ? y : y - h, window.innerHeight - h - 4));
+```
