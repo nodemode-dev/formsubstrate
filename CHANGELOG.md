@@ -4,6 +4,19 @@ Versions follow `v*.*.*` with dots. Dates are US Eastern. The newest version is 
 
 The app was renamed Substrate (family name FormSubstrate, machine name `formsubstrate`) at 0.17.0. The entries below read with the new name throughout; the git history keeps the former one.
 
+## 0.26.0 · 2026-11-30
+
+Menus that keep clear of the menu bar, and a sign when a menu has more rows below.
+
+- A menu from the menu bar now always opens just under its name and is at most three quarters of the window tall; the rest scrolls. Before, a long File or View menu in a short window could open at the top of the window, over the menu bar.
+- A menu that is cut off shows a soft fade and a small pill with a down arrow at its bottom while more rows remain. Both go when you reach the last row and come back when you scroll up. A menu that fits shows nothing, and with reduced motion turned on the hint appears and goes without a fade.
+- Right-click menus (the editor, tabs, files, history, branches, the terminal and the studio canvas) still open at the pointer, but never above the menu bar, never taller than three quarters of the window, and with the same hint.
+- A workspace you have not trusted yet: starting an agent session or an editing graph run waits for trust, and Substrate's git commands run none of the repository's own hooks, filter drivers or signature programs, and look into submodules by commit only.
+- Windows: agent programs, stdio MCP servers and tasks installed as npm `.cmd` launchers start without `cmd.exe`, so prompts and paths reach them as written; other batch programs refuse arguments `cmd.exe` would change. Stopping a run uses the `taskkill` in the Windows system folder.
+- A shell command that an agent run stops on a timeout now also stops the programs it started in the background.
+- A second clone into the same folder name is refused at once, and a failed clone only removes the folder it made.
+- Preferences, Updates can show the third-party licence notices, which also ship beside the app.
+
 ## 0.25.4 · 2026-11-25
 
 The first public version. 0.25.3 was never published: its Mac builds were refused by Apple's notary service, so everything listed under it below is released here.
