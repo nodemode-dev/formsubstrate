@@ -47,8 +47,10 @@ jobs:
         run: pip install -r backend/requirements.txt
       - name: Self check
         run: python backend/formsubstrate_engine.py --selfcheck
-      - name: Agent tool reference
+      - name: Agent tool reference and shared finder
         run: ./formsubstrate agents sync --check
+      - name: Third-party notices cover what ships
+        run: python setup/notices.py --check
       - name: Compile
         run: python -m compileall -q backend/app backend/presets backend/formsubstrate_engine.py backend/formsubstrate_mcp.py backend/formsubstrate_ptyhost.py
       - name: Shell syntax

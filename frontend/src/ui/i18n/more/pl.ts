@@ -380,4 +380,5 @@ export const pl: Record<string, string> = {
   'answering': 'odpowiada', 'build task': 'zadanie kompilacji', 'default build task': 'domyślne zadanie kompilacji', 'does not start': 'nie uruchamia się', 'not answering': 'nie odpowiada',
   'running': 'uruchomione', 'test task': 'zadanie testowe', 'this shortcut belongs to': 'ten skrót należy do polecenia',
   '{n} problem': '{n} problem', '{n} problems': '{n} problemu', '{n} problems#few': '{n} problemy', '{n} problems#many': '{n} problemów',
+  'Third-party notices': 'Informacje o oprogramowaniu innych firm', 'The licence texts of the third-party software that ships with Substrate. THIRD-PARTY-NOTICES.txt beside the app holds the same text.': 'Teksty licencji oprogramowania innych firm dostarczanego z Substrate. Plik THIRD-PARTY-NOTICES.txt obok aplikacji zawiera ten sam tekst.',
 };

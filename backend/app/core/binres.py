@@ -52,15 +52,20 @@ def agent_env(env: dict[str, str], path: str | None = None) -> dict[str, str]:
 
 
 def agent_argv(argv: list[str], env: dict | None = None) -> list[str]:
-    from app.core import winshim
     from app.services import agent_lookup
 
     if not agent_lookup.windows():
         return list(argv)
-    words = [str(word) for word in argv]
-    if words and winshim.is_batch(words[0]):
-        return winshim.batch_argv(words, env)
-    return agent_lookup.start_argv(words, env)
+    return windows_argv(argv, env)
+
+
+def windows_argv(argv: list[str], env: dict | None = None) -> list[str]:
+    """How a program is started on Windows, through the family's starter: an npm, pnpm or bun .cmd shim runs as its
+    script or program with no cmd.exe; any other .cmd or .bat goes through cmd.exe only with words it passes unchanged,
+    and raises agent_lookup.CommandLineRefused otherwise; anything else is started as it is."""
+    from app.services import agent_lookup
+
+    return agent_lookup.start_argv([str(word) for word in argv], env, platform="win32")
 
 
 def warm() -> None:

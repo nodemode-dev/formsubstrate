@@ -380,4 +380,5 @@ export const nl: Record<string, string> = {
   'This workspace must be trusted before its tasks can run. Use File > Trust This Workspace.': 'Deze werkruimte moet worden vertrouwd voordat de taken ervan kunnen worden uitgevoerd. Gebruik Bestand > Deze werkruimte vertrouwen.',
   'answering': 'antwoordt', 'build task': 'buildtaak', 'default build task': 'standaardbuildtaak', 'does not start': 'start niet', 'not answering': 'antwoordt niet',
   'running': 'wordt uitgevoerd', 'test task': 'testtaak', 'this shortcut belongs to': 'deze sneltoets hoort bij', '{n} problem': '{n} probleem', '{n} problems': '{n} problemen',
+  'Third-party notices': 'Kennisgevingen van derden', 'The licence texts of the third-party software that ships with Substrate. THIRD-PARTY-NOTICES.txt beside the app holds the same text.': 'De licentieteksten van de software van derden die met Substrate wordt meegeleverd. THIRD-PARTY-NOTICES.txt naast de app bevat dezelfde tekst.',
 };

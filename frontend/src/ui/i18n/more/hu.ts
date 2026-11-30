@@ -363,4 +363,5 @@ export const hu: Record<string, string> = {
   'This workspace must be trusted before its tasks can run. Use File > Trust This Workspace.': 'A munkaterületet megbízhatónak kell jelölni, mielőtt a feladatai futtathatók lennének. Használja a Fájl > Munkaterület megbízhatónak jelölése parancsot.',
   'answering': 'válaszol', 'build task': 'buildelési feladat', 'default build task': 'alapértelmezett buildelési feladat', 'does not start': 'nem indul el', 'not answering': 'nem válaszol',
   'running': 'fut', 'test task': 'tesztfeladat', 'this shortcut belongs to': 'ez a billentyűparancs már a következő parancshoz tartozik:', '{n} problem': '{n} probléma', '{n} problems': '{n} probléma',
+  'Third-party notices': 'Harmadik féltől származó közlemények', 'The licence texts of the third-party software that ships with Substrate. THIRD-PARTY-NOTICES.txt beside the app holds the same text.': 'A Substrate-tel szállított, harmadik féltől származó szoftverek licencszövegei. Az alkalmazás mellett lévő THIRD-PARTY-NOTICES.txt ugyanezt a szöveget tartalmazza.',
 };

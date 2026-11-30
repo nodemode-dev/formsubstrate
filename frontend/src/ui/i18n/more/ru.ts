@@ -381,4 +381,5 @@ export const ru: Record<string, string> = {
   'answering': 'отвечает', 'build task': 'задача сборки', 'default build task': 'задача сборки по умолчанию', 'does not start': 'не запускается', 'not answering': 'не отвечает',
   'running': 'выполняется', 'test task': 'задача тестирования', 'this shortcut belongs to': 'это сочетание клавиш принадлежит команде',
   '{n} problem': '{n} проблема', '{n} problems': '{n} проблемы', '{n} problems#few': '{n} проблемы', '{n} problems#many': '{n} проблем',
+  'Third-party notices': 'Уведомления сторонних разработчиков', 'The licence texts of the third-party software that ships with Substrate. THIRD-PARTY-NOTICES.txt beside the app holds the same text.': 'Тексты лицензий стороннего ПО, поставляемого с Substrate. Тот же текст содержится в файле THIRD-PARTY-NOTICES.txt рядом с приложением.',
 };

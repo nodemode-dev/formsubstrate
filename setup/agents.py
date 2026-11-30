@@ -1,9 +1,27 @@
+import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
 USAGE = "usage: agents.py sync [--check] [--root DIR]"
 REFERENCE = Path(".claude") / "skills" / "formsubstrate-harness" / "references" / "tools.md"
+LOOKUP = Path("backend") / "app" / "services" / "agent_lookup.py"
+LOOKUP_HASHES = {"1.1.0": "313fcd40541199c920314516026a0b225aeb4915e9a5dc26bf51d1ba05f1da8e"}   # the family's record (FormVis setup/agents.py): the SHA-256 of the shared finder at the version this repository carries
+
+
+def lookup_problem(root: Path) -> str | None:
+    """Why the shared finder is not the recorded copy, or None when it is. It changes only as a whole new version."""
+    shown = LOOKUP.as_posix()
+    try:
+        raw = (root / LOOKUP).read_bytes()
+    except OSError:
+        return f"{shown} is missing (the family's shared finder for agent programs)"
+    said = re.search(rb'^VERSION = "([^"\r\n]+)"\r?$', raw, re.M)
+    version = said.group(1).decode("ascii", "replace") if said else "unknown"
+    if LOOKUP_HASHES.get(version) != hashlib.sha256(raw).hexdigest():
+        return f"{shown} does not match the hash recorded for version {version}; copy the family's file unchanged and record its hash here"
+    return None
 
 
 def tools(root: Path) -> list[dict]:
@@ -54,6 +72,10 @@ def sync(root: Path, check: bool) -> int:
     have = target.read_text(encoding="utf-8") if target.is_file() else None
     shown = REFERENCE.as_posix()
     if check:
+        problem = lookup_problem(root)
+        if problem:
+            print(f"[formsubstrate] agents: {problem}", file=sys.stderr)
+            return 1
         if have == want:
             print(f"[formsubstrate] agents: {shown} matches TOOLS")
             return 0

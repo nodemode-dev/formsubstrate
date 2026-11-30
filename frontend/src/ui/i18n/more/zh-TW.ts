@@ -355,4 +355,5 @@ export const zhTW: Record<string, string> = {
   'answering': '有回應', 'build task': '建置工作', 'default build task': '預設建置工作', 'does not start': '無法啟動', 'not answering': '沒有回應',
   'running': '執行中', 'test task': '測試工作', 'this shortcut belongs to': '此快速鍵已指派給',
   '{n} problem': '{n} 個問題', '{n} problems': '{n} 個問題',
+  'Third-party notices': '第三方聲明', 'The licence texts of the third-party software that ships with Substrate. THIRD-PARTY-NOTICES.txt beside the app holds the same text.': '隨 Substrate 一起提供的第三方軟體授權條款全文。App 旁的 THIRD-PARTY-NOTICES.txt 包含相同的文字。',
 };

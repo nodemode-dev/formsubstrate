@@ -1,12 +1,14 @@
 import subprocess
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
+from fastapi.responses import PlainTextResponse
 
 from app.core import binres, config
 
 router = APIRouter()
 
 GIT_PREFIX = "git version "
+NOTICES_CAP = 16 * 1024 * 1024
 
 
 def git_version() -> str | None:
@@ -33,3 +35,16 @@ def status() -> dict:
         "git": git_version(),
         "claude": binres.find_agent("claude"),
     }
+
+
+@router.get("/notices", response_class=PlainTextResponse)
+def notices() -> PlainTextResponse:
+    """The full licence texts of the third-party software in this build (THIRD-PARTY-NOTICES.txt), as plain text."""
+    try:
+        with open(config.notices_path(), "r", encoding="utf-8") as handle:
+            text = handle.read(NOTICES_CAP + 1)
+    except OSError as exc:
+        raise HTTPException(404, "the third-party notices are not in this build") from exc
+    if len(text) > NOTICES_CAP:
+        raise HTTPException(500, "the third-party notices file is larger than expected")
+    return PlainTextResponse(text, headers={"Cache-Control": "no-store"})

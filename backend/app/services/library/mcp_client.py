@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 import httpx
 import keyring
 
-from app.core import config, winshim
+from app.core import binres, config
 from app.core import workspace_root as ws
 from app.services.library import activity
 from app.services.library.paths import atomic_write, clean_name, library_dir
@@ -52,7 +52,7 @@ def stdio_argv(command: str, env: dict | None = None, windows: bool | None = Non
     path = (env if env is not None else os.environ).get("PATH")
     program = shutil.which(argv[0], path=path) or argv[0]
     words = [program, *argv[1:]]
-    return winshim.batch_argv(words, env) if winshim.is_batch(program) else words
+    return binres.windows_argv(words, env)
 
 
 def redact_command(command: str) -> str:

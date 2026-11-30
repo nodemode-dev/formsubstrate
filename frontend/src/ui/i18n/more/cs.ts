@@ -382,4 +382,5 @@ export const cs: Record<string, string> = {
   'answering': 'odpovídá', 'build task': 'úloha sestavení', 'default build task': 'výchozí úloha sestavení', 'does not start': 'nespustí se', 'not answering': 'neodpovídá',
   'running': 'běží', 'test task': 'testovací úloha', 'this shortcut belongs to': 'tato zkratka patří příkazu',
   '{n} problem': '{n} problém', '{n} problems': '{n} problémů', '{n} problems#few': '{n} problémy', '{n} problems#many': '{n} problému',
+  'Third-party notices': 'Upozornění třetích stran', 'The licence texts of the third-party software that ships with Substrate. THIRD-PARTY-NOTICES.txt beside the app holds the same text.': 'Licenční texty softwaru třetích stran dodávaného se Substrate. Stejný text obsahuje soubor THIRD-PARTY-NOTICES.txt vedle aplikace.',
 };

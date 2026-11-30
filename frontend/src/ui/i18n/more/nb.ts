@@ -380,4 +380,5 @@ export const nb: Record<string, string> = {
   'This workspace must be trusted before its tasks can run. Use File > Trust This Workspace.': 'Dette arbeidsområdet må klareres før oppgavene i det kan kjøres. Bruk Fil > Klarer dette arbeidsområdet.',
   'answering': 'svarer', 'build task': 'byggeoppgave', 'default build task': 'standard byggeoppgave', 'does not start': 'starter ikke', 'not answering': 'svarer ikke',
   'running': 'kjører', 'test task': 'testoppgave', 'this shortcut belongs to': 'denne hurtigtasten tilhører', '{n} problem': '{n} problem', '{n} problems': '{n} problemer',
+  'Third-party notices': 'Merknader fra tredjeparter', 'The licence texts of the third-party software that ships with Substrate. THIRD-PARTY-NOTICES.txt beside the app holds the same text.': 'Lisenstekstene for tredjepartsprogramvaren som følger med Substrate. THIRD-PARTY-NOTICES.txt ved siden av appen inneholder den samme teksten.',
 };

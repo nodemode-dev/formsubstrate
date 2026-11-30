@@ -355,4 +355,5 @@ export const zhCN: Record<string, string> = {
   'answering': '有响应', 'build task': '生成任务', 'default build task': '默认生成任务', 'does not start': '无法启动', 'not answering': '无响应',
   'running': '正在运行', 'test task': '测试任务', 'this shortcut belongs to': '此快捷键已分配给',
   '{n} problem': '{n} 个问题', '{n} problems': '{n} 个问题',
+  'Third-party notices': '第三方声明', 'The licence texts of the third-party software that ships with Substrate. THIRD-PARTY-NOTICES.txt beside the app holds the same text.': '随 Substrate 一起提供的第三方软件的许可证文本。应用旁边的 THIRD-PARTY-NOTICES.txt 包含相同的文本。',
 };

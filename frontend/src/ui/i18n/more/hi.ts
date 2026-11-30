@@ -355,4 +355,5 @@ export const hi: Record<string, string> = {
   'answering': 'जवाब दे रहा है', 'build task': 'बिल्ड कार्य', 'default build task': 'डिफ़ॉल्ट बिल्ड कार्य', 'does not start': 'शुरू नहीं होता', 'not answering': 'जवाब नहीं दे रहा',
   'running': 'चल रहा है', 'test task': 'टेस्ट कार्य', 'this shortcut belongs to': 'यह शॉर्टकट इस कमांड का है:',
   '{n} problem': '{n} समस्या', '{n} problems': '{n} समस्याएँ',
+  'Third-party notices': 'तृतीय-पक्ष सूचनाएँ', 'The licence texts of the third-party software that ships with Substrate. THIRD-PARTY-NOTICES.txt beside the app holds the same text.': 'Substrate के साथ आने वाले तृतीय-पक्ष सॉफ़्टवेयर के लाइसेंस पाठ। ऐप के पास रखी THIRD-PARTY-NOTICES.txt में यही पाठ है।',
 };

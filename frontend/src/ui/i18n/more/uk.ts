@@ -382,4 +382,5 @@ export const uk: Record<string, string> = {
   'answering': 'відповідає', 'build task': 'завдання збирання', 'default build task': 'типове завдання збирання', 'does not start': 'не запускається', 'not answering': 'не відповідає',
   'running': 'виконується', 'test task': 'завдання тестування', 'this shortcut belongs to': 'це сполучення клавіш належить команді',
   '{n} problem': '{n} проблема', '{n} problems': '{n} проблем', '{n} problems#few': '{n} проблеми', '{n} problems#many': '{n} проблем',
+  'Third-party notices': 'Повідомлення сторонніх розробників', 'The licence texts of the third-party software that ships with Substrate. THIRD-PARTY-NOTICES.txt beside the app holds the same text.': 'Тексти ліцензій стороннього програмного забезпечення, що постачається з Substrate. Той самий текст містить файл THIRD-PARTY-NOTICES.txt поруч із застосунком.',
 };

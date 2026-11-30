@@ -381,4 +381,5 @@ export const ar: Record<string, string> = {
   'answering': 'يستجيب', 'build task': 'مهمة بناء', 'default build task': 'مهمة البناء الافتراضية', 'does not start': 'لا يبدأ', 'not answering': 'لا يستجيب',
   'running': 'قيد التشغيل', 'test task': 'مهمة اختبار', 'this shortcut belongs to': 'هذا الاختصار مخصص للأمر',
   '{n} problem': '{n} مشكلة', '{n} problems': '{n} مشكلة', '{n} problems#zero': '{n} مشكلات', '{n} problems#two': '{n} مشكلتان', '{n} problems#few': '{n} مشكلات', '{n} problems#many': '{n} مشكلة',
+  'Third-party notices': 'إشعارات الجهات الخارجية', 'The licence texts of the third-party software that ships with Substrate. THIRD-PARTY-NOTICES.txt beside the app holds the same text.': 'نصوص تراخيص برامج الجهات الخارجية المرفقة مع Substrate. يحتوي الملف THIRD-PARTY-NOTICES.txt بجوار التطبيق على النص نفسه.',
 };

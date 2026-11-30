@@ -355,4 +355,5 @@ export const ko: Record<string, string> = {
   'answering': '응답함', 'build task': '빌드 작업', 'default build task': '기본 빌드 작업', 'does not start': '시작되지 않음', 'not answering': '응답 없음',
   'running': '실행 중', 'test task': '테스트 작업', 'this shortcut belongs to': '이 바로 가기 키의 현재 명령은',
   '{n} problem': '문제 {n}개', '{n} problems': '문제 {n}개',
+  'Third-party notices': '타사 고지', 'The licence texts of the third-party software that ships with Substrate. THIRD-PARTY-NOTICES.txt beside the app holds the same text.': 'Substrate와 함께 제공되는 타사 소프트웨어의 라이선스 전문입니다. 앱 옆의 THIRD-PARTY-NOTICES.txt에도 같은 내용이 있습니다.',
 };

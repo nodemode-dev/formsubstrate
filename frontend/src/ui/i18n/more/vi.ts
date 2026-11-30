@@ -355,4 +355,5 @@ export const vi: Record<string, string> = {
   'answering': 'có phản hồi', 'build task': 'tác vụ dựng', 'default build task': 'tác vụ dựng mặc định', 'does not start': 'không khởi động được', 'not answering': 'không phản hồi',
   'running': 'đang chạy', 'test task': 'tác vụ kiểm thử', 'this shortcut belongs to': 'phím tắt này thuộc về lệnh',
   '{n} problem': '{n} sự cố', '{n} problems': '{n} sự cố',
+  'Third-party notices': 'Thông báo của bên thứ ba', 'The licence texts of the third-party software that ships with Substrate. THIRD-PARTY-NOTICES.txt beside the app holds the same text.': 'Văn bản giấy phép của phần mềm bên thứ ba đi kèm Substrate. Tệp THIRD-PARTY-NOTICES.txt bên cạnh ứng dụng chứa cùng nội dung.',
 };
