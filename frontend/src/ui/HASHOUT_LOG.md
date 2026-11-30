@@ -269,3 +269,25 @@ Preferences > Agents gains a "Claude Code in the editor" group with one switch, 
 - logged: v0.25.4 · 2026-11-29
 
 Preferences, Updates has a "Third-party notices" group under Version: an Open button and a note that THIRD-PARTY-NOTICES.txt beside the app holds the same text. The file is about a megabyte, so it is fetched from `GET /api/notices` only when Open is pressed, once, into a `pre` that was hidden until then (no layout change on opening Preferences). Loading and failure reuse the existing "Loading" and "Engine offline" strings; the two new strings have entries in all 27 tables without a parent.
+
+### frontend/src/ui/menu.ts · PopupMenu.openUnder, openBeside, MenuBar.open (bar menus stay under the bar)
+
+- refers-to: frontend/src/ui/menu.ts :: MENU_SHARE, MENU_PAD, menuCap, PopupMenu.floor, PopupMenu.openUnder, PopupMenu.openBeside, MenuBar.open
+- kind: removed-code
+- logged: v0.26.0 · 2026-11-30
+
+FORM-MENU-OVERLAP-FIX (guide 1.2.0, section 3), ported from FormVis 2.8.3. The bar opened its menus with `openAt`, the right-click routine: when a menu did not fit below the button it was flipped above the point and clamped to 4 px from the window top, so a long File or View menu covered the menu bar. The stylesheet cap `calc(100vh - 8px)` is taller than the room under the bar, so it did not stop that. Submenus were clamped to the window top the same way.
+
+`MenuBar.open` now calls `openUnder`: the top is the button's bottom plus 4 px and nothing moves it up; the inline `max-height` is `menuCap(top)`, the smaller of 75% of the window and the room down to 4 px above the bottom, set while the card is `visibility: hidden` and before it is measured, so it never paints at another size; the rest scrolls. `floor` keeps that top, and `openBeside` reads it from `root()`, caps a submenu with the same `menuCap(floor)` and never places it above the floor. The window `resize` listener in `MenuBar` already closes the open menu, so the cap follows the window height. Removed:
+
+```ts
+    b.menu.openAt(r.left, r.bottom + 4);
+```
+
+```ts
+    this.panel.scrollTop = 0;
+    const w = this.panel.offsetWidth, h = this.panel.offsetHeight, pad = 4;
+    const right = row.right - 2, left = row.left - w + 2;
+    const x = right + w <= window.innerWidth - pad ? right : Math.max(pad, left);
+    const y = Math.max(pad, Math.min(row.top - pad, window.innerHeight - h - pad));
+```
