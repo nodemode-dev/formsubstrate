@@ -4,6 +4,12 @@ Versions follow `v*.*.*` with dots. Dates are US Eastern. The newest version is 
 
 The app was renamed Substrate (family name FormSubstrate, machine name `formsubstrate`) at 0.17.0. The entries below read with the new name throughout; the git history keeps the former one.
 
+## 0.26.1 · 2026-11-30
+
+A small fix release for Windows. 0.26.0 was never published, so this release also carries everything listed under it.
+
+- Windows: the app builds again. The step that packs the engine stopped with "unrecognized arguments" because the licence notices file and the option after it ran together into one argument.
+
 ## 0.26.0 · 2026-11-30
 
 Menus that keep clear of the menu bar, and a sign when a menu has more rows below.
