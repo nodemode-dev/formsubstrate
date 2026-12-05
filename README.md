@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <a href="https://formai.studio/"><b>Download Substrate on formai.studio</b></a> ·
+  <a href="https://formai.tools/"><b>Download Substrate on formai.tools</b></a> ·
   <a href="#run-it-from-source">Run it from source</a>
 </p>
 
@@ -149,9 +149,9 @@ Nothing leaves your computer unless you use a feature that needs it. Substrate c
 
 | Platform | Download | Release |
 |---|---|---|
-| macOS | [Download Substrate for macOS](https://formai.studio/get/formsubstrate/macos) | [Substrate releases](https://github.com/nodemode-dev/formsubstrate/releases) |
-| Windows | [Download Substrate for Windows](https://formai.studio/get/formsubstrate/windows) | [Substrate releases](https://github.com/nodemode-dev/formsubstrate/releases) |
-| Linux | [Download Substrate for Linux](https://formai.studio/get/formsubstrate/linux) | [Substrate releases](https://github.com/nodemode-dev/formsubstrate/releases) |
+| macOS | [Download Substrate for macOS](https://formai.tools/get/formsubstrate/macos) | [Substrate releases](https://github.com/nodemode-dev/formsubstrate/releases) |
+| Windows | [Download Substrate for Windows](https://formai.tools/get/formsubstrate/windows) | [Substrate releases](https://github.com/nodemode-dev/formsubstrate/releases) |
+| Linux | [Download Substrate for Linux](https://formai.tools/get/formsubstrate/linux) | [Substrate releases](https://github.com/nodemode-dev/formsubstrate/releases) |
 
 All Substrate builds are compiled and signed by [FormCompiler](https://github.com/nodemode-dev/formcompiler), which drafts each release on this repository's own [Releases page](https://github.com/nodemode-dev/formsubstrate/releases); this repo holds the source. What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
 
