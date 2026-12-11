@@ -11,6 +11,8 @@ use tauri_plugin_shell::ShellExt;
 mod close_guard;
 mod packaged;
 mod reveal;
+#[cfg(target_os = "linux")]
+mod system_wayland;
 mod text_edit;
 mod traffic_lights;
 mod window_state;
@@ -122,6 +124,8 @@ fn show_first_window(handle: &tauri::AppHandle) {
 }
 
 fn main() {
+    #[cfg(target_os = "linux")]
+    system_wayland::use_system_wayland();
     reveal::mark_launch();
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|handle, _args, _cwd| show_first_window(handle)))

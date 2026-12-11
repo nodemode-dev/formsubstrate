@@ -440,3 +440,11 @@ A Linux package puts the bundle's resources in `/usr/lib/<productName>/` (an App
 - logged: v0.27.0 · 2026-12-11
 
 The frozen engine (`engine/formsubstrate-engine.exe`, a resource folder rather than `externalBin`) keeps running after the window closes while terminals live in its pty-host, which is the same program started with `--ptyhost`. An update or uninstall then met files in use and stopped with an error. Before installing and before uninstalling, the NSIS installer now runs the system's `taskkill /F /T /IM formsubstrate-engine.exe`, which ends the engine, the pty-host and the programs in their terminals, pops the result (none is an error: there may be no engine running) and waits 800 ms for the files to be released. The family's hook file, with this engine's name. Not run here: it needs a Windows NSIS build.
+
+### src/system_wayland.rs; src/main.rs · main (system Wayland first)
+
+- refers-to: src-tauri/src/system_wayland.rs :: use_system_wayland, system_dirs, fits, preloaded; src-tauri/src/main.rs :: main
+- kind: rationale
+- logged: v0.27.0 · 2026-12-11
+
+The family's fix from FormVis 2.10.1, with this app's names (`FORMSUBSTRATE_BUNDLED_WAYLAND`, `formsubstrate:` in the message). An AppImage carries the build machine's libwayland copies, and on a newer desktop the system's Mesa EGL driver needs the system's copy, so WebKitGTK stopped at start with `EGL_BAD_PARAMETER`. When `APPDIR` is set and the AppImage carries a copy, the shell starts itself once more with the system's copies in `LD_PRELOAD`; `FORMSUBSTRATE_BUNDLED_WAYLAND=1` keeps the bundled ones. It is the first call in `main()`, before `reveal::mark_launch`, so the launch time is taken in the process that stays. deb, rpm and Flatpak do not set `APPDIR` and are not affected. Not run on a real Wayland desktop here.
