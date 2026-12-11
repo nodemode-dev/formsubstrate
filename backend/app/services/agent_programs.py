@@ -6,7 +6,7 @@ from pathlib import Path
 
 from app.core import config
 
-ORDER = ("claude", "codex", "cursor", "antigravity")
+ORDER = ("claude", "codex", "cursor", "antigravity", "grok")
 DEFAULT = "claude"
 PATHS_NAME = "agent-paths.json"
 PATH_MAX = 4096
@@ -20,13 +20,16 @@ CAPS = {
     "codex": {"mcp": True, "gates": False, "modes": ("default", "acceptEdits", "plan")},
     "cursor": {"mcp": False, "gates": False, "modes": ("default", "plan")},
     "antigravity": {"mcp": False, "gates": False, "modes": ("acceptEdits", "plan")},
+    "grok": {"mcp": True, "gates": False, "modes": (), "headless": False},
 }
+GROK_MCP = ".mcp.json"
 CODEX_SANDBOX = {"acceptEdits": "workspace-write", "plan": "read-only"}
 ANTIGRAVITY_MODE = {"acceptEdits": "accept-edits", "plan": "plan"}
 NOTES = {
     "codex": "Codex gets the session MCP servers as config overrides; gate cards and the write hooks need Claude Code, so its writes are not gated",
     "cursor": "Cursor is started plainly in the worktree: it has no option for an MCP config file, so it does not get the session MCP servers, and gate cards need Claude Code",
     "antigravity": "Antigravity is started plainly in the worktree: it has no option for an MCP config file, so it does not get the session MCP servers, and gate cards need Claude Code",
+    "grok": "Grok gets the session MCP servers through a .mcp.json in the worktree, kept out of git and taken out when it stops; gate cards need Claude Code, so its writes are not gated, and it runs in interactive sessions only",
 }
 
 
@@ -146,11 +149,16 @@ def describe(program: str) -> dict:
         "mcp": caps["mcp"],
         "gates": caps["gates"],
         "modes": list(caps["modes"]),
+        "headless": headless(program),
     }
 
 
 def modes(program: str) -> tuple[str, ...]:
     return CAPS[program]["modes"]
+
+
+def headless(program: str) -> bool:
+    return CAPS[program].get("headless", True)
 
 
 def note(program: str) -> str | None:
@@ -212,6 +220,62 @@ def codex_overrides(worktree: str) -> list[str]:
     return out
 
 
+def _session_servers(worktree: str) -> dict:
+    try:
+        data = json.loads((Path(worktree) / MCP_DIR / MCP_NAME).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    servers = data.get("mcpServers") if isinstance(data, dict) else None
+    return {name: entry for name, entry in servers.items() if isinstance(name, str) and SERVER_RE.match(name) and isinstance(entry, dict)} if isinstance(servers, dict) else {}
+
+
+def _tab_file(worktree: str) -> tuple[Path, dict]:
+    target = Path(worktree) / GROK_MCP
+    try:
+        data = json.loads(target.read_text(encoding="utf-8")) if target.is_file() else {}
+    except (OSError, ValueError):
+        data = {}
+    return target, data if isinstance(data, dict) else {}
+
+
+def _write_private(target: Path, data: dict) -> None:
+    temp = target.with_name(target.name + ".tmp")
+    fd = os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as out:
+        json.dump(data, out, indent=2)
+    os.chmod(temp, 0o600)
+    os.replace(temp, target)
+
+
+def add_tab_mcp(worktree: str) -> None:
+    servers = _session_servers(worktree)
+    if not servers:
+        return
+    target, data = _tab_file(worktree)
+    held = data.get("mcpServers") if isinstance(data.get("mcpServers"), dict) else {}
+    data["mcpServers"] = {**held, **servers}
+    _write_private(target, data)
+
+
+def remove_tab_mcp(worktree: str) -> None:
+    target, data = _tab_file(worktree)
+    held = data.get("mcpServers")
+    if not isinstance(held, dict):
+        return
+    ours = _session_servers(worktree)
+    kept = {name: entry for name, entry in held.items() if ours.get(name) != entry}
+    if len(kept) == len(held):
+        return
+    if kept or set(data) != {"mcpServers"}:
+        data["mcpServers"] = kept
+        _write_private(target, data)
+        return
+    try:
+        target.unlink()
+    except OSError:
+        return
+
+
 def interactive_argv(program: str, exe: str, item: dict, resume: bool) -> list[str]:
     known_id = item.get("claudeSessionId") if resume else None
     if program == "codex":
@@ -226,6 +290,10 @@ def interactive_argv(program: str, exe: str, item: dict, resume: bool) -> list[s
     if program == "antigravity":
         if resume:
             return [exe, "--conversation", known_id] if known_id else [exe, "--continue"]
+        return [exe]
+    if program == "grok":
+        if resume:
+            return [exe, "--resume", known_id] if known_id else [exe, "--continue"]
         return [exe]
     raise Refused(400, "no such agent program")
 

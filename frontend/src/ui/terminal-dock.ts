@@ -327,7 +327,7 @@ export class TerminalDock {
     const items = this.order.map((id) => this.tabs.get(id) as Tab);
     patchList(this.tabsEl, items, {
       key: (tab) => tab.info.id,
-      create: (tab) => el<HTMLElement>(`<div class="ft-dock-tab is-${tab.info.kind}" role="tab" tabindex="-1">${icon(tab.info.kind === 'claude' ? 'agent' : 'terminal', 14)}<span class="ft-dock-tab-title"></span><span class="ft-dock-tab-gate" hidden></span><button type="button" class="ft-dock-tab-x" tabindex="-1" aria-label="${t('Close terminal')}" title="${t('Close terminal')}">${icon('close', 10)}</button></div>`),
+      create: (tab) => el<HTMLElement>(`<div class="ft-dock-tab is-${tab.info.kind}" role="tab" tabindex="-1">${icon(tab.info.kind === 'shell' ? 'terminal' : 'agent', 14)}<span class="ft-dock-tab-title"></span><span class="ft-dock-tab-gate" hidden></span><button type="button" class="ft-dock-tab-x" tabindex="-1" aria-label="${t('Close terminal')}" title="${t('Close terminal')}">${icon('close', 10)}</button></div>`),
       update: (node, tab) => {
         setText(q(node, '.ft-dock-tab-title'), tab.title);
         setClass(node, 'is-on', tab.info.id === this.active);

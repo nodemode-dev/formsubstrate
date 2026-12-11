@@ -289,7 +289,7 @@ def _worktree_path(top: str, name: str, session_id: str) -> Path:
     return config.data_dir() / WORKTREES_NAME / f"{name}-{digest}" / session_id
 
 
-async def _exclude_formsubstrate(top: str) -> None:
+async def _exclude_formsubstrate(top: str, entry: str = f"{MCP_DIR}/") -> None:
     code, out, _ = await _run([_git(), "rev-parse", "--git-common-dir"], cwd=top)
     if code != 0:
         return
@@ -300,11 +300,11 @@ async def _exclude_formsubstrate(top: str) -> None:
     try:
         current = target.read_text(encoding="utf-8") if target.is_file() else ""
         lines = [line.strip() for line in current.splitlines()]
-        if f"{MCP_DIR}/" in lines or MCP_DIR in lines:
+        if entry in lines or entry.rstrip("/") in lines:
             return
         target.parent.mkdir(parents=True, exist_ok=True)
         prefix = "" if not current or current.endswith("\n") else "\n"
-        target.write_text(current + prefix + f"{MCP_DIR}/\n", encoding="utf-8")
+        target.write_text(current + prefix + f"{entry}\n", encoding="utf-8")
     except OSError:
         return
 
@@ -438,8 +438,26 @@ def _sources(item: dict) -> str:
     return "user,project" if item.get("trusted") is True else "user"
 
 
+async def _grok_mcp(item: dict) -> None:
+    name = agent_programs.GROK_MCP
+    code, _, _ = await _run([_git(), "ls-files", "--error-unmatch", "--", name], cwd=item["worktree"])
+    if code == 0:
+        note = f"the repository tracks {name}, so Grok does not get the session MCP servers"
+        notes = item.setdefault("notes", [])
+        if note not in notes:
+            notes.append(note)
+        return
+    await _exclude_formsubstrate(item["repo"], name)
+    try:
+        await asyncio.to_thread(agent_programs.add_tab_mcp, item["worktree"])
+    except OSError:
+        logging.getLogger("formsubstrate").warning("the Grok MCP file for %s could not be written", item["worktree"], exc_info=True)
+
+
 async def _start_claude_terminal(item: dict, args: list[str] | None = None, resume: bool = False) -> str:
     program = agent_programs.of(item)
+    if program == "grok":
+        await _grok_mcp(item)
     if program != agent_programs.DEFAULT:
         return await _launch(item, agent_programs.interactive_argv(program, _agent_bin(program), item, resume), False)
     return await _launch(item, [_claude(), "--setting-sources", _sources(item), *_mcp_arg(item), *(args or [])], False)
@@ -659,6 +677,11 @@ def _finish_exit(session_id: str, terminal_id: str, code: object) -> None:
     stream = _streams.pop(terminal_id, None)
     if item is None or item.get("terminalId") != terminal_id:
         return
+    if agent_programs.of(item) == "grok":
+        try:
+            agent_programs.remove_tab_mcp(item["worktree"])
+        except OSError:
+            logging.getLogger("formsubstrate").warning("the Grok MCP file for %s could not be cleared", item["worktree"], exc_info=True)
     if item["state"] in ("stopped", "done", "failed"):
         return
     if stream is not None:
@@ -746,8 +769,10 @@ async def create(title: str, mode: str, prompt: str | None, base: str | None, pe
     program = (agent or "").strip() or agent_programs.DEFAULT
     if not agent_programs.known(program):
         raise Refused(400, "agent must be one of " + ", ".join(agent_programs.ORDER))
+    if mode == "headless" and not agent_programs.headless(program):
+        raise Refused(400, f"{agent_programs.title(program)} runs in interactive sessions only: its headless mode takes the prompt only as a word on the command line")
     allowed = agent_programs.modes(program)
-    permission_mode = (permission_mode or "").strip() or (DEFAULT_PERMISSION_MODE if DEFAULT_PERMISSION_MODE in allowed or mode != "headless" else allowed[0])
+    permission_mode =(permission_mode or "").strip() or (DEFAULT_PERMISSION_MODE if DEFAULT_PERMISSION_MODE in allowed or mode != "headless" else allowed[0])
     if permission_mode not in PERMISSION_MODES:
         raise Refused(400, "permissionMode must be one of " + ", ".join(PERMISSION_MODES))
     if mode == "headless" and permission_mode not in allowed:

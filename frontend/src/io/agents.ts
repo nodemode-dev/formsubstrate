@@ -1,7 +1,7 @@
 import { request } from './api';
 import { owner } from './window-token';
 
-export type AgentProgram = 'claude' | 'codex' | 'cursor' | 'antigravity';
+export type AgentProgram = 'claude' | 'codex' | 'cursor' | 'antigravity' | 'grok';
 export type AgentFinding = 'runs' | 'found' | 'broken' | 'missing';
 
 export interface AgentInfo {
@@ -17,6 +17,7 @@ export interface AgentInfo {
   mcp: boolean;
   gates: boolean;
   modes: string[];
+  headless?: boolean;
 }
 
 export interface FormnetStatus {
@@ -32,14 +33,17 @@ export interface FormnetStatus {
   active: boolean;
 }
 
-export const AGENT_PROGRAMS: ReadonlyArray<readonly [AgentProgram, string]> = [['claude', 'Claude Code'], ['codex', 'Codex'], ['cursor', 'Cursor'], ['antigravity', 'Antigravity']];
+export const AGENT_PROGRAMS: ReadonlyArray<readonly [AgentProgram, string]> = [['claude', 'Claude Code'], ['codex', 'Codex'], ['cursor', 'Cursor'], ['antigravity', 'Antigravity'], ['grok', 'Grok']];
 
 export const AGENT_MODES: Record<AgentProgram, ReadonlyArray<'default' | 'acceptEdits' | 'plan'>> = {
   claude: ['acceptEdits', 'default', 'plan'],
   codex: ['acceptEdits', 'default', 'plan'],
   cursor: ['default', 'plan'],
   antigravity: ['acceptEdits', 'plan'],
+  grok: ['default'],
 };
+
+export const INTERACTIVE_ONLY: ReadonlySet<AgentProgram> = new Set<AgentProgram>(['grok']);
 export const agentTitle = (program: string | null | undefined): string => AGENT_PROGRAMS.find(([k]) => k === program)?.[1] ?? 'Claude Code';
 
 const PROGRAM_SET = new Set<string>(AGENT_PROGRAMS.map(([k]) => k));

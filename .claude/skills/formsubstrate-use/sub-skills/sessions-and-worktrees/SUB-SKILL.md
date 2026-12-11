@@ -17,7 +17,7 @@ A git worktree is a second checkout of the same repository in another folder, on
 
 1. Agents > New Claude Code Session (`Shift+Ctrl+A`, `Shift+Cmd+A` on macOS), or New Claude session on Home. The dialog is New Agent Session.
 2. Title: what this agent works on.
-3. Agent: Claude Code, Codex, Cursor or Antigravity. Each row shows where the program was found and its version, or "Not found. Install it with:" and the install line; a program that was not found cannot be picked. A program installed elsewhere gets its path under Preferences > Agents > Agent programs. The note under the rows says what the picked program gets (see "Other agent programs" below).
+3. Agent: Claude Code, Codex, Cursor, Antigravity or Grok. Each row shows where the program was found and its version, or "Not found. Install it with:" and the install line; a program that was not found cannot be picked. A program installed elsewhere gets its path under Preferences > Agents > Agent programs. The note under the rows says what the picked program gets (see "Other agent programs" below).
 4. Mode:
    - Interactive: a Claude Code terminal. A terminal tab opens in the dock running `claude` in the worktree; the person talks to it there.
    - Headless: run a prompt and stream. Type the Prompt; Substrate runs `claude -p` and streams the transcript. No person approves tools, so the Permission mode decides what it may do.
@@ -36,6 +36,7 @@ Every session gets its own worktree, branch and terminal whichever program runs 
 - Claude Code gets the session MCP servers and the gate cards.
 - Codex gets the session MCP servers. Gate cards need Claude Code, so its writes are not gated.
 - Cursor and Antigravity are started plainly in the worktree: they do not get the session MCP servers, and their writes are not gated.
+- Grok gets the session MCP servers through a `.mcp.json` at the top of the worktree (kept out of git, taken out when Grok stops; left alone when the repository tracks its own). Its writes are not gated, and it runs in interactive sessions only.
 - Headless permission modes: Codex has all three (Accept edits is its workspace-write sandbox; Ask and Plan only are its read-only sandbox). Cursor has Ask (it proposes changes and does not apply them) and Plan only, and no Accept edits. Antigravity has Accept edits and Plan only, and no Ask. The select shows only the modes the program has.
 - Graph runs in Studio always use Claude Code.
 
@@ -61,7 +62,7 @@ Terminal > New Claude Code Terminal is different: it runs `claude` in the open w
 - Environment: `FORMSUBSTRATE_ENGINE`, `FORMSUBSTRATE_SESSION`, `FORMSUBSTRATE_WORKTREE`, `FORMSUBSTRATE_REPO` and `FORMSUBSTRATE_GATE_TOKEN`. The gate token is the session's MCP credential and sees only that session; it cannot answer the session's own gates.
 - A settings file with attribution off and the gate hook, and a commit hook in the worktree that applies the stored identity and strips attribution trailers.
 
-The list above is what a Claude Code session is given. The files are written for every program, but only Claude Code reads the settings file with the gate hook; Codex is handed the MCP servers on its command line, and Cursor and Antigravity use neither.
+The list above is what a Claude Code session is given. The files are written for every program, but only Claude Code reads the settings file with the gate hook; Codex is handed the MCP servers on its command line, Grok gets the MCP servers in a `.mcp.json`, and Cursor and Antigravity use neither.
 
 An agent inside a session that wants to read Substrate loads `read-with-mcp`.
 

@@ -78,7 +78,7 @@ Routes that change something only the person at the window may change depend on 
 
 Each agent session gets its own token, in its environment only (`FORMSUBSTRATE_GATE_TOKEN`). With it the session can ask the permission gate about its own writes and read through the MCP server: its own worktree, its own entry in the session list and its own terminals. It cannot name another session and it cannot answer a gate; only the window can. The token is dropped when the session is closed.
 
-Only Claude Code sessions pass the permission gate. A session run by Codex, Cursor or Antigravity gets its own worktree and token, but its writes are not gated, and the window says so.
+Only Claude Code sessions pass the permission gate. A session run by Codex, Cursor, Antigravity or Grok gets its own worktree and token, but its writes are not gated, and the window says so.
 
 ### Approved MCP clients: read only, hashes only
 
@@ -98,7 +98,7 @@ Secrets are kept in the operating system's keyring under the service name `forms
 
 ### Programs come from your computer
 
-Agent programs (Claude Code, Codex, Cursor, Antigravity), language servers and debug adapters are found on your computer: a path you set, then the usual places a terminal would find them. Substrate does not bundle them and does not download or install them. Where one is missing it shows an install line for you to copy and run yourself.
+Agent programs (Claude Code, Codex, Cursor, Antigravity, Grok), language servers and debug adapters are found on your computer: a path you set, then the usual places a terminal would find them. Substrate does not bundle them and does not download or install them. Where one is missing it shows an install line for you to copy and run yourself.
 
 ### What Substrate sends over the network
 

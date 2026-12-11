@@ -19,7 +19,7 @@ from pydantic import BaseModel, Field
 
 from app.core import binres, config, workspace_root
 from app.core.local_guard import WINDOW_TOKEN, require_window
-from app.services import formnet, ptyhost_client
+from app.services import agent_programs, formnet, ptyhost_client
 from app.services.agent_lookup import CommandLineRefused
 from app.services.ptyhost_client import PtyHostError, PtyHostMissing
 
@@ -32,10 +32,11 @@ TITLE_RE = re.compile(rb"\x1b\][02];([^\x07\x1b]{0,200})(?:\x07|\x1b\\)")
 OUTPUT_KIND = b"\x01"
 SUB_QUEUE_CAP = 8 * 1024 * 1024
 INPUT_CAP = 1024 * 1024
+AGENT_KINDS = ("codex", "cursor", "antigravity", "grok")
 
 
 class TerminalCreate(BaseModel):
-    kind: Literal["shell", "claude"] = "shell"
+    kind: Literal["shell", "claude", "codex", "cursor", "antigravity", "grok"] = "shell"
     cwd: str | None = None
     title: str | None = Field(default=None, max_length=120)
     sessionId: str | None = Field(default=None, max_length=64)
@@ -363,15 +364,20 @@ async def launch(
                 mcp = find_mcp_config(cwd, session_id)
                 if mcp:
                     argv += ["--mcp-config", mcp]
+        elif kind in AGENT_KINDS:
+            found = await asyncio.to_thread(binres.find_agent, kind)
+            if not found:
+                raise HTTPException(404, f"{agent_programs.title(kind)} was not found on this computer; install it or give its path in Preferences, Agents")
+            argv = [found]
         else:
             argv = shell_argv()
     client = ptyhost_client.get_client()
     try:
         existing = await client.list(start=False)
         same = sum(1 for item in existing if (item.get("meta") or {}).get("kind", "shell") == kind)
-        label = title or f"{'Claude' if kind == 'claude' else 'Terminal'} {same + 1}"
+        label = title or f"{'Claude' if kind == 'claude' else agent_programs.title(kind) if kind in AGENT_KINDS else 'Terminal'} {same + 1}"
         tid = new_id()
-        agent = kind == "claude"
+        agent = kind != "shell"
         env = await asyncio.to_thread(binres.agent_env, terminal_env(), argv[0] if agent else None)
         env.update(await asyncio.to_thread(formnet.terminal_env, env))
         if env_extra:

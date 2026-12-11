@@ -318,3 +318,11 @@ FORM-MENU-OVERLAP-FIX rule 5 and section 3b, from FormVis 2.8.4. `openAt` still 
 ```ts
     const top = Math.max(4, Math.min(fitsBelow ? y : y - h, window.innerHeight - h - 4));
 ```
+
+### frontend/src/io/agents.ts · AGENT_PROGRAMS, AGENT_MODES, INTERACTIVE_ONLY; frontend/src/ui/new-session.ts · sync; frontend/src/ui/terminal-dock.ts · patchTabs; frontend/src/app.ts · terminal-new-* commands
+
+- refers-to: frontend/src/io/agents.ts :: AgentProgram, AGENT_PROGRAMS, AGENT_MODES, INTERACTIVE_ONLY; frontend/src/io/terminals.ts :: TerminalKind; frontend/src/ui/new-session.ts :: AGENT_NOTES, AGENT_MODE_NOTES, sync; frontend/src/ui/terminal-dock.ts :: patchTabs; frontend/src/styles/terminal.css :: .ft-dock-tab; frontend/src/app.ts :: terminal-new-codex, terminal-new-cursor, terminal-new-antigravity, terminal-new-grok
+- kind: rationale
+- logged: v0.27.0 · 2026-12-11
+
+Grok is the fifth program. New Session and Preferences, Agents read `AGENT_PROGRAMS`, so each gains a Grok row with no other change. Grok has no headless sessions (the engine's `CAPS`), so `INTERACTIVE_ONLY` disables the Headless option of the Mode select while Grok is picked and sets Mode back to Interactive; the permission-mode row is already off for interactive sessions, so nothing else moves. The Terminal menu gains a plain tab for each of the four other programs (New Codex, Cursor, Antigravity and Grok Terminal), each a `TerminalKind` of its own; a tab of any agent kind takes the agent icon in the accent colour that the Claude Code tab had (`.ft-dock-tab:not(.is-shell)`), so no new style rule per program is needed. The new strings live in the `extra/` tables, the third part the loader and the parity check already read.

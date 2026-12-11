@@ -77,11 +77,12 @@ For real agent work, use Agents > New Claude Code Session (`Shift+Ctrl+A`). Give
 
 Either way the session gets its own git worktree and branch. Your own working copy is never touched. A session starts only in a trusted workspace; until you trust it, New Session says so and makes no worktree. The Sessions section on the left and Agents > Agent Sessions list them, and Home groups them by state. Sessions get Substrate's MCP server, formMCP and formslot through a `.formsubstrate/mcp.json` in their worktree.
 
-**Other agent programs.** The New Session dialog has an Agent field with four programs: Claude Code, Codex, Cursor and Antigravity. Each row shows where the program was found and its version, or the install line when it was not found; a program that was not found cannot be picked. Substrate never installs one. If a program is installed where Substrate does not look, give its path under Preferences > Agents > Agent programs. Every session gets its own worktree, branch and terminal whichever program runs it, and its row in the Sessions list names the program when it is not Claude Code. What differs:
+**Other agent programs.** The New Session dialog has an Agent field with five programs: Claude Code, Codex, Cursor, Antigravity and Grok. Each row shows where the program was found and its version, or the install line when it was not found; a program that was not found cannot be picked. Substrate never installs one. If a program is installed where Substrate does not look, give its path under Preferences > Agents > Agent programs. Every session gets its own worktree, branch and terminal whichever program runs it, and its row in the Sessions list names the program when it is not Claude Code. What differs:
 
 - **Claude Code** gets the session's MCP servers and the gate cards.
 - **Codex** gets the session's MCP servers. Its writes are not gated.
 - **Cursor** and **Antigravity** are started plainly in the worktree: they do not get the session's MCP servers, and their writes are not gated.
+- **Grok** gets the session's MCP servers through a `.mcp.json` in the worktree, which is kept out of git and taken out when Grok stops. Its writes are not gated, and it runs in interactive sessions only. If the repository already tracks a `.mcp.json`, it is left alone and Grok runs without the session's servers.
 
 A headless session offers only the permission modes the program has: Cursor has no Accept edits mode, and Antigravity has no Default mode. The note under the field says what the mode means for the program you picked. Graph runs in Studio always use Claude Code.
 
@@ -103,7 +104,7 @@ Commits made from Substrate, by you or by an agent, use the name and email you s
 
 ## Permission gates and the slot card
 
-When a Claude Code session is about to write a file, Substrate asks formslot whether something like it already exists. Sessions run by Codex, Cursor or Antigravity are not gated. The same check covers common shell writes (redirections, `cp`, `mv`, `tee`, `sed -i`, `curl -o`, `rsync`, archive extraction and more). The command is read, never run. If a match exists, the write waits for you and a card appears:
+When a Claude Code session is about to write a file, Substrate asks formslot whether something like it already exists. Sessions run by Codex, Cursor, Antigravity or Grok are not gated. The same check covers common shell writes (redirections, `cp`, `mv`, `tee`, `sed -i`, `curl -o`, `rsync`, archive extraction and more). The command is read, never run. If a match exists, the write waits for you and a card appears:
 
 - **Use:** tell the agent to reuse the existing slot.
 - **Adapt:** tell the agent to adapt the existing slot instead of writing a parallel copy.
@@ -166,7 +167,7 @@ Open File > Preferences... (`Ctrl+,`). Pages: General, Interface, Workspace, Edi
 - **Workspace:** reopen what you had, the typed path field for Open Folder, trusted workspaces (Revoke), and folder names to hide from the file tree.
 - **Editor:** font size, tab size, word wrap, bracket pair colours, auto save and its delay (500 ms to 10 s), and format on save.
 - **Terminal:** the font size, and FormNET. Route through FormNET is off by default. When it is on, terminals and agent sessions opened from then on use the FormNET proxy on `127.0.0.1:8761` and trust its root certificate, which Substrate looks for in your FormNET folder or takes from the Certificate path you give. Terminals that are already open are not changed, and when the proxy does not answer, new terminals start without it. The page shows whether the proxy answers and which certificate was found.
-- **Agents:** Agent programs (where Claude Code, Codex, Cursor and Antigravity were found, and a Program path for each that is used instead), the Claude Code model, the default permission mode for headless sessions, an Anthropic API key, and Claude Code in the editor (the switch Connect Claude Code to this window, off by default). The key is sent to the engine and kept in your system keychain; the page never reads it back.
+- **Agents:** Agent programs (where Claude Code, Codex, Cursor, Antigravity and Grok were found, and a Program path for each that is used instead), the Claude Code model, the default permission mode for headless sessions, an Anthropic API key, and Claude Code in the editor (the switch Connect Claude Code to this window, off by default). The key is sent to the engine and kept in your system keychain; the page never reads it back.
 - **Git and Identity:** author name and email, signing, and the SSH signing key path.
 - **formslot:** whether the service is used and started for you, and the path to a formslot folder or program.
 - **Language Servers:** which servers were found and how to install the missing ones; Custom servers, where you add a server for another language from a preset or by hand; and Run and Debug, the folder of js-debug for Node.js debugging.
@@ -199,7 +200,7 @@ Nothing leaves your computer unless you use a feature that needs it. Substrate c
 - **MCP servers you add.** An HTTP server gets requests at the address you gave, with the headers you saved, when Substrate connects to it to list or call its tools. A command server runs as a program on your computer and does whatever that program does.
 - **git.** Clone repo runs `git clone` on the address you enter (https and ssh only). Push runs `git push` to the remote you pick; Sign and Push runs `git fetch` and then `git push`. Fetch, Pull and pushing a tag in Source Control reach the remotes your repository already names, when you click them. Nothing is fetched or pushed in the background.
 - **Claude Code.** Sessions run the `claude` command found on your computer. Its traffic to Anthropic is Claude Code's own, under its own settings; Substrate does not see or relay it.
-- **Codex, Cursor and Antigravity.** A session with one of these runs that program as found on your computer. Its traffic to its maker is its own, like Claude Code's.
+- **Codex, Cursor, Antigravity and Grok.** A session with one of these runs that program as found on your computer. Its traffic to its maker is its own, like Claude Code's.
 - **Route through FormNET.** Off by default. With it on, new terminals and agent sessions send their traffic through FormNET's proxy on this computer (`127.0.0.1:8761`); where it goes from there is up to FormNET. Requests to this computer do not go through the proxy, and the engine, language servers, git actions and graph runs are not routed.
 - **Claude Code in the editor.** Off by default. With it on, Substrate listens on `127.0.0.1` only, on a port of its own, for Claude Code on this computer. A connection needs a token from a file only your user can read, and a request from a web page is refused. Nothing is sent off this computer.
 - **Tasks** run the commands in your task file or `package.json` as your programs; what they reach is up to them.

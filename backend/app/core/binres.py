@@ -10,6 +10,7 @@ AGENT_OVERRIDES = {
     "codex": ("FORMSUBSTRATE_CODEX_BIN",),
     "cursor": ("FORMSUBSTRATE_CURSOR_BIN",),
     "antigravity": ("FORMSUBSTRATE_ANTIGRAVITY_BIN",),
+    "grok": ("FORMSUBSTRATE_GROK_BIN",),
 }
 
 

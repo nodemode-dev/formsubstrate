@@ -47,7 +47,7 @@ From a source checkout the window is 5650 and the engine 5655 (`FORMSUBSTRATE_PO
 - A session cannot start: the folder must be a git repository with at least one commit, and the agent program must be found (give its path under Preferences > Agents > Agent programs, or set `FORMSUBSTRATE_CLAUDE_BIN`, `FORMSUBSTRATE_CODEX_BIN`, `FORMSUBSTRATE_CURSOR_BIN` or `FORMSUBSTRATE_ANTIGRAVITY_BIN`).
 - The task list says the workspace must be trusted: use File > Trust This Workspace. A task shown greyed out carries the reason (a variable other than `${workspaceFolder}` or `${workspaceFolderBasename}`, or a field Substrate cannot use).
 - A shortcut cannot be changed: the engine is offline, or the key has no `Ctrl`, `Cmd` or `Alt` and is not a function key. The editor's own keys (folding, the find panel) are not in the list.
-- A Codex, Cursor or Antigravity session shows no gate cards: that is expected, gate cards need Claude Code.
+- A Codex, Cursor, Antigravity or Grok session shows no gate cards: that is expected, gate cards need Claude Code.
 - A project's language server or a custom language server does not start (the status bar says it needs trust): trust the workspace, then Go > Restart Language Servers if it still does not start. Substrate never installs a server; Go > Language Servers... shows the install line.
 - Node.js debugging says js-debug was not found: download js-debug-dap from the vscode-js-debug releases page on GitHub, unpack it, and set the folder under Preferences > Language Servers > Run and Debug. Substrate never downloads it. Python debugging needs debugpy in the Python it runs.
 - An outside MCP client says Substrate is not running or did not accept it: see `connect-mcp-client`.

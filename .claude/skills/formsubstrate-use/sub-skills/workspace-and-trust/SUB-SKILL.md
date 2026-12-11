@@ -11,7 +11,7 @@ Get a folder open in Substrate and set its trust correctly, so sessions, languag
 
 ## Before the first start
 
-- Substrate needs `git` and Claude Code (`claude`) on the computer. Language servers are optional. Substrate finds these the way a terminal would (the app's PATH, the usual install folders such as `~/.local/bin` and `~/.claude/local`, then the login shell's PATH) and never bundles or installs them. To force one `claude` program, give its path under Preferences > Agents > Agent programs, or set `FORMSUBSTRATE_CLAUDE_BIN` to its full path before starting Substrate. Codex, Cursor and Antigravity are optional and found the same way.
+- Substrate needs `git` and Claude Code (`claude`) on the computer. Language servers are optional. Substrate finds these the way a terminal would (the app's PATH, the usual install folders such as `~/.local/bin` and `~/.claude/local`, then the login shell's PATH) and never bundles or installs them. To force one `claude` program, give its path under Preferences > Agents > Agent programs, or set `FORMSUBSTRATE_CLAUDE_BIN` to its full path before starting Substrate. Codex, Cursor, Antigravity and Grok are optional and found the same way.
 - Only one Substrate runs at a time; opening it again brings the running window forward.
 - From a source checkout: `./formsubstrate_oc_install`, then `./formsubstrate` (Windows: the `.bat` files). `./formsubstrate doctor` reports what is missing.
 

@@ -21,7 +21,7 @@ backend/
                                gate_hook.py holds SCRIPT, the source of the hook sf_gate.py that
                                gates.ensure_script writes to [data]/hooks/;
                                tasks (workspace tasks run as terminals, problem matchers), agent_programs
-                               (how Codex, Cursor and Antigravity are found and started; agent_lookup is
+                               (how Codex, Cursor, Antigravity and Grok are started; agent_lookup is
                                the finder table it reads), formnet (the Route through FormNET switch),
                                ide_link (the Claude Code IDE connection, off by default)
     templates/                 common, python, rust: files the New Form app writes (bundled by
