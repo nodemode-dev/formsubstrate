@@ -14,4 +14,7 @@ export const tr: Record<string, string> = {
   'Substrate was added to your applications menu. You can remove it now or turn this off at any time in Preferences.': 'Substrate uygulamalar menüsüne eklendi. Şimdi kaldırabilir ya da bunu istediğiniz zaman Tercihler’den kapatabilirsiniz.',
   'Add to the applications menu (AppImage)': 'Uygulamalar menüsüne ekle (AppImage)',
   'Actual Size': 'Gerçek Boyut',
+  'Interface size': 'Arayüz boyutu',
+  'Custom': 'Özel',
+  'Custom size (%)': 'Özel boyut (%)',
 };

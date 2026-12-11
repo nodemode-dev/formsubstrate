@@ -14,4 +14,7 @@ export const cs: Record<string, string> = {
   'Substrate was added to your applications menu. You can remove it now or turn this off at any time in Preferences.': 'Substrate byl přidán do nabídky aplikací. Můžete ho teď odebrat nebo to kdykoli vypnout v Předvolbách.',
   'Add to the applications menu (AppImage)': 'Přidat do nabídky aplikací (AppImage)',
   'Actual Size': 'Skutečná velikost',
+  'Interface size': 'Velikost rozhraní',
+  'Custom': 'Vlastní',
+  'Custom size (%)': 'Vlastní velikost (%)',
 };

@@ -2318,3 +2318,11 @@ Substrate had its own interface zoom: a CSS `zoom` on the root set from `formsub
 A size saved by the old setting is carried over once: `takeOldZoom` reads `formsubstrate.uiZoom`, removes it and hands any value other than 100% or Auto to `setScale`; after that only the family's size applies, so the two can never stack. Auto had no family equivalent and becomes 100%. In the desktop app the carried size is set through the shell after the first page load of that one start, so only that start shows the change; later starts load at the saved size.
 
 View, the command palette and the shortcuts are Zoom In, Zoom Out and Actual Size (Reset Zoom is renamed). They keep the app's own commands with `Mod+=`, `Mod+-` and `Mod+0`, so they can be changed under Keys like any command, and a key press no command claims goes to `scaleChord`, which also takes `Mod++` and `Mod+_`. The editor has no zoom of its own on these keys. A scale change dispatches `resize` so the terminals and panels measure again, which the old code also did.
+
+### frontend/src/ui/settings.ts · scale, scaleCustom, paintScale; frontend/src/ui/prefs.ts (old zoom removed)
+
+- refers-to: frontend/src/ui/settings.ts :: scale, scaleCustom, paintScale, sync; frontend/src/ui/prefs.ts :: takeOldZoom
+- kind: rationale
+- logged: v0.27.0 · 2026-12-11
+
+Preferences, Interface, Text and Scale: Interface size replaces Interface scale. The select offers the family's presets (75, 90, 100, 110, 125 and 150%) and Custom; the Custom size (%) field below it is always there (50 to 200, whole percents), so nothing appears or moves when Custom is picked: picking Custom only moves the focus into the field, and the size changes when the field's value is committed (`change`), not on every key, so typing 150 never passes through 1% and 15%. `paintScale` shows the preset when the size is one, else Custom, and the field shows the size unless the person is typing in it; it runs when the dialog opens and on every `formai:ui-scale` event, so Zoom In and Out from the keyboard show in an open dialog. The labels go through `t()` and are set again on a language change. The old choices list (`UI_SCALES`, Auto included), `uiScaleChoice`, `setUiScale`, `autoUiScale` and `setShellZoom` are removed; `takeOldZoom` is all that reads the old key now.

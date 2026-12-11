@@ -163,7 +163,7 @@ The webhook gets a path on the engine, `/api/hooks/<id>`, and a secret of 24 or 
 
 Open File > Preferences... (`Ctrl+,`). Pages: General, Interface, Workspace, Editor, Terminal, Agents, Git and Identity, formslot, Language Servers, Keys, Updates.
 
-- **Interface:** theme, accent and intensity, text size, animations, and the custom title bar (changes at the next start).
+- **Interface:** theme, accent and intensity, Interface size (75, 90, 100, 110, 125 or 150%, or a custom size from 50 to 200%; View > Zoom In, Zoom Out and Actual Size change it too, and it is kept for the next start), text size, animations, and the custom title bar (changes at the next start).
 - **Workspace:** reopen what you had, the typed path field for Open Folder, trusted workspaces (Revoke), and folder names to hide from the file tree.
 - **Editor:** font size, tab size, word wrap, bracket pair colours, auto save and its delay (500 ms to 10 s), and format on save.
 - **Terminal:** the font size, and FormNET. Route through FormNET is off by default. When it is on, terminals and agent sessions opened from then on use the FormNET proxy on `127.0.0.1:8761` and trust its root certificate, which Substrate looks for in your FormNET folder or takes from the Certificate path you give. Terminals that are already open are not changed, and when the proxy does not answer, new terminals start without it. The page shows whether the proxy answers and which certificate was found.
@@ -261,7 +261,7 @@ The data folder is, in order: `FORMSUBSTRATE_DATA_DIR` if you set it; `FormSubst
 | Toggle Breakpoint | `F9` | `F9` |
 | Run and Debug | `Shift+Ctrl+D` | `Shift+Cmd+D` |
 | Run Build Task | `Shift+Ctrl+B` | `Shift+Cmd+B` |
-| Zoom In, Out, Reset | `Ctrl+=`, `Ctrl+-`, `Ctrl+0` | `Cmd+=`, `Cmd+-`, `Cmd+0` |
+| Zoom In, Zoom Out, Actual Size | `Ctrl+=`, `Ctrl+-`, `Ctrl+0` | `Cmd+=`, `Cmd+-`, `Cmd+0` |
 | Minimize | `Ctrl+M` | `Cmd+M` |
 | Commit (in the commit box) | `Ctrl+Enter` | `Cmd+Enter` |
 | Back to the editor from Home | `Esc` | `Esc` |

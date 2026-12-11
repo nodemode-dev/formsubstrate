@@ -14,4 +14,7 @@ export const id: Record<string, string> = {
   'Substrate was added to your applications menu. You can remove it now or turn this off at any time in Preferences.': 'Substrate ditambahkan ke menu aplikasi. Anda dapat menghapusnya sekarang atau mematikan ini kapan saja di Preferensi.',
   'Add to the applications menu (AppImage)': 'Tambahkan ke menu aplikasi (AppImage)',
   'Actual Size': 'Ukuran Sebenarnya',
+  'Interface size': 'Ukuran antarmuka',
+  'Custom': 'Khusus',
+  'Custom size (%)': 'Ukuran khusus (%)',
 };

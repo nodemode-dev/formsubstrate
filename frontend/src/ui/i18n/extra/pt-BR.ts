@@ -14,4 +14,7 @@ export const ptBR: Record<string, string> = {
   'Substrate was added to your applications menu. You can remove it now or turn this off at any time in Preferences.': 'O Substrate foi adicionado ao menu de aplicativos. Você pode removê-lo agora ou desativar isso a qualquer momento em Preferências.',
   'Add to the applications menu (AppImage)': 'Adicionar ao menu de aplicativos (AppImage)',
   'Actual Size': 'Tamanho real',
+  'Interface size': 'Tamanho da interface',
+  'Custom': 'Personalizado',
+  'Custom size (%)': 'Tamanho personalizado (%)',
 };

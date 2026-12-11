@@ -14,4 +14,7 @@ export const fi: Record<string, string> = {
   'Substrate was added to your applications menu. You can remove it now or turn this off at any time in Preferences.': 'Substrate lisättiin sovellusvalikkoon. Voit poistaa sen nyt tai poistaa tämän käytöstä milloin tahansa kohdassa Asetukset.',
   'Add to the applications menu (AppImage)': 'Lisää sovellusvalikkoon (AppImage)',
   'Actual Size': 'Todellinen koko',
+  'Interface size': 'Käyttöliittymän koko',
+  'Custom': 'Mukautettu',
+  'Custom size (%)': 'Mukautettu koko (%)',
 };

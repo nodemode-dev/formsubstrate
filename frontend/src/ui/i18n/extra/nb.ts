@@ -14,4 +14,7 @@ export const nb: Record<string, string> = {
   'Substrate was added to your applications menu. You can remove it now or turn this off at any time in Preferences.': 'Substrate ble lagt til i programmenyen. Du kan fjerne det nå eller slå dette av når som helst under Innstillinger.',
   'Add to the applications menu (AppImage)': 'Legg til i programmenyen (AppImage)',
   'Actual Size': 'Faktisk størrelse',
+  'Interface size': 'Størrelse på grensesnittet',
+  'Custom': 'Egendefinert',
+  'Custom size (%)': 'Egendefinert størrelse (%)',
 };

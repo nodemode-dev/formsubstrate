@@ -14,4 +14,7 @@ export const ja: Record<string, string> = {
   'Substrate was added to your applications menu. You can remove it now or turn this off at any time in Preferences.': 'Substrate をアプリケーション メニューに追加しました。今すぐ削除することも、環境設定でいつでもオフにすることもできます。',
   'Add to the applications menu (AppImage)': 'アプリケーション メニューに追加 (AppImage)',
   'Actual Size': '実際のサイズ',
+  'Interface size': 'インターフェイスのサイズ',
+  'Custom': 'カスタム',
+  'Custom size (%)': 'カスタム サイズ (%)',
 };

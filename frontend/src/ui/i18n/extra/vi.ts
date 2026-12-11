@@ -14,4 +14,7 @@ export const vi: Record<string, string> = {
   'Substrate was added to your applications menu. You can remove it now or turn this off at any time in Preferences.': 'Substrate đã được thêm vào menu ứng dụng. Bạn có thể gỡ nó ngay bây giờ hoặc tắt tính năng này bất cứ lúc nào trong Tùy chọn.',
   'Add to the applications menu (AppImage)': 'Thêm vào menu ứng dụng (AppImage)',
   'Actual Size': 'Kích thước thực',
+  'Interface size': 'Kích thước giao diện',
+  'Custom': 'Tùy chỉnh',
+  'Custom size (%)': 'Kích thước tùy chỉnh (%)',
 };

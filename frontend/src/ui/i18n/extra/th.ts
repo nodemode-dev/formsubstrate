@@ -14,4 +14,7 @@ export const th: Record<string, string> = {
   'Substrate was added to your applications menu. You can remove it now or turn this off at any time in Preferences.': 'เพิ่ม Substrate ลงในเมนูแอปพลิเคชันแล้ว คุณลบออกได้ตอนนี้ หรือปิดตัวเลือกนี้ได้ทุกเมื่อใน ค่ากำหนด',
   'Add to the applications menu (AppImage)': 'เพิ่มลงในเมนูแอปพลิเคชัน (AppImage)',
   'Actual Size': 'ขนาดจริง',
+  'Interface size': 'ขนาดอินเทอร์เฟซ',
+  'Custom': 'กำหนดเอง',
+  'Custom size (%)': 'ขนาดกำหนดเอง (%)',
 };

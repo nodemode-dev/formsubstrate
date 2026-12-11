@@ -14,4 +14,7 @@ export const srLatn: Record<string, string> = {
   'Substrate was added to your applications menu. You can remove it now or turn this off at any time in Preferences.': 'Substrate je dodat u meni aplikacija. Možete ga sada ukloniti ili ovo isključiti bilo kada u Postavkama.',
   'Add to the applications menu (AppImage)': 'Dodaj u meni aplikacija (AppImage)',
   'Actual Size': 'Stvarna veličina',
+  'Interface size': 'Veličina interfejsa',
+  'Custom': 'Prilagođeno',
+  'Custom size (%)': 'Prilagođena veličina (%)',
 };

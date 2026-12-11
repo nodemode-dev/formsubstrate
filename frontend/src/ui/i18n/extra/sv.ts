@@ -14,4 +14,7 @@ export const sv: Record<string, string> = {
   'Substrate was added to your applications menu. You can remove it now or turn this off at any time in Preferences.': 'Substrate lades till i programmenyn. Du kan ta bort det nu eller stänga av detta när som helst under Inställningar.',
   'Add to the applications menu (AppImage)': 'Lägg till i programmenyn (AppImage)',
   'Actual Size': 'Verklig storlek',
+  'Interface size': 'Gränssnittets storlek',
+  'Custom': 'Anpassad',
+  'Custom size (%)': 'Anpassad storlek (%)',
 };

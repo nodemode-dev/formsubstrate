@@ -14,4 +14,7 @@ export const hu: Record<string, string> = {
   'Substrate was added to your applications menu. You can remove it now or turn this off at any time in Preferences.': 'A Substrate bekerült az alkalmazásmenübe. Most eltávolíthatja, vagy bármikor kikapcsolhatja ezt a Beállításokban.',
   'Add to the applications menu (AppImage)': 'Hozzáadás az alkalmazásmenühöz (AppImage)',
   'Actual Size': 'Tényleges méret',
+  'Interface size': 'Felület mérete',
+  'Custom': 'Egyéni',
+  'Custom size (%)': 'Egyéni méret (%)',
 };

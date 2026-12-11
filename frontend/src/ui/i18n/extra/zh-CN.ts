@@ -14,4 +14,7 @@ export const zhCN: Record<string, string> = {
   'Substrate was added to your applications menu. You can remove it now or turn this off at any time in Preferences.': 'Substrate 已添加到应用程序菜单。你可以现在移除它，或随时在“首选项”中关闭此功能。',
   'Add to the applications menu (AppImage)': '添加到应用程序菜单（AppImage）',
   'Actual Size': '实际大小',
+  'Interface size': '界面大小',
+  'Custom': '自定义',
+  'Custom size (%)': '自定义大小（%）',
 };

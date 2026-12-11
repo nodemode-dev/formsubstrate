@@ -14,4 +14,7 @@ export const el: Record<string, string> = {
   'Substrate was added to your applications menu. You can remove it now or turn this off at any time in Preferences.': 'Το Substrate προστέθηκε στο μενού εφαρμογών. Μπορείτε να το αφαιρέσετε τώρα ή να το απενεργοποιήσετε οποτεδήποτε στις Προτιμήσεις.',
   'Add to the applications menu (AppImage)': 'Προσθήκη στο μενού εφαρμογών (AppImage)',
   'Actual Size': 'Πραγματικό μέγεθος',
+  'Interface size': 'Μέγεθος διεπαφής',
+  'Custom': 'Προσαρμοσμένο',
+  'Custom size (%)': 'Προσαρμοσμένο μέγεθος (%)',
 };

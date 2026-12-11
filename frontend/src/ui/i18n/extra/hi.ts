@@ -14,4 +14,7 @@ export const hi: Record<string, string> = {
   'Substrate was added to your applications menu. You can remove it now or turn this off at any time in Preferences.': 'Substrate को आपके ऐप्लिकेशन मेन्यू में जोड़ दिया गया। आप इसे अभी हटा सकते हैं या प्राथमिकताएँ में कभी भी इसे बंद कर सकते हैं।',
   'Add to the applications menu (AppImage)': 'ऐप्लिकेशन मेन्यू में जोड़ें (AppImage)',
   'Actual Size': 'वास्तविक आकार',
+  'Interface size': 'इंटरफ़ेस का आकार',
+  'Custom': 'कस्टम',
+  'Custom size (%)': 'कस्टम आकार (%)',
 };

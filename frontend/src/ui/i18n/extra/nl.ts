@@ -14,4 +14,7 @@ export const nl: Record<string, string> = {
   'Substrate was added to your applications menu. You can remove it now or turn this off at any time in Preferences.': 'Substrate is toegevoegd aan het programmamenu. Je kunt het nu verwijderen of dit op elk moment uitzetten in Voorkeuren.',
   'Add to the applications menu (AppImage)': 'Toevoegen aan het programmamenu (AppImage)',
   'Actual Size': 'Werkelijke grootte',
+  'Interface size': 'Grootte van de interface',
+  'Custom': 'Aangepast',
+  'Custom size (%)': 'Aangepaste grootte (%)',
 };

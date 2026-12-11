@@ -14,4 +14,7 @@ export const ru: Record<string, string> = {
   'Substrate was added to your applications menu. You can remove it now or turn this off at any time in Preferences.': 'Substrate добавлен в меню приложений. Его можно удалить сейчас или отключить это в любой момент в разделе Установки.',
   'Add to the applications menu (AppImage)': 'Добавить в меню приложений (AppImage)',
   'Actual Size': 'Фактический размер',
+  'Interface size': 'Размер интерфейса',
+  'Custom': 'Другой',
+  'Custom size (%)': 'Свой размер (%)',
 };

@@ -275,21 +275,6 @@ function scalePxFonts(k: number): void {
   pxFontSheet.textContent = css;
 }
 
-export const UI_SCALES: ReadonlyArray<readonly [string, string]> = [['auto', 'Auto (follow the display)'], ['0.8', '80%'], ['0.9', '90%'], ['1', '100%'], ['1.1', '110%'], ['1.25', '125%'], ['1.5', '150%'], ['1.75', '175%'], ['2', '200%']];
-
-export function uiScaleChoice(): string {
-  try { const v = localStorage.getItem(ZOOM_KEY) ?? '1'; return UI_SCALES.some(([k]) => k === v) ? v : '1'; } catch { return '1'; }
-}
-
-let shellZoom = 1;
-export function setShellZoom(zoom: number): void { shellZoom = zoom > 0 ? zoom : 1; }
-
-export function autoUiScale(): number {
-  const ratio = (window.devicePixelRatio || 1) / shellZoom, wide = screen.width || 0;
-  if (ratio > 1.01) return 1;
-  return wide >= 3800 ? 2 : wide >= 3000 ? 1.5 : 1;
-}
-
 export function takeOldZoom(): number | null {
   try {
     const raw = localStorage.getItem(ZOOM_KEY);
@@ -300,11 +285,6 @@ export function takeOldZoom(): number | null {
   } catch {
     return null;
   }
-}
-
-export function setUiScale(v: string): void {
-  try { localStorage.setItem(ZOOM_KEY, v); } catch { return; }
-  window.dispatchEvent(new Event('formsubstrate:ui-zoom'));
 }
 
 let systemScheme: MediaQueryList | null = null;

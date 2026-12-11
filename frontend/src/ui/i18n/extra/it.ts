@@ -14,4 +14,7 @@ export const it: Record<string, string> = {
   'Substrate was added to your applications menu. You can remove it now or turn this off at any time in Preferences.': 'Substrate è stato aggiunto al menu delle applicazioni. Puoi rimuoverlo ora o disattivare questa opzione in qualsiasi momento in Preferenze.',
   'Add to the applications menu (AppImage)': 'Aggiungi al menu delle applicazioni (AppImage)',
   'Actual Size': 'Dimensioni reali',
+  'Interface size': 'Dimensione dell’interfaccia',
+  'Custom': 'Personalizzato',
+  'Custom size (%)': 'Dimensione personalizzata (%)',
 };

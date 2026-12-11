@@ -14,4 +14,7 @@ export const ko: Record<string, string> = {
   'Substrate was added to your applications menu. You can remove it now or turn this off at any time in Preferences.': 'Substrate를 응용 프로그램 메뉴에 추가했습니다. 지금 제거하거나 환경 설정에서 언제든지 끌 수 있습니다.',
   'Add to the applications menu (AppImage)': '응용 프로그램 메뉴에 추가(AppImage)',
   'Actual Size': '실제 크기',
+  'Interface size': '인터페이스 크기',
+  'Custom': '사용자 지정',
+  'Custom size (%)': '사용자 지정 크기(%)',
 };
