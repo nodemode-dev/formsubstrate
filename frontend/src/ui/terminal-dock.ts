@@ -1,6 +1,7 @@
 import type { FitAddon } from '@xterm/addon-fit';
 import type { WebglAddon } from '@xterm/addon-webgl';
 import type { Terminal, ITheme } from '@xterm/xterm';
+import { agentTitle, agents, type AgentProgram } from '../io/agents';
 import type { Gate, GateChoice } from '../io/formslot';
 import { sessionsClient } from '../io/sessions';
 import { createOwnedTerminal, createTerminal, deleteTerminal, listTerminals, setOwnedOpener, terminalSocket, type OwnedCommand, type TerminalInfo, type TerminalKind } from '../io/terminals';
@@ -31,6 +32,14 @@ const safeStart = (chunk: Uint8Array): number => {
 };
 const DEFAULT_COLS = 80;
 const DEFAULT_ROWS = 24;
+const OTHER_AGENTS: readonly AgentProgram[] = ['codex', 'cursor', 'antigravity', 'grok'];
+const agentItem = (p: AgentProgram): string => (agents.found(p) || agents.cached().length === 0 ? `terminal-new-${p}` : `agent-install-${p}`);
+const newItems = (): string[] => [agentItem('claude'), 'terminal-new', '-', ...OTHER_AGENTS.map(agentItem)];
+let grokHinted = false;
+const firstKind = async (): Promise<TerminalKind> => {
+  if (agents.cached().length === 0) { try { await agents.list(); } catch { return 'shell'; } }
+  return agents.found('claude') ? 'claude' : 'shell';
+};
 const PASS_THROUGH = new Set(['terminal-toggle', 'command-palette', 'agent-new', 'focus-files']);
 
 let xterm: typeof import('./xterm-lib') | null = null;
@@ -98,6 +107,7 @@ export class TerminalDock {
   private readonly menu: PopupMenu;
   private readonly tabs = new Map<string, Tab>();
   private order: string[] = [];
+  private readonly installs = new Map<string, AgentProgram>();
   private active: string | null = null;
   private open = false;
   private maxed = false;
@@ -121,7 +131,7 @@ export class TerminalDock {
     app.insertBefore(this.root, status);
     this.newBtn.addEventListener('click', () => {
       if (this.menu.isOpen) { this.menu.close(); return; }
-      this.menu.setItems(['terminal-new', 'terminal-new-claude']);
+      this.menu.setItems(newItems());
       const r = this.newBtn.getBoundingClientRect();
       this.menu.openAt(r.left, r.top);
     });
@@ -164,7 +174,7 @@ export class TerminalDock {
     this.paintGate();
     if (on) {
       void this.boot().then(async () => {
-        if (this.open && this.order.length === 0) await this.spawn('shell');
+        if (this.open && this.order.length === 0) await this.spawn(await firstKind());
         else this.showActive(true);
       });
     } else {
@@ -176,6 +186,27 @@ export class TerminalDock {
   }
 
   async create(kind: TerminalKind, command?: OwnedCommand): Promise<string | null> {
+    await this.ready();
+    return this.spawn(kind, command);
+  }
+
+  async install(kind: AgentProgram): Promise<void> {
+    await this.ready();
+    const cur = this.active ? this.tabs.get(this.active)?.view : null;
+    const cols = cur?.term.cols ?? DEFAULT_COLS, rows = cur?.term.rows ?? DEFAULT_ROWS;
+    try {
+      const info = await agents.install(kind, { cols, rows });
+      this.installs.set(info.id, kind);
+      this.addTab(info);
+      this.patchTabs();
+      this.select(info.id, true);
+    } catch (e) {
+      toast(`${t('Could not start the terminal')}: ${e instanceof Error ? e.message : String(e)}`, 'error');
+      this.syncEmpty();
+    }
+  }
+
+  private async ready(): Promise<void> {
     if (!this.open) {
       this.open = true;
       document.documentElement.setAttribute('data-ft-dock', 'open');
@@ -185,7 +216,13 @@ export class TerminalDock {
     } else if (this.order.length === 0) {
       await this.boot(true);
     }
-    return this.spawn(kind, command);
+  }
+
+  private async afterInstall(kind: AgentProgram): Promise<void> {
+    let found = false;
+    try { found = !!(await agents.list(true)).find((a) => a.program === kind)?.path; } catch { found = false; }
+    if (found) { await this.spawn(kind); return; }
+    toast(t('{program} was not found after the install. If the installer asked you to open a new terminal or to sign in, do that, then look again in Preferences, Agents.').replace('{program}', agentTitle(kind)), 'info');
   }
 
   refreshFont(): void {
@@ -218,7 +255,7 @@ export class TerminalDock {
       for (const info of existing) if (!this.tabs.has(info.id)) this.addTab(info);
       this.patchTabs();
       if (this.order.length > 0) { this.select(this.active ?? this.order[0], false); return; }
-      if (!skipSeed) await this.spawn('shell');
+      if (!skipSeed) await this.spawn(await firstKind());
       else this.syncEmpty();
     })();
     return this.booted;
@@ -545,6 +582,12 @@ export class TerminalDock {
 
   private noteExit(tab: Tab, code: number): void {
     if (!tab.exited || !tab.noted) tab.code = code;
+    const installed = this.installs.get(tab.info.id);
+    if (installed) { this.installs.delete(tab.info.id); void this.afterInstall(installed); }
+    if (tab.info.kind === 'grok' && code !== 0 && !tab.exited && !grokHinted) {
+      grokHinted = true;
+      toast(t('Grok signs in with a SuperGrok or X Premium+ plan, or with an xAI API key in XAI_API_KEY.'), 'info');
+    }
     tab.exited = true;
     this.writeExit(tab);
     this.patchTabs();

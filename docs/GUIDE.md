@@ -68,7 +68,7 @@ On macOS read `Ctrl` as `Cmd` and `Alt` as `Option`. See the table at the end.
 
 ## Terminals and Claude Code sessions
 
-Open the terminal dock with `Ctrl+J`. Terminal > New Terminal opens your shell in the workspace. Terminal > New Claude Code Terminal opens a terminal that runs `claude` there.
+Open the terminal dock with `Ctrl+J`. When it opens empty, its first tab is Claude Code if Claude Code is installed, and your shell otherwise. Terminal > New Terminal opens your shell in the workspace. Terminal > New Claude Code Terminal opens a terminal that runs `claude` there, and New Codex, Cursor, Antigravity or Grok Terminal does the same for that program. The dock's + menu lists the same tabs, with Install in place of a program that is not found.
 
 For real agent work, use Agents > New Claude Code Session (`Shift+Ctrl+A`). Give it a title, choose a mode and a base branch (blank means the current commit):
 
@@ -77,7 +77,7 @@ For real agent work, use Agents > New Claude Code Session (`Shift+Ctrl+A`). Give
 
 Either way the session gets its own git worktree and branch. Your own working copy is never touched. A session starts only in a trusted workspace; until you trust it, New Session says so and makes no worktree. The Sessions section on the left and Agents > Agent Sessions list them, and Home groups them by state. Sessions get Substrate's MCP server, formMCP and formslot through a `.formsubstrate/mcp.json` in their worktree.
 
-**Other agent programs.** The New Session dialog has an Agent field with five programs: Claude Code, Codex, Cursor, Antigravity and Grok. Each row shows where the program was found and its version, or the install line when it was not found; a program that was not found cannot be picked. Substrate never installs one. If a program is installed where Substrate does not look, give its path under Preferences > Agents > Agent programs. Every session gets its own worktree, branch and terminal whichever program runs it, and its row in the Sessions list names the program when it is not Claude Code. What differs:
+**Other agent programs.** The New Session dialog has an Agent field with five programs: Claude Code, Codex, Cursor, Antigravity and Grok. Each row shows where the program was found and its version, or the install line when it was not found; a program that was not found cannot be picked. Substrate installs one only when you ask: Install Claude Code, Codex, Cursor, Antigravity or Grok (in the terminal dock's + menu, the Agents menu and the command palette) opens a terminal tab that prints the maker's install line and runs it. When the tab ends, Substrate looks for the program again and opens it in a new tab if it is there. Grok signs in with a SuperGrok or X Premium+ plan, or an xAI API key. If a program is installed where Substrate does not look, give its path under Preferences > Agents > Agent programs. Every session gets its own worktree, branch and terminal whichever program runs it, and its row in the Sessions list names the program when it is not Claude Code. What differs:
 
 - **Claude Code** gets the session's MCP servers and the gate cards.
 - **Codex** gets the session's MCP servers. Its writes are not gated.

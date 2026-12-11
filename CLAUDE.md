@@ -10,7 +10,7 @@ Rules for agents working in this repository. Planning documents (DEV_PLAN, BUILD
 - Not a family app directory (formMCP), a skill store (formskills) or an installer (FormPortal). Agent sessions reach those through their own servers and tools.
 - The shell follows the three formvis UI maps exactly (splash and boot, Home and menus and title bar and status bar, Preferences): same constants, sequence, class names and tokens, with user-visible names changed.
 - Every agent session runs in its own git worktree, and every commit goes through the commit wrapper (identity, no trailers, signing audit).
-- git, the `claude` command, the other agent programs (`codex`, `cursor-agent`, `agy`) and language servers are found on the system, never bundled or installed.
+- git, the `claude` command, the other agent programs (`codex`, `cursor-agent`, `agy`, `grok`) and language servers are found on the system, never bundled. The one install is Install <Program> for an agent program (`POST /api/agents/install`, window token): the maker's own line from the finder's table, run in a terminal tab the person watches, only when they click it.
 
 ## Where to start
 

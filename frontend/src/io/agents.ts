@@ -1,4 +1,5 @@
 import { request } from './api';
+import type { TerminalInfo } from './terminals';
 import { owner } from './window-token';
 
 export type AgentProgram = 'claude' | 'codex' | 'cursor' | 'antigravity' | 'grok';
@@ -54,9 +55,9 @@ let pending: Promise<AgentInfo[]> | null = null;
 
 export const agents = {
   cached(): readonly AgentInfo[] { return known; },
-  list(): Promise<AgentInfo[]> {
-    if (!pending) {
-      const mine = request<{ agents: unknown[] }>('/api/agents').then((r) => {
+  list(fresh = false): Promise<AgentInfo[]> {
+    if (!pending || fresh) {
+      const mine = request<{ agents: unknown[] }>(fresh ? '/api/agents?fresh=true' : '/api/agents').then((r) => {
         known = (Array.isArray(r.agents) ? r.agents : []).filter(isInfo);
         return known;
       }).finally(() => { if (pending === mine) pending = null; });
@@ -64,6 +65,10 @@ export const agents = {
     }
     return pending;
   },
+  install(kind: AgentProgram, size: { cols: number; rows: number }): Promise<TerminalInfo & { install: string }> {
+    return owner<TerminalInfo & { install: string }>('/api/agents/install', { method: 'POST', body: JSON.stringify({ kind, cols: size.cols, rows: size.rows }) });
+  },
+  found(program: AgentProgram): boolean { return !!known.find((a) => a.program === program)?.path; },
   async setPath(program: AgentProgram, path: string): Promise<AgentInfo> {
     const info = await owner<AgentInfo>(`/api/agents/${program}/path`, { method: 'PUT', body: JSON.stringify({ path }) });
     known = known.map((a) => (a.program === program ? info : a));

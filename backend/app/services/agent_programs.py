@@ -163,6 +163,21 @@ def headless(program: str) -> bool:
     return CAPS[program].get("headless", True)
 
 
+def install_words(program: str) -> list[str]:
+    from app.services import agent_lookup
+
+    if not known(program):
+        raise Refused(404, "no such agent program")
+    words = agent_lookup.install_argv(program)
+    if not words:
+        raise Refused(409, f"there is no install line for {title(program)} on this system")
+    line = words[-1]
+    if agent_lookup.windows():
+        shown = "'" + line.replace("'", "''") + "'"
+        return [*words[:-1], f"Write-Host {shown}; Write-Host ''; {line}"]
+    return [*words[:-1], line if "'" in line else f"echo '{line}'; echo; {line}"]
+
+
 def note(program: str) -> str | None:
     return NOTES.get(program)
 

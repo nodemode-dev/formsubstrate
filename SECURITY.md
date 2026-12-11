@@ -98,7 +98,7 @@ Secrets are kept in the operating system's keyring under the service name `forms
 
 ### Programs come from your computer
 
-Agent programs (Claude Code, Codex, Cursor, Antigravity, Grok), language servers and debug adapters are found on your computer: a path you set, then the usual places a terminal would find them. Substrate does not bundle them and does not download or install them. Where one is missing it shows an install line for you to copy and run yourself.
+Agent programs (Claude Code, Codex, Cursor, Antigravity, Grok), language servers and debug adapters are found on your computer: a path you set, then the usual places a terminal would find them. Substrate does not bundle or download them. Where an agent program is missing it shows the maker's install line, and Install <Program> (in the terminal dock's new-tab menu, the Agents menu and the command palette) runs that line in a terminal tab in your home folder, with the line printed first, only when you click it. The route needs the window token, takes only a program name, and refuses a program with no line for your system.
 
 ### What Substrate sends over the network
 
