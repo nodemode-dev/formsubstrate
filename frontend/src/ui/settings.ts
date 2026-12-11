@@ -11,14 +11,16 @@ import { setTrusted } from '../io/trust';
 import type { Commands } from './commands';
 import { KeysPage } from './keys-page';
 import { noticesBlock } from './notices';
+import { desktopEntryStatus, setDesktopEntry } from './desktop-entry';
 import { confirmAction, Dialog } from './dialogs';
 import { el, patchList, q, setChecked, setClass, setHidden, setText, setTitle, setValue } from './dom';
 import { icon } from './icons';
 import { languages, onLanguage, setLanguage, t } from './i18n';
 import { colorRow, numberRow, selectRow, sliderRow, toggleRow, type Row } from './panels/controls';
 import { pickPath } from './path-picker';
-import { AUTO_SAVE_DELAYS, EDITOR_PREFS_EVENT, FORMSLOT_PATH_EVENT, HIDDEN_FOLDERS_EVENT, PERMISSION_MODES, loadPrefs, savePrefs, setUiScale, UI_FONT_SIZES, UI_SCALES, uiScaleChoice, type AgentPermissionMode, type Prefs, type UiFontSize } from './prefs';
+import { AUTO_SAVE_DELAYS, EDITOR_PREFS_EVENT, FORMSLOT_PATH_EVENT, HIDDEN_FOLDERS_EVENT, PERMISSION_MODES, loadPrefs, savePrefs, UI_FONT_SIZES, type AgentPermissionMode, type Prefs, type UiFontSize } from './prefs';
 import { readChoice, setAccent, setIntensity, setTheme, THEMES, themeSwatchesHtml } from './themes';
+import { readScale, setScale, UI_SCALE_EVENT, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_PRESETS } from './ui-scale';
 import { toast } from './toast';
 
 export interface SettingsContext { commands: Commands; onPrefs: (p: Prefs) => void }
@@ -91,6 +93,7 @@ export class SettingsDialog {
   private readonly language: Row<string>;
   private readonly notice: ReturnType<typeof numberRow>;
   private readonly scale: Row<string>;
+  private readonly scaleCustom: Row<number> & { input: HTMLInputElement };
   private readonly fontSize: Row<string>;
   private readonly animations: Row<boolean>;
   private readonly largeTabs: Row<boolean>;
@@ -99,6 +102,7 @@ export class SettingsDialog {
   private readonly themeDark: Row<string>;
   private readonly titleBar: Row<boolean>;
   private readonly menusRow: Row<boolean>;
+  private readonly menuEntry: Row<boolean>;
   private readonly windowGroup: HTMLElement;
   private readonly reopen: Row<boolean>;
   private readonly typedPaths: Row<boolean>;
@@ -207,12 +211,27 @@ export class SettingsDialog {
     const pick = (p: Partial<Prefs>): void => this.change(p);
     this.language = selectRow('Language', languages().map(([c, n]) => [c, n]), (v) => { pick({ language: v as Prefs['language'] }); void setLanguage(v as Prefs['language']); });
     this.notice = numberRow('Notice seconds (0 for the default)', 0, 60, 1, (v) => pick({ noticeSeconds: v }));
-    this.scale = selectRow('Interface scale', UI_SCALES.map(([k, l]) => [k, l]), (v) => { setUiScale(v); });
+    this.scale = selectRow(t('Interface size'), [...UI_SCALE_PRESETS.map((p): [string, string] => [String(p), `${Math.round(p * 100)}%`]), ['custom', t('Custom')]], (v) => {
+      if (v === 'custom') { this.scaleCustom.input.focus(); return; }
+      void setScale(Number(v)).then(() => this.paintScale());
+    });
+    this.scaleCustom = numberRow(t('Custom size (%)'), UI_SCALE_MIN * 100, UI_SCALE_MAX * 100, 1, () => undefined);
+    this.scaleCustom.input.addEventListener('change', () => {
+      const v = this.scaleCustom.input.valueAsNumber;
+      void setScale(Number.isFinite(v) ? v / 100 : readScale()).then(() => this.paintScale());
+    });
+    onLanguage(() => {
+      setText(q(this.scale.el, 'span'), t('Interface size'));
+      setText(q(this.scaleCustom.el, 'span'), t('Custom size (%)'));
+      const custom = this.scale.el.querySelector<HTMLOptionElement>('option[value="custom"]');
+      if (custom) setText(custom, t('Custom'));
+    });
+    document.addEventListener(UI_SCALE_EVENT, () => this.paintScale());
     this.fontSize = selectRow('Interface text size', UI_FONT_SIZES.map(([k, l]) => [k, l]), (v) => pick({ uiFontSize: v as UiFontSize }));
     this.animations = toggleRow('Animations', (v) => pick({ animations: v }));
     this.largeTabs = toggleRow('Large tabs', (v) => pick({ largeTabs: v }));
     this.themeAuto = toggleRow('Follow system appearance', (v) => pick({ themeAuto: v }));
-    const pair = (light: boolean): Array<[string, string]> => Object.entries(THEMES).filter(([, th]) => !!th.light === light).map(([id, th]) => [id, th.label]);
+    const pair = (light: boolean): Array<[string, string]> => Object.entries(THEMES).filter(([id, th]) => !!th.light === light && (!th.hidden || id === loadPrefs().themeDark)).map(([id, th]) => [id, th.label]);
     this.themeLight = selectRow('Light theme', pair(true), (v) => pick({ themeLight: v }));
     this.themeDark = selectRow('Dark theme', pair(false), (v) => pick({ themeDark: v }));
     this.titleBar = toggleRow('Custom title bar', () => { ctx.commands.run('custom-title-bar'); this.sync(); });
@@ -258,7 +277,10 @@ export class SettingsDialog {
     });
     this.accent = colorRow('Accent colour', (hex) => { setAccent(hex); this.sync(); });
     this.intensity = sliderRow('Accent intensity', 0, 1.5, 0.05, (v) => setIntensity(v), { def: 1 });
-    this.windowGroup = grp('Window', this.titleBar.el, this.menusRow.el, nt('The custom title bar and the menus in the window change from the next start where they apply.'));
+    this.menuEntry = toggleRow(t('Add to the applications menu (AppImage)'), (v) => { void setDesktopEntry(v).then(() => this.paintMenuEntry()); });
+    onLanguage(() => setText(q(this.menuEntry.el, 'span'), t('Add to the applications menu (AppImage)')));
+    setHidden(this.menuEntry.el, true);
+    this.windowGroup = grp('Window', this.titleBar.el, this.menusRow.el, this.menuEntry.el, nt('The custom title bar and the menus in the window change from the next start where they apply.'));
 
     this.hidden.addEventListener('change', () => pick({ hiddenFolders: this.hidden.value.split(/[\n,]/).map((s) => s.trim()).filter(Boolean) }));
 
@@ -306,7 +328,7 @@ export class SettingsDialog {
       Interface: [
         grp('Theme', this.grid, this.accent.el, this.intensity.el),
         grp('Appearance', this.themeAuto.el, this.themeLight.el, this.themeDark.el),
-        grp('Text and Scale', this.scale.el, this.fontSize.el),
+        grp('Text and Scale', this.scale.el, this.scaleCustom.el, this.fontSize.el),
         grp('Motion and Tabs', this.animations.el, this.largeTabs.el),
         this.windowGroup,
       ],
@@ -396,6 +418,19 @@ export class SettingsDialog {
     this.scrollToSection(name, 'auto');
     this.queueWire();
     void this.refreshRemote();
+    void this.paintMenuEntry();
+  }
+
+  private paintScale(): void {
+    const now = readScale();
+    this.scale.set(UI_SCALE_PRESETS.some((p) => p === now) ? String(now) : 'custom');
+    if (document.activeElement !== this.scaleCustom.input) this.scaleCustom.set(Math.round(now * 100));
+  }
+
+  private async paintMenuEntry(): Promise<void> {
+    const status = await desktopEntryStatus();
+    setHidden(this.menuEntry.el, !status?.appimage);
+    if (status?.appimage) { this.menuEntry.set(status.enabled); setHidden(this.windowGroup, false); }
   }
 
   close(): void { this.dlg.close(); }
@@ -688,7 +723,7 @@ export class SettingsDialog {
     const p = this.prefs;
     this.language.set(p.language);
     this.notice.set(p.noticeSeconds);
-    this.scale.set(uiScaleChoice());
+    this.paintScale();
     this.fontSize.set(p.uiFontSize);
     this.animations.set(p.animations);
     this.largeTabs.set(p.largeTabs);
@@ -740,7 +775,7 @@ export class SettingsDialog {
     const tbOn = !!tb && this.ctx.commands.enabled(tb), mwOn = !!mw && this.ctx.commands.enabled(mw);
     setHidden(this.titleBar.el, !tbOn);
     setHidden(this.menusRow.el, !mwOn);
-    setHidden(this.windowGroup, !tbOn && !mwOn);
+    setHidden(this.windowGroup, !tbOn && !mwOn && this.menuEntry.el.hidden === true);
     this.titleBar.set(!!tb?.checked?.());
     this.menusRow.set(!!mw?.checked?.());
 

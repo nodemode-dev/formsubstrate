@@ -2306,3 +2306,23 @@ Every promise `.catch(() => undefined)` and every empty `catch { }` in `frontend
 - logged: v0.24.0 · 2026-11-22
 
 The GitHub repository github.com/codemirror/lsp-client was archived by its owner on 15 April 2026 and is read-only; its notice says the repository moved to https://code.haverbeke.berlin/codemirror/lsp-client. Releases keep coming on npm from the same maintainer (marijn): 6.2.3 on 2026-04-15, 6.2.4 on 2026-05-15, 6.2.5 on 2026-06-09, 6.3.0 on 2026-09-17 and 6.3.1 on 2026-11-16, the latest (npm registry read on 22 November 2026). So updates come from npm, the source and the issues live on the maintainer's host (code.haverbeke.berlin, with the CodeMirror forum), and GitHub is a read-only copy. The pin stays 6.3.0 for this release; 6.3.1, which stops declaring pull diagnostics in the client capabilities and has the same dependencies as 6.3.0, is to be tried after the release. code.haverbeke.berlin itself could not be read by an automated fetch, so the move is known from GitHub's notice only. Licence MIT, unchanged.
+
+### frontend/src/ui/ui-scale.ts; frontend/src/main.ts; frontend/src/app.ts · zoom-in, zoom-out, zoom-reset; frontend/src/ui/prefs.ts · takeOldZoom; src-tauri/src/ui_scale.rs
+
+- refers-to: frontend/src/ui/ui-scale.ts (whole file); frontend/src/main.ts; frontend/src/app.ts :: zoom-in, zoom-out, zoom-reset, keydown handler, UI_SCALE_EVENT listener; frontend/src/ui/prefs.ts :: takeOldZoom, ZOOM_KEY; src-tauri/src/ui_scale.rs (whole file); src-tauri/src/main.rs :: on_page_load, invoke_handler; src-tauri/build.rs :: APP_COMMANDS; src-tauri/capabilities/default.json
+- kind: rationale
+- logged: v0.27.0 · 2026-12-11
+
+Substrate had its own interface zoom: a CSS `zoom` on the root set from `formsubstrate.uiZoom` (Auto and 80 to 200%) in the page, in the desktop app too. It is replaced by the family's interface size, copied unchanged: `ui-scale.ts` in the window and `ui_scale.rs` in the shell. In the desktop app the size is the web view's own page zoom, so text stays sharp and each monitor's own scaling still applies; the shell keeps it in `ui-scale.json` in the config folder and sets it from `on_page_load` (every web view but the splash), so the window is never painted at the wrong size first. In a browser build it is a CSS zoom on the root, set by `bootScale()` as the first thing `main.ts` does. The commands are registered, listed in `APP_COMMANDS` and allowed with `core:webview:allow-set-webview-zoom`.
+
+A size saved by the old setting is carried over once: `takeOldZoom` reads `formsubstrate.uiZoom`, removes it and hands any value other than 100% or Auto to `setScale`; after that only the family's size applies, so the two can never stack. Auto had no family equivalent and becomes 100%. In the desktop app the carried size is set through the shell after the first page load of that one start, so only that start shows the change; later starts load at the saved size.
+
+View, the command palette and the shortcuts are Zoom In, Zoom Out and Actual Size (Reset Zoom is renamed). They keep the app's own commands with `Mod+=`, `Mod+-` and `Mod+0`, so they can be changed under Keys like any command, and a key press no command claims goes to `scaleChord`, which also takes `Mod++` and `Mod+_`. The editor has no zoom of its own on these keys. A scale change dispatches `resize` so the terminals and panels measure again, which the old code also did.
+
+### frontend/src/ui/settings.ts · scale, scaleCustom, paintScale; frontend/src/ui/prefs.ts (old zoom removed)
+
+- refers-to: frontend/src/ui/settings.ts :: scale, scaleCustom, paintScale, sync; frontend/src/ui/prefs.ts :: takeOldZoom
+- kind: rationale
+- logged: v0.27.0 · 2026-12-11
+
+Preferences, Interface, Text and Scale: Interface size replaces Interface scale. The select offers the family's presets (75, 90, 100, 110, 125 and 150%) and Custom; the Custom size (%) field below it is always there (50 to 200, whole percents), so nothing appears or moves when Custom is picked: picking Custom only moves the focus into the field, and the size changes when the field's value is committed (`change`), not on every key, so typing 150 never passes through 1% and 15%. `paintScale` shows the preset when the size is one, else Custom, and the field shows the size unless the person is typing in it; it runs when the dialog opens and on every `formai:ui-scale` event, so Zoom In and Out from the keyboard show in an open dialog. The labels go through `t()` and are set again on a language change. The old choices list (`UI_SCALES`, Auto included), `uiScaleChoice`, `setUiScale`, `autoUiScale` and `setShellZoom` are removed; `takeOldZoom` is all that reads the old key now.

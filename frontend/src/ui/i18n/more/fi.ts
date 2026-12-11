@@ -2,7 +2,7 @@ export const fi: Record<string, string> = {
   'Reload Plugins': 'Lataa lisäosat uudelleen', 'Reload from disk': 'Lataa uudelleen levyltä', 'Reload plugins': 'Lataa lisäosat uudelleen', 'Reloaded': 'Ladattu uudelleen', 'Remove': 'Poista',
   'Remove MCP server': 'Poista MCP-palvelin', 'Remove anyway': 'Poista silti', 'Remove from Recent': 'Poista viimeaikaisista', 'Remove it anyway?': 'Poistetaanko silti?',
   'Remove member': 'Poista jäsen', 'Remove worktree': 'Poista työpuu', 'Rename': 'Nimeä uudelleen', 'Rename Symbol': 'Nimeä symboli uudelleen', 'Rename node': 'Nimeä solmu uudelleen',
-  'Replace': 'Korvaa', 'Report an Issue': 'Ilmoita ongelmasta', 'Reset': 'Palauta', 'Reset Zoom': 'Palauta zoomaus', 'Reset all preferences?': 'Palautetaanko kaikki asetukset?',
+  'Replace': 'Korvaa', 'Report an Issue': 'Ilmoita ongelmasta', 'Reset': 'Palauta', 'Reset all preferences?': 'Palautetaanko kaikki asetukset?',
   'Resize side panel': 'Muuta sivupaneelin kokoa', 'Resize split': 'Muuta jaon kokoa', 'Resize the terminal': 'Muuta päätteen kokoa',
   'Restart Language Servers': 'Käynnistä kielipalvelimet uudelleen', 'Restore': 'Palauta', 'Restored': 'Palautettu', 'Resume': 'Jatka', 'Revert': 'Peru muutos', 'Revert file': 'Palauta tiedosto',
   'Review': 'Tarkista', 'Review Changes': 'Tarkista muutokset', 'Review changes': 'Tarkista muutokset', 'Review run changes': 'Tarkista ajon muutokset',

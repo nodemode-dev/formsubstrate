@@ -2,7 +2,7 @@ export const es: Record<string, string> = {
   'Reload Plugins': 'Recargar plugins', 'Reload from disk': 'Recargar desde el disco', 'Reload plugins': 'Recargar plugins', 'Reloaded': 'Recargado', 'Remove': 'Quitar',
   'Remove MCP server': 'Quitar servidor MCP', 'Remove anyway': 'Quitar de todos modos', 'Remove from Recent': 'Quitar de Recientes', 'Remove it anyway?': '¿Quitarlo de todos modos?',
   'Remove member': 'Quitar miembro', 'Remove worktree': 'Quitar árbol de trabajo', 'Rename': 'Renombrar', 'Rename Symbol': 'Cambiar el nombre del símbolo', 'Rename node': 'Renombrar nodo',
-  'Replace': 'Reemplazar', 'Report an Issue': 'Informar de un problema', 'Reset': 'Restablecer', 'Reset Zoom': 'Restablecer zoom', 'Reset all preferences?': '¿Restablecer todas las preferencias?',
+  'Replace': 'Reemplazar', 'Report an Issue': 'Informar de un problema', 'Reset': 'Restablecer', 'Reset all preferences?': '¿Restablecer todas las preferencias?',
   'Resize side panel': 'Cambiar el tamaño del panel lateral', 'Resize split': 'Cambiar el tamaño de la división', 'Resize the terminal': 'Cambiar el tamaño del terminal',
   'Restart Language Servers': 'Reiniciar servidores de lenguaje', 'Restore': 'Restaurar', 'Restored': 'Restaurado', 'Resume': 'Reanudar', 'Revert': 'Revertir', 'Revert file': 'Revertir archivo',
   'Review': 'Revisar', 'Review Changes': 'Revisar cambios', 'Review changes': 'Revisar cambios', 'Review run changes': 'Revisar los cambios de la ejecución',

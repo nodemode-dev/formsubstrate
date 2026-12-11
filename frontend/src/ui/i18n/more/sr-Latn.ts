@@ -2,7 +2,7 @@ export const srLatn: Record<string, string> = {
   'Reload Plugins': 'Ponovo učitaj dodatke', 'Reload from disk': 'Ponovo učitaj sa diska', 'Reload plugins': 'Ponovo učitaj dodatke', 'Reloaded': 'Ponovo učitano', 'Remove': 'Ukloni',
   'Remove MCP server': 'Ukloni MCP server', 'Remove anyway': 'Ipak ukloni', 'Remove from Recent': 'Ukloni iz nedavnih', 'Remove it anyway?': 'Želite li ipak da ga uklonite?',
   'Remove member': 'Ukloni člana', 'Remove worktree': 'Ukloni worktree', 'Rename': 'Preimenuj', 'Rename Symbol': 'Preimenuj simbol', 'Rename node': 'Preimenuj čvor',
-  'Replace': 'Zameni', 'Report an Issue': 'Prijavi problem', 'Reset': 'Vrati na početno', 'Reset Zoom': 'Vrati zum na početno', 'Reset all preferences?': 'Želite li da vratite sve postavke na početne?',
+  'Replace': 'Zameni', 'Report an Issue': 'Prijavi problem', 'Reset': 'Vrati na početno', 'Reset all preferences?': 'Želite li da vratite sve postavke na početne?',
   'Resize side panel': 'Promeni veličinu bočnog panela', 'Resize split': 'Promeni veličinu podele', 'Resize the terminal': 'Promeni veličinu terminala',
   'Restart Language Servers': 'Ponovo pokreni jezičke servere', 'Restore': 'Vrati', 'Restored': 'Vraćeno', 'Resume': 'Nastavi', 'Revert': 'Vrati', 'Revert file': 'Vrati datoteku',
   'Review': 'Pregledaj', 'Review Changes': 'Pregledaj izmene', 'Review changes': 'Pregledaj izmene', 'Review run changes': 'Pregledaj izmene pokretanja',

@@ -7,7 +7,8 @@ from pathlib import Path
 USAGE = "usage: agents.py sync [--check] [--root DIR]"
 REFERENCE = Path(".claude") / "skills" / "formsubstrate-harness" / "references" / "tools.md"
 LOOKUP = Path("backend") / "app" / "services" / "agent_lookup.py"
-LOOKUP_HASHES = {"1.1.0": "313fcd40541199c920314516026a0b225aeb4915e9a5dc26bf51d1ba05f1da8e"}   # the family's record (FormVis setup/agents.py): the SHA-256 of the shared finder at the version this repository carries
+LOOKUP_HASHES = {"1.1.0": "313fcd40541199c920314516026a0b225aeb4915e9a5dc26bf51d1ba05f1da8e",
+                 "1.2.0": "83cce4f6826747d70ade7f0340e69602187ca27b8e386e0f913ac06b5bfd911b"}   # the family's record (FormVis setup/agents.py): the SHA-256 of the shared finder at the version this repository carries
 
 
 def lookup_problem(root: Path) -> str | None:

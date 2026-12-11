@@ -4,7 +4,7 @@ import os
 from typing import Awaitable, Callable
 
 from app.core import workspace_root as ws
-from app.core.binres import agent_argv, agent_env, find_agent
+from app.core.binres import agent_argv, agent_env, drop_note, find_agent, with_note
 from app.services.agent_lookup import CommandLineRefused
 from app.services.runs import worktree
 
@@ -48,19 +48,21 @@ def build_prompt(task: str, context: str) -> str:
     return f"Task: {task}\n\nContext from prior nodes:\n{context or '(none)'}"
 
 
-def build_argv(exe: str, cfg: dict, role: str, evaluator: bool) -> list[str]:
+def build_argv(exe: str, cfg: dict) -> list[str]:
     perm = cfg.get("permission")
     mode, tools = PERMISSIONS.get(perm if isinstance(perm, str) else "", PERMISSIONS[DEFAULT_PERMISSION])
     argv = [exe, "-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages", "--no-session-persistence", "--setting-sources", "user", "--strict-mcp-config", "--disable-slash-commands", "--permission-mode", mode, "--tools", tools]
     model = cfg.get("model")
     if isinstance(model, str) and model.strip():
         argv += ["--model", model.strip()]
+    return argv
+
+
+def system_note(role: str, evaluator: bool) -> str:
     system = role.strip()
     if evaluator:
         system = (system + "\n\n" + EVALUATOR_NOTE).strip()
-    if system:
-        argv += ["--append-system-prompt", system]
-    return argv
+    return system
 
 
 async def run_claude(*, role: str, task: str, context: str, cfg: dict, evaluator: bool, emit: Emit, procs: set) -> str:
@@ -72,7 +74,7 @@ async def _run_claude(*, role: str, task: str, context: str, cfg: dict, evaluato
     exe = claude_path()
     if not exe:
         raise AgentError("the claude command was not found on this computer; install Claude Code or run with the simulator")
-    argv = build_argv(exe, cfg, role, evaluator)
+    argv = build_argv(exe, cfg)
     try:
         timeout = max(10.0, float(cfg.get("timeout_s") or DEFAULT_TIMEOUT))
     except (TypeError, ValueError):
@@ -82,13 +84,29 @@ async def _run_claude(*, role: str, task: str, context: str, cfg: dict, evaluato
     except worktree.WorktreeError as err:
         raise AgentError(str(err)[:400])
     env = await asyncio.to_thread(agent_env, env, exe)
+    system = system_note(role, evaluator)
+    note = None
     try:
-        spawn = agent_argv([*argv, *extra], env)
-    except CommandLineRefused as err:
+        if system:
+            spawn, note = await asyncio.to_thread(with_note, lambda words: [*argv, *words, *extra], system, env, cwd)
+        else:
+            spawn = agent_argv([*argv, *extra], env)
+    except (CommandLineRefused, OSError) as err:
         raise AgentError(str(err))
-    proc = await asyncio.create_subprocess_exec(
-        *spawn, cwd=cwd, env=env, stdin=asyncio.subprocess.PIPE,
-        stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE, limit=LINE_LIMIT)
+    try:
+        proc = await asyncio.create_subprocess_exec(
+            *spawn, cwd=cwd, env=env, stdin=asyncio.subprocess.PIPE,
+            stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE, limit=LINE_LIMIT)
+    except OSError:
+        drop_note(note)
+        raise
+    try:
+        return await _talk(proc, task, context, cfg, timeout, emit, procs)
+    finally:
+        drop_note(note)
+
+
+async def _talk(proc, task: str, context: str, cfg: dict, timeout: float, emit: Emit, procs: set) -> str:
     procs.add(proc)
     state = {"text": "", "final": None, "error": None, "streamed": False}
 

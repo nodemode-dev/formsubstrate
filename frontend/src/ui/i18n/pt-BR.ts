@@ -98,7 +98,7 @@ export const ptBR: Record<string, string> = {
   'Fit': 'Ajustar', 'Fit to window': 'Ajustar à janela', 'Fix with Sign and Push': 'Corrigir com Assinar e enviar', 'Focus Files': 'Focar em Arquivos', 'Focus Search': 'Focar na Pesquisa',
   'Folder': 'Pasta', 'Folder names separated by commas stay out of the file tree.': 'Nomes de pastas separados por vírgula ficam fora da árvore de arquivos.',
   'Folders and files': 'Pastas e arquivos', 'Folders to hide': 'Pastas a ocultar', 'Folders you opened, newest first.': 'Pastas que você abriu, as mais recentes primeiro.',
-  'Foreach': 'Para cada', 'Forest': 'Floresta', 'Forget key': 'Esquecer chave', 'Form family code editor': 'Editor de código da família Form', 'Form repo': 'Repositório Form',
+  'Foreach': 'Para cada', 'Forest': 'Floresta', 'Forget key': 'Esquecer chave', 'Form repo': 'Repositório Form',
   'Form repositories you open appear here.': 'Os repositórios Form que você abrir aparecem aqui.',
   'Form repositories you opened, and the workspace open now.': 'Os repositórios Form que você abriu e o espaço de trabalho aberto agora.',
   'Format Document': 'Formatar documento', 'Found at': 'Encontrado em', 'Full access (skip CLI permission prompts)': 'Acesso total (sem as perguntas de permissão da CLI)',

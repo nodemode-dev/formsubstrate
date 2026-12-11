@@ -318,3 +318,47 @@ FORM-MENU-OVERLAP-FIX rule 5 and section 3b, from FormVis 2.8.4. `openAt` still 
 ```ts
     const top = Math.max(4, Math.min(fitsBelow ? y : y - h, window.innerHeight - h - 4));
 ```
+
+### frontend/src/io/agents.ts · AGENT_PROGRAMS, AGENT_MODES, INTERACTIVE_ONLY; frontend/src/ui/new-session.ts · sync; frontend/src/ui/terminal-dock.ts · patchTabs; frontend/src/app.ts · terminal-new-* commands
+
+- refers-to: frontend/src/io/agents.ts :: AgentProgram, AGENT_PROGRAMS, AGENT_MODES, INTERACTIVE_ONLY; frontend/src/io/terminals.ts :: TerminalKind; frontend/src/ui/new-session.ts :: AGENT_NOTES, AGENT_MODE_NOTES, sync; frontend/src/ui/terminal-dock.ts :: patchTabs; frontend/src/styles/terminal.css :: .ft-dock-tab; frontend/src/app.ts :: terminal-new-codex, terminal-new-cursor, terminal-new-antigravity, terminal-new-grok
+- kind: rationale
+- logged: v0.27.0 · 2026-12-11
+
+Grok is the fifth program. New Session and Preferences, Agents read `AGENT_PROGRAMS`, so each gains a Grok row with no other change. Grok has no headless sessions (the engine's `CAPS`), so `INTERACTIVE_ONLY` disables the Headless option of the Mode select while Grok is picked and sets Mode back to Interactive; the permission-mode row is already off for interactive sessions, so nothing else moves. The Terminal menu gains a plain tab for each of the four other programs (New Codex, Cursor, Antigravity and Grok Terminal), each a `TerminalKind` of its own; a tab of any agent kind takes the agent icon in the accent colour that the Claude Code tab had (`.ft-dock-tab:not(.is-shell)`), so no new style rule per program is needed. The new strings live in the `extra/` tables, the third part the loader and the parity check already read.
+
+### frontend/src/ui/terminal-dock.ts · newItems, firstKind, install, ready, afterInstall, noteExit; frontend/src/io/agents.ts · install, found, list (fresh)
+
+- refers-to: frontend/src/ui/terminal-dock.ts :: OTHER_AGENTS, agentItem, newItems, firstKind, create, install, ready, afterInstall, noteExit; frontend/src/io/agents.ts :: agents.install, agents.found, agents.list; frontend/src/app.ts :: agent-install-claude, agent-install-codex, agent-install-cursor, agent-install-antigravity, agent-install-grok
+- kind: rationale
+- logged: v0.27.0 · 2026-12-11
+
+Substrate keeps its own terminal dock (the family exception above), so the shared dock 2.3.x changes are made here by hand. Claude Code first: a dock that opens with no tab starts Claude Code when the finder found it, and the shell otherwise (`firstKind`, which asks the engine once if the list is not cached yet). The + menu is built each time it opens (`newItems`): Claude Code, then the shell, then Codex, Cursor, Antigravity and Grok, and a program that was not found appears as Install <Program> in its place. The same five Install commands are in the Agents menu and the palette. `install` opens the tab the engine made (`POST /api/agents/install`) and remembers its id; when that tab ends, `afterInstall` asks the engine to look again (`fresh`) and opens the program in a new tab, or says in a toast that it was not found and what to do. A Grok tab that ends with an error shows once per window how Grok signs in (a SuperGrok or X Premium+ plan, or an xAI API key), since that is the usual reason. `create` and `install` share `ready`, which is the old opening code moved, so nothing else about opening changed.
+
+### frontend/src/ui/desktop-entry.ts; frontend/src/ui/settings.ts · menuEntry, paintMenuEntry; frontend/src/app.ts · startApp
+
+- refers-to: frontend/src/ui/desktop-entry.ts :: desktopEntryStatus, setDesktopEntry, announceDesktopEntry; frontend/src/ui/settings.ts :: menuEntry, paintMenuEntry, open, sync; frontend/src/app.ts :: startApp
+- kind: rationale
+- logged: v0.27.0 · 2026-12-11
+
+After the window is shown, `announceDesktopEntry` asks the shell for `desktop_entry_status` once; only when the outcome is `added` (the first start of an AppImage) does it show one notice through the app's own toast, with a Remove action that calls `desktop_entry_set(false)`. No other outcome says anything, and outside the desktop app nothing is asked. Preferences, Interface, Window gains the switch Add to the applications menu (AppImage); it stays hidden, and takes no space, unless the status says the app runs from an AppImage, and the Window group is shown for it even on systems where its other two rows are hidden. The switch label goes through `t()` and is set again on a language change, because `toggleRow` shows its label as given.
+
+### frontend/src/ui/themes.ts · THEMES, DEFAULT_THEME, accentInk, applyTheme, themeSwatchesHtml; frontend/index.html (theme boot); frontend/src/styles/tokens.css · --text-on-accent, :root[data-oled]; frontend/src/ui/prefs.ts · themeDark default
+
+- refers-to: frontend/src/ui/themes.ts :: ThemeProfile.hidden, THEMES, DEFAULT_THEME, accentInk, applyTheme, themeSwatchesHtml; frontend/index.html :: DEFAULT_THEME, KEPT, KEPT_THEME, AUTO_DARK, LIGHT, OLED, PROFILES, --accent-contrast; frontend/src/styles/tokens.css :: --text-on-accent, :root[data-oled]; frontend/src/ui/settings.ts :: pair; frontend/src/ui/prefs.ts :: DEFAULT_PREFS.themeDark; src-tauri/src/reveal.rs :: BACKGROUND
+- kind: rationale
+- logged: v0.27.0 · 2026-12-11
+
+The family's theme set, fitted to Substrate. Substrate offered 30 themes: 16 of them are in the family set and 14 are its own (Substrata, 90s, Duck, the four Pro themes, Classic, Solarized Dark, Adwaita Light and Dark, Breeze Dark, Soft Light and Dark). All 14 own themes stay; the family set fills the picker to exactly 26: FORM-DARK, Studio Dark, NodeMode Dark, Light, GitHub Dark, Midnight Blue, Sand, AMOLED Black, and the four new light themes Paper, Mist, Sage and Blossom. Thirteen of the 26 are light. The family's dark themes that no longer fit (Forest, Ember, Violet Haze, Slate, Mono Ink, Deep Ocean, Rose Noir, Terminal Green, High Contrast) keep their entries with `hidden`, so a person who has one saved keeps it applied and sees its swatch, and nobody else is offered it; the same holds for the Dark theme select of Follow system appearance. Graphite, Dusk, Fjord, Aurora and Cocoa from the family set are not added.
+
+Defaults for new users: FORM-DARK (true black) and Substrate's hue `#a077e0`, which was already its accent. Saved choices are read exactly as before and the storage generation (`appearance` 4) is unchanged, so nothing resets. A person who has used Substrate before and never picked a theme was on Studio Dark by default; the boot script pins that once (`nodemode.formsubstrate.theme-kept`, only when the older first-run marker exists), so their window does not change. Anything that chose a default dark theme now chooses FORM-DARK: Follow system appearance's dark theme default and the boot script's `AUTO_DARK`. The shell's window background and the page's first-paint background are black to match.
+
+Text on the accent: `accentInk` (the family's contrast rule) picks black or white for the accent and `applyTheme` and the boot script set it as `--accent-contrast` (`--accent-ink` was already Substrate's accent-tinted text colour). `--text-on-accent`, which every filled-accent element with text uses (primary buttons, the selected Preferences tab), now reads it; with `#a077e0` that is black. AMOLED Black takes the family's values, and under `data-oled` (FORM-DARK and AMOLED Black) the raised surfaces, fields and group heads are the background, `#000000`, as the panels already were.
+
+### frontend/src/ui/home.ts · Home (side panel header); frontend/src/styles/home.css · .cv-home-brand, .cv-home-brand-text
+
+- refers-to: frontend/src/ui/home.ts :: Home.el; frontend/src/styles/home.css :: .cv-home-brand, .cv-home-brand-text, .cv-home-brand-text span; frontend/src/app.ts :: AboutDialog
+- kind: rationale
+- logged: v0.27.0 · 2026-12-11
+
+Home's side panel header is the family's (FormDeck's `fd-home-brand`): the app's own mark (`brandMark`, 26 px), the name Substrate and "by nodemode.ai". The by-line sits under the name rather than beside it: beside it, it was cut to "by nodemod..." in the 232 px panel at 100%. It is marked `translate="no"` and `data-no-i18n`, so the page translator leaves it alone. The old tagline "Form family code editor" is gone, and with it its entry in every language table. About already shows the version, read from the engine's `__version__` through `/api/system/status`; it is unchanged.

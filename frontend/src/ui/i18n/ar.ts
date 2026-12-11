@@ -98,7 +98,7 @@ export const ar: Record<string, string> = {
   'Fit': 'ملاءمة', 'Fit to window': 'ملاءمة النافذة', 'Fix with Sign and Push': 'الإصلاح باستخدام التوقيع والدفع', 'Focus Files': 'التركيز على الملفات', 'Focus Search': 'التركيز على البحث',
   'Folder': 'مجلد', 'Folder names separated by commas stay out of the file tree.': 'لا تظهر أسماء المجلدات المفصولة بفواصل في شجرة الملفات.',
   'Folders and files': 'المجلدات والملفات', 'Folders to hide': 'المجلدات المراد إخفاؤها', 'Folders you opened, newest first.': 'المجلدات التي فتحتها، الأحدث أولًا.',
-  'Foreach': 'لكل عنصر', 'Forest': 'غابة', 'Forget key': 'نسيان المفتاح', 'Form family code editor': 'محرر التعليمات البرمجية لعائلة Form', 'Form repo': 'مستودع Form',
+  'Foreach': 'لكل عنصر', 'Forest': 'غابة', 'Forget key': 'نسيان المفتاح', 'Form repo': 'مستودع Form',
   'Form repositories you open appear here.': 'تظهر هنا مستودعات Form التي تفتحها.',
   'Form repositories you opened, and the workspace open now.': 'مستودعات Form التي فتحتها، ومساحة العمل المفتوحة الآن.',
   'Format Document': 'تنسيق المستند', 'Found at': 'موجود في', 'Full access (skip CLI permission prompts)': 'وصول كامل (تخطي مطالبات أذونات CLI)',

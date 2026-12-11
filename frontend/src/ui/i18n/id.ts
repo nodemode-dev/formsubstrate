@@ -98,7 +98,7 @@ export const id: Record<string, string> = {
   'Fit': 'Pas', 'Fit to window': 'Paskan ke jendela', 'Fix with Sign and Push': 'Perbaiki dengan Tanda Tangani dan Push', 'Focus Files': 'Fokus ke File', 'Focus Search': 'Fokus ke Pencarian',
   'Folder': 'Folder', 'Folder names separated by commas stay out of the file tree.': 'Nama folder yang dipisahkan koma tidak ditampilkan di pohon file.',
   'Folders and files': 'Folder dan file', 'Folders to hide': 'Folder yang disembunyikan', 'Folders you opened, newest first.': 'Folder yang Anda buka, terbaru lebih dulu.',
-  'Foreach': 'Untuk setiap', 'Forest': 'Hutan', 'Forget key': 'Lupakan kunci', 'Form family code editor': 'Editor kode keluarga Form', 'Form repo': 'Repo Form',
+  'Foreach': 'Untuk setiap', 'Forest': 'Hutan', 'Forget key': 'Lupakan kunci', 'Form repo': 'Repo Form',
   'Form repositories you open appear here.': 'Repositori Form yang Anda buka muncul di sini.',
   'Form repositories you opened, and the workspace open now.': 'Repositori Form yang pernah Anda buka, dan ruang kerja yang sedang terbuka.',
   'Format Document': 'Format Dokumen', 'Found at': 'Ditemukan di', 'Full access (skip CLI permission prompts)': 'Akses penuh (lewati permintaan izin CLI)',

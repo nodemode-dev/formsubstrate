@@ -2,7 +2,7 @@ export const nb: Record<string, string> = {
   'Reload Plugins': 'Last inn programtillegg på nytt', 'Reload from disk': 'Last inn på nytt fra disk', 'Reload plugins': 'Last inn programtillegg på nytt', 'Reloaded': 'Lastet inn på nytt', 'Remove': 'Fjern',
   'Remove MCP server': 'Fjern MCP-tjener', 'Remove anyway': 'Fjern likevel', 'Remove from Recent': 'Fjern fra Nylige', 'Remove it anyway?': 'Vil du fjerne den likevel?',
   'Remove member': 'Fjern medlem', 'Remove worktree': 'Fjern arbeidstre', 'Rename': 'Gi nytt navn', 'Rename Symbol': 'Gi symbol nytt navn', 'Rename node': 'Gi node nytt navn',
-  'Replace': 'Erstatt', 'Report an Issue': 'Rapporter et problem', 'Reset': 'Tilbakestill', 'Reset Zoom': 'Tilbakestill zoom', 'Reset all preferences?': 'Tilbakestille alle innstillinger?',
+  'Replace': 'Erstatt', 'Report an Issue': 'Rapporter et problem', 'Reset': 'Tilbakestill', 'Reset all preferences?': 'Tilbakestille alle innstillinger?',
   'Resize side panel': 'Endre størrelse på sidepanelet', 'Resize split': 'Endre størrelse på delingen', 'Resize the terminal': 'Endre størrelse på terminalen',
   'Restart Language Servers': 'Start språktjenere på nytt', 'Restore': 'Gjenopprett', 'Restored': 'Gjenopprettet', 'Resume': 'Fortsett', 'Revert': 'Tilbakestill', 'Revert file': 'Tilbakestill fil',
   'Review': 'Gjennomgå', 'Review Changes': 'Gjennomgå endringer', 'Review changes': 'Gjennomgå endringer', 'Review run changes': 'Gjennomgå endringer fra kjøringen',

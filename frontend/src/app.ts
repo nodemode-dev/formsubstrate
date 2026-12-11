@@ -47,7 +47,8 @@ import { CloneDialog, NewAppDialog } from './ui/new-app-dialog';
 import { isTrusted, setTrusted, TRUST_EVENT } from './io/trust';
 import { TrustBanner } from './ui/trust-banner';
 import { REOPENED_EVENT, reopenLastWorkspace } from './ui/reopen';
-import { applyUiFontSize, autoUiScale, followSystemTheme, loadPrefs, setUiScale, uiScaleChoice, updatePrefs, type Prefs } from './ui/prefs';
+import { applyUiFontSize, followSystemTheme, loadPrefs, updatePrefs, type Prefs } from './ui/prefs';
+import { readScale, scaleChord, UI_SCALE_EVENT, UI_SCALE_MAX, UI_SCALE_MIN, zoomIn, zoomOut, zoomReset } from './ui/ui-scale';
 import { SettingsDialog } from './ui/settings';
 import { StatusBar } from './ui/status';
 import { Tabs } from './ui/tabs';
@@ -55,6 +56,7 @@ import { loadXterm, TerminalDock } from './ui/terminal-dock';
 import { THEMES, applyTheme, readChoice, setTheme } from './ui/themes';
 import { TitleTools } from './ui/titlebar-tools';
 import { toast } from './ui/toast';
+import { announceDesktopEntry } from './ui/desktop-entry';
 import { installTasks } from './ui/tasks';
 import { adoptSavedKeys, KEYS_EVENT } from './io/keybindings';
 import { Workbench } from './ui/workbench';
@@ -68,7 +70,6 @@ import { workspace as store } from './ui/workspace-store';
 const APP = 'Substrate';
 const FONT_WAIT_MS = 2500;
 const ENGINE_POLL_MS = 15000;
-const UI_ZOOMS = [0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2];
 const CUSTOM_TITLE_KEY = 'formsubstrate.customTitleBar';
 const TEXT_EDITS = new Set(['undo', 'redo', 'cut', 'copy', 'paste', 'select-all']);
 const isTauri = (): boolean => '__TAURI_INTERNALS__' in window;
@@ -119,26 +120,6 @@ export function applyUiPrefs(pr: Prefs): void {
   setMenuStyle(pr.menuHidden, pr.menuColors);
 }
 
-const uiZoom = (): number => {
-  const raw = uiScaleChoice();
-  if (raw === 'auto') return autoUiScale();
-  const n = parseFloat(raw);
-  return UI_ZOOMS.includes(n) ? n : 1;
-};
-
-function applyUiZoom(): void {
-  const zoom = uiZoom(), z = zoom === 1 ? '' : String(zoom);
-  if (document.documentElement.style.zoom === z) return;
-  document.documentElement.style.zoom = z;
-  window.dispatchEvent(new Event('resize'));
-}
-
-function stepUiZoom(by: number): void {
-  const at = UI_ZOOMS.indexOf(uiZoom());
-  setUiScale(String(UI_ZOOMS[Math.max(0, Math.min(UI_ZOOMS.length - 1, at + by))]));
-  applyUiZoom();
-}
-
 class AboutDialog extends Dialog {
   private readonly version = el('<p class="cv-note"></p>');
   private readonly engine = el('<p class="cv-note"></p>');
@@ -171,7 +152,6 @@ export async function startApp(): Promise<void> {
   if (!host) throw new Error('missing element: #app');
   applyTheme(readChoice());
   applyUiPrefs(loadPrefs());
-  applyUiZoom();
   followSystemTheme(loadPrefs());
   await startLanguage();
   mountOnce(host, SHELL);
@@ -283,9 +263,9 @@ export async function startApp(): Promise<void> {
       toast(menusInWindow() ? 'The menus stay in the window from the next start.' : 'The menus go to the menu bar from the next start.', 'info');
     } },
     { id: 'custom-title-bar', label: 'Custom Title Bar', enabled: wantsCustomTitleBar, checked: () => captionButtons.active, run: () => { keep(CUSTOM_TITLE_KEY, captionButtons.active ? '0' : '1'); captionButtons.sync(); } },
-    { id: 'zoom-in', label: 'Zoom In', keys: ['Mod+='], run: () => stepUiZoom(1) },
-    { id: 'zoom-out', label: 'Zoom Out', keys: ['Mod+-'], run: () => stepUiZoom(-1) },
-    { id: 'zoom-reset', label: 'Reset Zoom', keys: ['Mod+0'], enabled: () => uiZoom() !== 1, run: () => { setUiScale('1'); applyUiZoom(); } },
+    { id: 'zoom-in', label: 'Zoom In', keys: ['Mod+='], enabled: () => readScale() < UI_SCALE_MAX, run: () => { void zoomIn(); } },
+    { id: 'zoom-out', label: 'Zoom Out', keys: ['Mod+-'], enabled: () => readScale() > UI_SCALE_MIN, run: () => { void zoomOut(); } },
+    { id: 'zoom-reset', label: 'Actual Size', keys: ['Mod+0'], enabled: () => readScale() !== 1, run: () => { void zoomReset(); } },
     { id: 'go-to-file', label: 'Go to File...', keys: ['Mod+P'], run: () => palette.show('', true) },
     { id: 'go-to-symbol', label: 'Go to Symbol in File...', keys: ['Alt+Mod+O'], enabled: () => !!store.active, run: () => palette.show('@') },
     { id: 'go-to-symbol-workspace', label: 'Go to Symbol in Workspace...', keys: ['Mod+T'], enabled: () => !!store.workspace, run: () => palette.show('#') },
@@ -294,6 +274,15 @@ export async function startApp(): Promise<void> {
     { id: 'terminal-toggle', label: 'Toggle Terminal', keys: ['Mod+J'], checked: () => dock.isOpen, run: () => dock.toggle() },
     { id: 'terminal-new', label: 'New Terminal', run: () => { void dock.create('shell'); } },
     { id: 'terminal-new-claude', label: 'New Claude Code Terminal', run: () => { void dock.create('claude'); } },
+    { id: 'terminal-new-codex', label: 'New Codex Terminal', run: () => { void dock.create('codex'); } },
+    { id: 'terminal-new-cursor', label: 'New Cursor Terminal', run: () => { void dock.create('cursor'); } },
+    { id: 'terminal-new-antigravity', label: 'New Antigravity Terminal', run: () => { void dock.create('antigravity'); } },
+    { id: 'terminal-new-grok', label: 'New Grok Terminal', run: () => { void dock.create('grok'); } },
+    { id: 'agent-install-claude', label: 'Install Claude Code', run: () => { void dock.install('claude'); } },
+    { id: 'agent-install-codex', label: 'Install Codex', run: () => { void dock.install('codex'); } },
+    { id: 'agent-install-cursor', label: 'Install Cursor', run: () => { void dock.install('cursor'); } },
+    { id: 'agent-install-antigravity', label: 'Install Antigravity', run: () => { void dock.install('antigravity'); } },
+    { id: 'agent-install-grok', label: 'Install Grok', run: () => { void dock.install('grok'); } },
     { id: 'minimize', label: 'Minimize', keys: ['Mod+M'], enabled: isTauri, run: () => { void useWindow((w) => w.minimize()); } },
     { id: 'zoom', label: 'Zoom', enabled: isTauri, run: () => { void useWindow((w) => w.toggleMaximize()); } },
     soon({ id: 'help', label: 'Help', keys: ['F1'], run: () => undefined }),
@@ -316,8 +305,8 @@ export async function startApp(): Promise<void> {
     { label: 'View', items: ['home-toggle', 'command-palette', '-', 'toggle-sidebar', 'toggle-right-panel', 'toggle-split', 'focus-files', 'focus-search', 'view-graph', 'view-studio', 'studio-new', '-', 'toggle-word-wrap', '-', 'md-preview-toggle', 'md-preview-side', '-', 'toggle-theme', 'menus-in-window', 'custom-title-bar', '-', 'zoom-in', 'zoom-out', 'zoom-reset'] },
     { label: 'Go', items: ['go-to-file', 'go-to-symbol', 'go-to-symbol-workspace', '-', 'lsp-definition', 'lsp-references', 'lsp-rename', 'lsp-format', '-', 'lsp-outline', 'lsp-problems', 'lsp-servers', 'lsp-restart', '-', 'next-tab', 'previous-tab'] },
     { label: 'Run', items: ['debug-start', 'debug-stop', '-', 'debug-step-over', 'debug-step-into', 'debug-step-out', '-', 'debug-toggle-breakpoint', 'debug-focus', '-', 'run-task', 'run-build-task', 'run-stop', 'tasks-configure'] },
-    { label: 'Terminal', items: ['terminal-toggle', '-', 'terminal-new', 'terminal-new-claude'] },
-    { label: 'Agents', items: ['agent-new', 'agent-sessions'] },
+    { label: 'Terminal', items: ['terminal-toggle', '-', 'terminal-new-claude', 'terminal-new', '-', 'terminal-new-codex', 'terminal-new-cursor', 'terminal-new-antigravity', 'terminal-new-grok'] },
+    { label: 'Agents', items: ['agent-new', 'agent-sessions', '-', 'agent-install-claude', 'agent-install-codex', 'agent-install-cursor', 'agent-install-antigravity', 'agent-install-grok'] },
     { label: 'Git', items: ['git-status', 'git-commit', 'git-commit-all', '-', 'git-snapshot', 'git-review', '-', 'git-push', 'git-sign-push'] },
     { label: 'Window', items: ['minimize', 'zoom'] },
     { label: 'Help', items: ['help', 'welcome', 'system-status', 'about', '-', 'report-issue'] },
@@ -450,7 +439,7 @@ export async function startApp(): Promise<void> {
   document.addEventListener('keydown', (e) => {
     if (e.defaultPrevented || anyDialogOpen()) return;
     const cmd = commands.forEvent(e);
-    if (!cmd) return;
+    if (!cmd) { if (!e.repeat && scaleChord(e)) e.preventDefault(); return; }
     if (TEXT_EDITS.has(cmd.id) && (textFieldFocused() || wantsNativeMenus())) return;
     if (!commands.enabled(cmd)) return;
     e.preventDefault();
@@ -460,10 +449,9 @@ export async function startApp(): Promise<void> {
   document.addEventListener('nm:ui-settings-changed', () => {
     applyTheme(readChoice());
     applyUiPrefs(loadPrefs());
-    applyUiZoom();
     syncChrome();
   });
-  window.addEventListener('formsubstrate:ui-zoom', () => { applyUiZoom(); syncChrome(); });
+  document.addEventListener(UI_SCALE_EVENT, () => { window.dispatchEvent(new Event('resize')); syncChrome(); });
 
   const refreshEngine = async (): Promise<void> => {
     try {
@@ -485,6 +473,7 @@ export async function startApp(): Promise<void> {
   if (last && !store.workspace) store.setWorkspace(last);
   await settleVisible();
   revealApp();
+  void announceDesktopEntry();
   for (const chunk of preloadPacks()) idleLoad(chunk);
   idleLoad(() => import('./ui/studio/studio-view'));
   idleLoad(() => import('./ui/review/review-pane'));

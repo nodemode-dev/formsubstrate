@@ -98,7 +98,7 @@ export const de: Record<string, string> = {
   'Fit': 'Einpassen', 'Fit to window': 'An Fenster anpassen', 'Fix with Sign and Push': 'Mit Signieren und pushen beheben', 'Focus Files': 'Dateien fokussieren', 'Focus Search': 'Suche fokussieren',
   'Folder': 'Ordner', 'Folder names separated by commas stay out of the file tree.': 'Kommagetrennte Ordnernamen erscheinen nicht im Dateibaum.',
   'Folders and files': 'Ordner und Dateien', 'Folders to hide': 'Auszublendende Ordner', 'Folders you opened, newest first.': 'Ordner, die Sie geöffnet haben, neueste zuerst.',
-  'Foreach': 'Für jedes', 'Forest': 'Wald', 'Forget key': 'Schlüssel vergessen', 'Form family code editor': 'Code-Editor der Form-Familie', 'Form repo': 'Form-Repository',
+  'Foreach': 'Für jedes', 'Forest': 'Wald', 'Forget key': 'Schlüssel vergessen', 'Form repo': 'Form-Repository',
   'Form repositories you open appear here.': 'Form-Repositorys, die Sie öffnen, erscheinen hier.',
   'Form repositories you opened, and the workspace open now.': 'Die Form-Repositorys, die Sie geöffnet haben, und der jetzt geöffnete Arbeitsbereich.',
   'Format Document': 'Dokument formatieren', 'Found at': 'Gefunden unter', 'Full access (skip CLI permission prompts)': 'Vollzugriff (Berechtigungsabfragen der CLI überspringen)',

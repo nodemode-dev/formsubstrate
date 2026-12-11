@@ -2,7 +2,7 @@ export const ptBR: Record<string, string> = {
   'Reload Plugins': 'Recarregar plug-ins', 'Reload from disk': 'Recarregar do disco', 'Reload plugins': 'Recarregar plug-ins', 'Reloaded': 'Recarregado', 'Remove': 'Remover',
   'Remove MCP server': 'Remover servidor MCP', 'Remove anyway': 'Remover mesmo assim', 'Remove from Recent': 'Remover dos recentes', 'Remove it anyway?': 'Remover mesmo assim?',
   'Remove member': 'Remover membro', 'Remove worktree': 'Remover árvore de trabalho', 'Rename': 'Renomear', 'Rename Symbol': 'Renomear símbolo', 'Rename node': 'Renomear nó',
-  'Replace': 'Substituir', 'Report an Issue': 'Relatar um problema', 'Reset': 'Redefinir', 'Reset Zoom': 'Redefinir zoom', 'Reset all preferences?': 'Redefinir todas as preferências?',
+  'Replace': 'Substituir', 'Report an Issue': 'Relatar um problema', 'Reset': 'Redefinir', 'Reset all preferences?': 'Redefinir todas as preferências?',
   'Resize side panel': 'Redimensionar painel lateral', 'Resize split': 'Redimensionar divisão', 'Resize the terminal': 'Redimensionar o terminal',
   'Restart Language Servers': 'Reiniciar servidores de linguagem', 'Restore': 'Restaurar', 'Restored': 'Restaurado', 'Resume': 'Retomar', 'Revert': 'Reverter', 'Revert file': 'Reverter arquivo',
   'Review': 'Revisão', 'Review Changes': 'Revisar alterações', 'Review changes': 'Revisar alterações', 'Review run changes': 'Revisar alterações da execução',

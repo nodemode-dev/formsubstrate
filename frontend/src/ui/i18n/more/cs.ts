@@ -2,7 +2,7 @@ export const cs: Record<string, string> = {
   'Reload Plugins': 'Znovu načíst moduly plug-in', 'Reload from disk': 'Znovu načíst z disku', 'Reload plugins': 'Znovu načíst moduly plug-in', 'Reloaded': 'Znovu načteno',
   'Remove': 'Odstranit', 'Remove MCP server': 'Odebrat server MCP', 'Remove anyway': 'Přesto odebrat', 'Remove from Recent': 'Odebrat z nedávných', 'Remove it anyway?': 'Přesto odebrat?',
   'Remove member': 'Odebrat člena', 'Remove worktree': 'Odebrat worktree', 'Rename': 'Přejmenovat', 'Rename Symbol': 'Přejmenovat symbol', 'Rename node': 'Přejmenovat uzel', 'Replace': 'Nahradit',
-  'Report an Issue': 'Nahlásit problém', 'Reset': 'Obnovit', 'Reset Zoom': 'Obnovit přiblížení', 'Reset all preferences?': 'Obnovit všechny předvolby?',
+  'Report an Issue': 'Nahlásit problém', 'Reset': 'Obnovit', 'Reset all preferences?': 'Obnovit všechny předvolby?',
   'Resize side panel': 'Změnit velikost bočního panelu', 'Resize split': 'Změnit velikost rozdělení', 'Resize the terminal': 'Změnit velikost terminálu',
   'Restart Language Servers': 'Restartovat jazykové servery', 'Restore': 'Obnovit', 'Restored': 'Obnoveno', 'Resume': 'Pokračovat', 'Revert': 'Vrátit změny', 'Revert file': 'Vrátit změny souboru',
   'Review': 'Revize', 'Review Changes': 'Revidovat změny', 'Review changes': 'Revidovat změny', 'Review run changes': 'Revidovat změny běhu',

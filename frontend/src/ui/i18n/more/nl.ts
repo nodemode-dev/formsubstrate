@@ -2,7 +2,7 @@ export const nl: Record<string, string> = {
   'Reload Plugins': 'Plug-ins opnieuw laden', 'Reload from disk': 'Opnieuw laden van schijf', 'Reload plugins': 'Plug-ins opnieuw laden', 'Reloaded': 'Opnieuw geladen', 'Remove': 'Verwijderen',
   'Remove MCP server': 'MCP-server verwijderen', 'Remove anyway': 'Toch verwijderen', 'Remove from Recent': 'Verwijderen uit Recent', 'Remove it anyway?': 'Toch verwijderen?',
   'Remove member': 'Lid verwijderen', 'Remove worktree': 'Worktree verwijderen', 'Rename': 'Hernoemen', 'Rename Symbol': 'Symbool hernoemen', 'Rename node': 'Knooppunt hernoemen',
-  'Replace': 'Vervangen', 'Report an Issue': 'Een probleem melden', 'Reset': 'Herstellen', 'Reset Zoom': 'Zoom herstellen', 'Reset all preferences?': 'Alle voorkeuren herstellen?',
+  'Replace': 'Vervangen', 'Report an Issue': 'Een probleem melden', 'Reset': 'Herstellen', 'Reset all preferences?': 'Alle voorkeuren herstellen?',
   'Resize side panel': 'Formaat van zijpaneel wijzigen', 'Resize split': 'Formaat van splitsing wijzigen', 'Resize the terminal': 'Het formaat van de terminal wijzigen',
   'Restart Language Servers': 'Taalservers opnieuw starten', 'Restore': 'Herstellen', 'Restored': 'Hersteld', 'Resume': 'Hervatten', 'Revert': 'Terugdraaien', 'Revert file': 'Bestand terugdraaien',
   'Review': 'Controleren', 'Review Changes': 'Wijzigingen controleren', 'Review changes': 'Wijzigingen controleren', 'Review run changes': 'Wijzigingen van de uitvoering controleren',

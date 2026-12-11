@@ -2,7 +2,7 @@ export const id: Record<string, string> = {
   'Reload Plugins': 'Muat Ulang Plugin', 'Reload from disk': 'Muat ulang dari disk', 'Reload plugins': 'Muat ulang plugin', 'Reloaded': 'Dimuat ulang', 'Remove': 'Hapus',
   'Remove MCP server': 'Hapus server MCP', 'Remove anyway': 'Tetap hapus', 'Remove from Recent': 'Hapus dari Terbaru', 'Remove it anyway?': 'Tetap hapus?',
   'Remove member': 'Hapus anggota', 'Remove worktree': 'Hapus worktree', 'Rename': 'Ganti Nama', 'Rename Symbol': 'Ganti Nama Simbol', 'Rename node': 'Ganti nama node',
-  'Replace': 'Ganti', 'Report an Issue': 'Laporkan Masalah', 'Reset': 'Atur Ulang', 'Reset Zoom': 'Atur Ulang Zoom', 'Reset all preferences?': 'Atur ulang semua preferensi?',
+  'Replace': 'Ganti', 'Report an Issue': 'Laporkan Masalah', 'Reset': 'Atur Ulang', 'Reset all preferences?': 'Atur ulang semua preferensi?',
   'Resize side panel': 'Ubah ukuran panel samping', 'Resize split': 'Ubah ukuran pembagian', 'Resize the terminal': 'Ubah ukuran terminal',
   'Restart Language Servers': 'Mulai Ulang Server Bahasa', 'Restore': 'Pulihkan', 'Restored': 'Dipulihkan', 'Resume': 'Lanjutkan', 'Revert': 'Kembalikan', 'Revert file': 'Kembalikan file',
   'Review': 'Tinjau', 'Review Changes': 'Tinjau Perubahan', 'Review changes': 'Tinjau perubahan', 'Review run changes': 'Tinjau perubahan eksekusi',

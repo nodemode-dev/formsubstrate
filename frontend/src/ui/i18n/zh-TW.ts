@@ -98,7 +98,7 @@ export const zhTW: Record<string, string> = {
   'Fit': '符合', 'Fit to window': '符合視窗大小', 'Fix with Sign and Push': '使用「簽署並推送」修正', 'Focus Files': '聚焦於檔案', 'Focus Search': '聚焦於搜尋',
   'Folder': '資料夾', 'Folder names separated by commas stay out of the file tree.': '以逗號分隔的資料夾名稱不會顯示在檔案樹中。',
   'Folders and files': '資料夾和檔案', 'Folders to hide': '要隱藏的資料夾', 'Folders you opened, newest first.': '您開啟過的資料夾，最新的在前。',
-  'Foreach': '逐項處理', 'Forest': '森林', 'Forget key': '清除金鑰', 'Form family code editor': 'Form 系列程式碼編輯器', 'Form repo': 'Form 存放庫',
+  'Foreach': '逐項處理', 'Forest': '森林', 'Forget key': '清除金鑰', 'Form repo': 'Form 存放庫',
   'Form repositories you open appear here.': '您開啟的 Form 存放庫會顯示在這裡。',
   'Form repositories you opened, and the workspace open now.': '您開啟過的 Form 存放庫，以及目前開啟的工作區。',
   'Format Document': '格式化文件', 'Found at': '位置', 'Full access (skip CLI permission prompts)': '完整存取權（略過 CLI 權限提示）',

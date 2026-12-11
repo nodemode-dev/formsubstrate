@@ -2,7 +2,7 @@ export const zhCN: Record<string, string> = {
   'Reload Plugins': '重新加载插件', 'Reload from disk': '从磁盘重新加载', 'Reload plugins': '重新加载插件', 'Reloaded': '已重新加载', 'Remove': '移除',
   'Remove MCP server': '移除 MCP 服务器', 'Remove anyway': '仍然移除', 'Remove from Recent': '从最近列表中移除', 'Remove it anyway?': '仍要移除吗？',
   'Remove member': '移除成员', 'Remove worktree': '移除工作树', 'Rename': '重命名', 'Rename Symbol': '重命名符号', 'Rename node': '重命名节点',
-  'Replace': '替换', 'Report an Issue': '报告问题', 'Reset': '重置', 'Reset Zoom': '重置缩放', 'Reset all preferences?': '要重置所有首选项吗？',
+  'Replace': '替换', 'Report an Issue': '报告问题', 'Reset': '重置', 'Reset all preferences?': '要重置所有首选项吗？',
   'Resize side panel': '调整侧面板大小', 'Resize split': '调整拆分大小', 'Resize the terminal': '调整终端大小',
   'Restart Language Servers': '重启语言服务器', 'Restore': '恢复', 'Restored': '已恢复', 'Resume': '继续', 'Revert': '还原', 'Revert file': '还原文件',
   'Review': '审阅', 'Review Changes': '审阅更改', 'Review changes': '审阅更改', 'Review run changes': '审阅运行的更改',

@@ -98,7 +98,7 @@ export const sv: Record<string, string> = {
   'Fit': 'Anpassa', 'Fit to window': 'Anpassa till fönster', 'Fix with Sign and Push': 'Åtgärda med Signera och pusha', 'Focus Files': 'Fokusera på filer', 'Focus Search': 'Fokusera på sökning',
   'Folder': 'Mapp', 'Folder names separated by commas stay out of the file tree.': 'Kommaavgränsade mappnamn hålls utanför filträdet.',
   'Folders and files': 'Mappar och filer', 'Folders to hide': 'Mappar att dölja', 'Folders you opened, newest first.': 'Mappar som du har öppnat, nyaste först.',
-  'Foreach': 'För varje', 'Forest': 'Skog', 'Forget key': 'Glöm nyckel', 'Form family code editor': 'Kodredigerare i Form-familjen', 'Form repo': 'Form-lagringsplats',
+  'Foreach': 'För varje', 'Forest': 'Skog', 'Forget key': 'Glöm nyckel', 'Form repo': 'Form-lagringsplats',
   'Form repositories you open appear here.': 'Form-lagringsplatser som du öppnar visas här.',
   'Form repositories you opened, and the workspace open now.': 'Form-lagringsplatserna som du har öppnat och arbetsytan som är öppen nu.',
   'Format Document': 'Formatera dokument', 'Found at': 'Hittades i', 'Full access (skip CLI permission prompts)': 'Full åtkomst (hoppa över CLI:ns behörighetsfrågor)',

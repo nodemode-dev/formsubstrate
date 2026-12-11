@@ -93,7 +93,7 @@ export const cs: Record<string, string> = {
   'Fit': 'Přizpůsobit', 'Fit to window': 'Přizpůsobit oknu', 'Fix with Sign and Push': 'Opravit pomocí Podepsat a nasdílet', 'Focus Files': 'Přejít na soubory',
   'Focus Search': 'Přejít na hledání', 'Folder': 'Složka', 'Folder names separated by commas stay out of the file tree.': 'Složky, jejichž názvy oddělené čárkami zde uvedete, se ve stromu souborů nezobrazí.',
   'Folders and files': 'Složky a soubory', 'Folders to hide': 'Složky ke skrytí', 'Folders you opened, newest first.': 'Složky, které jste otevřeli, od nejnovějších.', 'Foreach': 'Pro každý',
-  'Forest': 'Les', 'Forget key': 'Zapomenout klíč', 'Form family code editor': 'Editor kódu rodiny Form', 'Form repo': 'Repozitář Form',
+  'Forest': 'Les', 'Forget key': 'Zapomenout klíč', 'Form repo': 'Repozitář Form',
   'Form repositories you open appear here.': 'Zde se zobrazí repozitáře Form, které otevřete.',
   'Form repositories you opened, and the workspace open now.': 'Repozitáře Form, které jste otevřeli, a aktuálně otevřený pracovní prostor.',
   'Format Document': 'Formátovat dokument', 'Found at': 'Nalezeno v', 'Full access (skip CLI permission prompts)': 'Plný přístup (bez dotazů CLI na oprávnění)',

@@ -2,7 +2,7 @@ export const it: Record<string, string> = {
   'Reload Plugins': 'Ricarica plugin', 'Reload from disk': 'Ricarica dal disco', 'Reload plugins': 'Ricarica plugin', 'Reloaded': 'Ricaricato', 'Remove': 'Rimuovi',
   'Remove MCP server': 'Rimuovi server MCP', 'Remove anyway': 'Rimuovi comunque', 'Remove from Recent': 'Rimuovi da Recenti', 'Remove it anyway?': 'Rimuoverlo comunque?',
   'Remove member': 'Rimuovi membro', 'Remove worktree': 'Rimuovi worktree', 'Rename': 'Rinomina', 'Rename Symbol': 'Rinomina simbolo', 'Rename node': 'Rinomina nodo',
-  'Replace': 'Sostituisci', 'Report an Issue': 'Segnala un problema', 'Reset': 'Ripristina', 'Reset Zoom': 'Reimposta zoom', 'Reset all preferences?': 'Reimpostare tutte le preferenze?',
+  'Replace': 'Sostituisci', 'Report an Issue': 'Segnala un problema', 'Reset': 'Ripristina', 'Reset all preferences?': 'Reimpostare tutte le preferenze?',
   'Resize side panel': 'Ridimensiona il pannello laterale', 'Resize split': 'Ridimensiona la divisione', 'Resize the terminal': 'Ridimensiona il terminale',
   'Restart Language Servers': 'Riavvia server di linguaggio', 'Restore': 'Ripristina', 'Restored': 'Ripristinato', 'Resume': 'Riprendi', 'Revert': 'Annulla modifiche', 'Revert file': 'Annulla modifiche al file',
   'Review': 'Revisione', 'Review Changes': 'Rivedi modifiche', 'Review changes': 'Rivedi modifiche', 'Review run changes': 'Rivedi le modifiche dell’esecuzione',

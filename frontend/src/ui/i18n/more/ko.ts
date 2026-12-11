@@ -2,7 +2,7 @@ export const ko: Record<string, string> = {
   'Reload Plugins': '플러그인 다시 로드', 'Reload from disk': '디스크에서 다시 로드', 'Reload plugins': '플러그인 다시 로드', 'Reloaded': '다시 로드됨', 'Remove': '제거',
   'Remove MCP server': 'MCP 서버 제거', 'Remove anyway': '그래도 제거', 'Remove from Recent': '최근 항목에서 제거', 'Remove it anyway?': '그래도 제거할까요?',
   'Remove member': '멤버 제거', 'Remove worktree': '워크트리 제거', 'Rename': '이름 바꾸기', 'Rename Symbol': '기호 이름 바꾸기', 'Rename node': '노드 이름 바꾸기',
-  'Replace': '바꾸기', 'Report an Issue': '문제 보고', 'Reset': '재설정', 'Reset Zoom': '확대/축소 재설정', 'Reset all preferences?': '모든 기본 설정을 초기화할까요?',
+  'Replace': '바꾸기', 'Report an Issue': '문제 보고', 'Reset': '재설정', 'Reset all preferences?': '모든 기본 설정을 초기화할까요?',
   'Resize side panel': '사이드 패널 크기 조정', 'Resize split': '분할 크기 조정', 'Resize the terminal': '터미널 크기 조정',
   'Restart Language Servers': '언어 서버 다시 시작', 'Restore': '복원', 'Restored': '복원됨', 'Resume': '계속', 'Revert': '되돌리기', 'Revert file': '파일 되돌리기',
   'Review': '검토', 'Review Changes': '변경 사항 검토', 'Review changes': '변경 사항 검토', 'Review run changes': '실행 변경 사항 검토',

@@ -8,7 +8,7 @@ State: phases F1 to F9 have landed; the current release is the version `./formsu
 
 Since v0.25.0 these changes also need the window token: running, stopping and configuring tasks (`POST /api/tasks/run`, `/stop`, `/file`), saving shortcuts (`PUT /api/keybindings`, kept in `keybindings.json` in the data folder), an agent program's path (`PUT /api/agents/{program}/path`, `agent-paths.json`), Route through FormNET (`PUT /api/formnet`, `formnet.json`) and the Claude Code IDE connection (`PUT /api/ide/settings`, `ide.json`). The last two are off by default, and the IDE connection has been run against a stand-in client only.
 
-A session runs Claude Code, Codex, Cursor or Antigravity (`backend/app/services/agent_programs.py`), each in its own worktree. Only Claude Code gets gate cards; Codex gets the session MCP servers; Cursor and Antigravity are started plainly.
+A session runs Claude Code, Codex, Cursor, Antigravity or Grok (`backend/app/services/agent_programs.py`), each in its own worktree. Only Claude Code gets gate cards; Codex gets the session MCP servers; Grok gets them through a `.mcp.json` in the worktree and runs interactive sessions only; Cursor and Antigravity are started plainly.
 
 Claude Code sessions run behind permission gates: a PreToolUse hook on Write, Edit, MultiEdit and Bash asks formslot for an existing slot (Bash commands are parsed for write forms and never run; the full list of forms is in `CLAUDE.md`), a PostToolUse hook on Bash warns about files a command changed, and the owner answers the existing-slot card (Use, Adapt, Write new anyway) with the window token. The session gate token (`FORMSUBSTRATE_GATE_TOKEN`) cannot answer its own gate.
 

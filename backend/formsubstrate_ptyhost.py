@@ -33,6 +33,8 @@ ANSI_RE = re.compile(
 )
 CTRL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 WINDOWS = sys.platform == "win32"
+FEED_DIR = "feed"
+FEED_FLAG = "--feed"
 
 
 TOKEN_RE = re.compile(
@@ -667,6 +669,13 @@ class Host:
         cols = max(MIN_COLS, int(msg.get("cols") or 100))
         rows = max(MIN_ROWS, int(msg.get("rows") or 30))
         meta = msg.get("meta") if isinstance(msg.get("meta"), dict) else {}
+        text = msg.get("input")
+        fed = isinstance(text, str) and bool(text)
+        if fed:
+            try:
+                argv = feed_argv(self.data, text, argv)
+            except OSError as exc:
+                return conn.send({"op": "error", "id": tid, "message": f"could not keep the input for {argv[0]}: {exc}"})
         term = Term(tid, cwd, argv, cols, rows, meta)
         try:
             term.pty = Pty(argv, cwd, env, cols, rows)
@@ -674,7 +683,7 @@ class Host:
             return conn.send({"op": "error", "id": tid, "message": f"could not start {argv[0]}: {exc}"})
         self.terms[tid] = term
         term.pty.start(self.loop, lambda data, t=term: self.feed(t, data), lambda t=term: self.on_eof(t))
-        conn.send({"op": "spawned", "id": tid, "pid": term.pty.pid})
+        conn.send({"op": "spawned", "id": tid, "pid": term.pty.pid, "fed": fed})
 
     async def attach(self, conn, term, start):
         term.subs.discard(conn)
@@ -912,7 +921,52 @@ class Host:
         self.cleanup()
 
 
+def feed_argv(data, text, argv):
+    folder = Path(data) / FEED_DIR
+    folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+    path = folder / f"{secrets.token_hex(8)}.txt"
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "wb") as out:
+        out.write(text.encode("utf-8"))
+    own = [sys.executable, "--ptyhost"] if getattr(sys, "frozen", False) else [sys.executable, os.path.abspath(__file__)]
+    return [*own, FEED_FLAG, str(path), "--", *argv]
+
+
+def feed():
+    import subprocess
+
+    args = sys.argv[sys.argv.index(FEED_FLAG) + 1:]
+    if len(args) < 3 or args[1] != "--":
+        sys.stderr.write("formsubstrate-ptyhost: --feed FILE -- PROGRAM [ARGS]\n")
+        return 2
+    try:
+        with open(args[0], "rb") as source:
+            data = source.read()
+    finally:
+        try:
+            os.unlink(args[0])
+        except OSError:
+            pass
+    try:
+        proc = subprocess.Popen(args[2:], stdin=subprocess.PIPE)
+    except OSError as exc:
+        sys.stderr.write("formsubstrate-ptyhost: could not start %s: %s\n" % (args[2], exc))
+        return 127
+    try:
+        proc.stdin.write(data)
+        proc.stdin.close()
+    except OSError:
+        pass
+    while True:
+        try:
+            return proc.wait()
+        except KeyboardInterrupt:
+            continue
+
+
 def main():
+    if FEED_FLAG in sys.argv:
+        return feed()
     data = data_dir()
     data.mkdir(parents=True, exist_ok=True)
     host = Host(data)

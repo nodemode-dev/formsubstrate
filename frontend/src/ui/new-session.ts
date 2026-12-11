@@ -1,4 +1,4 @@
-import { AGENT_MODES, AGENT_PROGRAMS, agents, type AgentInfo, type AgentProgram } from '../io/agents';
+import { AGENT_MODES, AGENT_PROGRAMS, INTERACTIVE_ONLY, agents, type AgentInfo, type AgentProgram } from '../io/agents';
 import type { NewSessionBody, Session, SessionMode } from '../io/sessions';
 import { detailOf } from '../io/workspace';
 import { Dialog } from './dialogs';
@@ -12,6 +12,7 @@ const AGENT_NOTES: Record<AgentProgram, string> = {
   codex: 'Codex gets the session MCP servers. Gate cards need Claude Code, so its writes are not gated.',
   cursor: 'Cursor is started plainly in the worktree: it does not get the session MCP servers, and gate cards need Claude Code.',
   antigravity: 'Antigravity is started plainly in the worktree: it does not get the session MCP servers, and gate cards need Claude Code.',
+  grok: 'Grok gets the session MCP servers through a .mcp.json in the worktree. Gate cards need Claude Code, so its writes are not gated. Grok runs in interactive sessions only.',
 };
 
 const AGENT_MODE_NOTES: Record<Exclude<AgentProgram, 'claude'>, Partial<Record<AgentPermissionMode, string>>> = {
@@ -28,6 +29,7 @@ const AGENT_MODE_NOTES: Record<Exclude<AgentProgram, 'claude'>, Partial<Record<A
     acceptEdits: 'Antigravity runs in its accept-edits mode.',
     plan: 'Antigravity runs in its plan mode; nothing is changed.',
   },
+  grok: {},
 };
 
 export class NewSessionDialog extends Dialog {
@@ -138,8 +140,12 @@ export class NewSessionDialog extends Dialog {
   }
 
   private sync(): void {
-    const headless = this.modeValue === 'headless';
     const program = this.agentValue, modes = AGENT_MODES[program];
+    const only = INTERACTIVE_ONLY.has(program);
+    const headOpt = Array.from(this.mode.options).find((o) => o.value === 'headless');
+    if (headOpt && headOpt.disabled !== only) headOpt.disabled = only;
+    if (only && this.mode.value !== 'interactive') this.mode.value = 'interactive';
+    const headless = this.modeValue === 'headless';
     for (const o of Array.from(this.perm.options)) { const hide = !modes.includes(o.value as AgentPermissionMode); if (o.hidden !== hide) o.hidden = hide; }
     const want = modes.includes(this.permValue) ? this.permValue : modes[0];
     if (this.perm.value !== want) this.perm.value = want;

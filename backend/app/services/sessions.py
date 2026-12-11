@@ -23,6 +23,7 @@ WORKTREES_NAME = "worktrees"
 MCP_DIR = ".formsubstrate"
 MCP_NAME = "mcp.json"
 SETTINGS_FOLDER = "session-settings"
+SETTINGS_BESIDE = "settings.json"
 SETTINGS_BODY = {"includeCoAuthoredBy": False, "attribution": {"commit": "", "pr": ""}}
 COMMENTS_MAX = 200
 PASTE_START = "\x1b[200~"
@@ -289,7 +290,7 @@ def _worktree_path(top: str, name: str, session_id: str) -> Path:
     return config.data_dir() / WORKTREES_NAME / f"{name}-{digest}" / session_id
 
 
-async def _exclude_formsubstrate(top: str) -> None:
+async def _exclude_formsubstrate(top: str, entry: str = f"{MCP_DIR}/") -> None:
     code, out, _ = await _run([_git(), "rev-parse", "--git-common-dir"], cwd=top)
     if code != 0:
         return
@@ -300,11 +301,11 @@ async def _exclude_formsubstrate(top: str) -> None:
     try:
         current = target.read_text(encoding="utf-8") if target.is_file() else ""
         lines = [line.strip() for line in current.splitlines()]
-        if f"{MCP_DIR}/" in lines or MCP_DIR in lines:
+        if entry in lines or entry.rstrip("/") in lines:
             return
         target.parent.mkdir(parents=True, exist_ok=True)
         prefix = "" if not current or current.endswith("\n") else "\n"
-        target.write_text(current + prefix + f"{MCP_DIR}/\n", encoding="utf-8")
+        target.write_text(current + prefix + f"{entry}\n", encoding="utf-8")
     except OSError:
         return
 
@@ -402,14 +403,14 @@ async def _watch(terminal_id: str, session_id: str, start: int | None) -> None:
     _ensure_consumer()
 
 
-async def _launch(item: dict, argv: list[str], headless: bool) -> str:
+async def _launch(item: dict, argv: list[str], headless: bool, fallback: list[str] | None = None, stdin_text: str | None = None) -> str:
     from fastapi import HTTPException
 
     from app.routers.terminal import launch
     from app.services import gates
 
     try:
-        made = await launch("claude", item["worktree"], item["title"], item["id"], COLS if headless else 120, ROWS if headless else 32, argv=argv, env_extra=gates.session_env(item))
+        made = await launch("claude", item["worktree"], item["title"], item["id"], COLS if headless else 120, ROWS if headless else 32, argv=argv, env_extra=gates.session_env(item), fallback=fallback, stdin_text=stdin_text)
     except HTTPException as err:
         raise Refused(err.status_code, str(err.detail))
     terminal_id = made["id"]
@@ -424,13 +425,20 @@ async def _launch(item: dict, argv: list[str], headless: bool) -> str:
     return terminal_id
 
 
-def _mcp_arg(item: dict) -> list[str]:
+def _mcp_arg(item: dict, relative: bool = False) -> list[str]:
     worktree = Path(item["worktree"])
     settings = _settings_path(worktree)
     try:
         _write_settings(worktree)
     except OSError:
         logging.getLogger("formsubstrate").warning("the session settings for %s could not be written", worktree, exc_info=True)
+    if relative:
+        beside = worktree / MCP_DIR / SETTINGS_BESIDE
+        try:
+            beside.write_text(settings.read_text(encoding="utf-8"), encoding="utf-8")
+        except OSError:
+            logging.getLogger("formsubstrate").warning("the session settings for %s could not be copied beside it", worktree, exc_info=True)
+        return ["--mcp-config", f"{MCP_DIR}/{MCP_NAME}", "--settings", f"{MCP_DIR}/{SETTINGS_BESIDE}"]
     return ["--mcp-config", str(worktree / MCP_DIR / MCP_NAME), "--settings", str(settings)]
 
 
@@ -438,11 +446,33 @@ def _sources(item: dict) -> str:
     return "user,project" if item.get("trusted") is True else "user"
 
 
+async def _grok_mcp(item: dict) -> None:
+    name = agent_programs.GROK_MCP
+    code, _, _ = await _run([_git(), "ls-files", "--error-unmatch", "--", name], cwd=item["worktree"])
+    if code == 0:
+        note = f"the repository tracks {name}, so Grok does not get the session MCP servers"
+        notes = item.setdefault("notes", [])
+        if note not in notes:
+            notes.append(note)
+        return
+    await _exclude_formsubstrate(item["repo"], name)
+    try:
+        await asyncio.to_thread(agent_programs.add_tab_mcp, item["worktree"])
+    except OSError:
+        logging.getLogger("formsubstrate").warning("the Grok MCP file for %s could not be written", item["worktree"], exc_info=True)
+
+
 async def _start_claude_terminal(item: dict, args: list[str] | None = None, resume: bool = False) -> str:
     program = agent_programs.of(item)
+    if program == "grok":
+        await _grok_mcp(item)
     if program != agent_programs.DEFAULT:
-        return await _launch(item, agent_programs.interactive_argv(program, _agent_bin(program), item, resume), False)
-    return await _launch(item, [_claude(), "--setting-sources", _sources(item), *_mcp_arg(item), *(args or [])], False)
+        exe = _agent_bin(program)
+        bare = agent_programs.interactive_argv(program, exe, item, resume, literal=True) if program == "codex" else None
+        return await _launch(item, agent_programs.interactive_argv(program, exe, item, resume), False, bare)
+    exe = _claude()
+    bare = [exe, "--setting-sources", _sources(item), *_mcp_arg(item, relative=True), *(args or [])] if sys.platform == "win32" else None
+    return await _launch(item, [exe, "--setting-sources", _sources(item), *_mcp_arg(item), *(args or [])], False, bare)
 
 
 async def _start_headless(item: dict, prompt: str, resume: str | None = None) -> str:
@@ -451,9 +481,36 @@ async def _start_headless(item: dict, prompt: str, resume: str | None = None) ->
         mode = DEFAULT_PERMISSION_MODE
     program = agent_programs.of(item)
     if program != agent_programs.DEFAULT:
-        return await _launch(item, agent_programs.headless_argv(program, _agent_bin(program), item, prompt, resume), True)
-    argv = [_claude(), "-p", "--output-format", "stream-json", "--verbose", "--setting-sources", _sources(item), "--permission-mode", mode, *_mcp_arg(item), *(["--resume", resume] if resume else []), "--", prompt]
-    return await _launch(item, argv, True)
+        exe = _agent_bin(program)
+        piped = agent_programs.reads_stdin(program)
+        ask = "" if piped else agent_programs.pointer(await asyncio.to_thread(_prompt_file, item, prompt))
+        bare = agent_programs.headless_argv(program, exe, item, ask, resume, literal=True) if program == "codex" else None
+        return await _launch(item, agent_programs.headless_argv(program, exe, item, ask, resume), True, bare, prompt if piped else None)
+    exe = _claude()
+
+    def words(relative: bool) -> list[str]:
+        return [exe, "-p", "--output-format", "stream-json", "--verbose", "--setting-sources", _sources(item), "--permission-mode", mode, *_mcp_arg(item, relative), *(["--resume", resume] if resume else [])]
+
+    return await _launch(item, words(False), True, words(True) if sys.platform == "win32" else None, prompt)
+
+
+def _prompt_file(item: dict, text: str) -> str:
+    folder = Path(item["worktree"]) / MCP_DIR / agent_programs.PROMPTS_DIR
+    folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+    name = f"{new_id()}.md"
+    fd = os.open(folder / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as out:
+        out.write(text)
+    return name
+
+
+def _drop_prompts(item: dict) -> None:
+    folder = Path(item["worktree"]) / MCP_DIR / agent_programs.PROMPTS_DIR
+    try:
+        for path in folder.glob("*.md"):
+            path.unlink()
+    except OSError:
+        return
 
 
 def _ensure_consumer() -> None:
@@ -659,6 +716,13 @@ def _finish_exit(session_id: str, terminal_id: str, code: object) -> None:
     stream = _streams.pop(terminal_id, None)
     if item is None or item.get("terminalId") != terminal_id:
         return
+    if stream is not None:
+        _drop_prompts(item)
+    if agent_programs.of(item) == "grok":
+        try:
+            agent_programs.remove_tab_mcp(item["worktree"])
+        except OSError:
+            logging.getLogger("formsubstrate").warning("the Grok MCP file for %s could not be cleared", item["worktree"], exc_info=True)
     if item["state"] in ("stopped", "done", "failed"):
         return
     if stream is not None:
@@ -746,8 +810,10 @@ async def create(title: str, mode: str, prompt: str | None, base: str | None, pe
     program = (agent or "").strip() or agent_programs.DEFAULT
     if not agent_programs.known(program):
         raise Refused(400, "agent must be one of " + ", ".join(agent_programs.ORDER))
+    if mode == "headless" and not agent_programs.headless(program):
+        raise Refused(400, f"{agent_programs.title(program)} runs in interactive sessions only: Substrate has no reader for its headless event stream")
     allowed = agent_programs.modes(program)
-    permission_mode = (permission_mode or "").strip() or (DEFAULT_PERMISSION_MODE if DEFAULT_PERMISSION_MODE in allowed or mode != "headless" else allowed[0])
+    permission_mode =(permission_mode or "").strip() or (DEFAULT_PERMISSION_MODE if DEFAULT_PERMISSION_MODE in allowed or mode != "headless" else allowed[0])
     if permission_mode not in PERMISSION_MODES:
         raise Refused(400, "permissionMode must be one of " + ", ".join(PERMISSION_MODES))
     if mode == "headless" and permission_mode not in allowed:

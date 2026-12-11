@@ -93,7 +93,7 @@ export const hu: Record<string, string> = {
   'Fit': 'Illesztés', 'Fit to window': 'Illesztés az ablakhoz', 'Fix with Sign and Push': 'Javítás az Aláírás és push funkcióval', 'Focus Files': 'Ugrás a fájlokra',
   'Focus Search': 'Ugrás a keresésre', 'Folder': 'Mappa', 'Folder names separated by commas stay out of the file tree.': 'A vesszővel elválasztva megadott mappák nem jelennek meg a fájlfában.',
   'Folders and files': 'Mappák és fájlok', 'Folders to hide': 'Elrejtendő mappák', 'Folders you opened, newest first.': 'Az Ön által megnyitott mappák, a legújabbal kezdve.', 'Foreach': 'Mindegyikre',
-  'Forest': 'Erdő', 'Forget key': 'Kulcs elfelejtése', 'Form family code editor': 'A Form család kódszerkesztője', 'Form repo': 'Form tároló',
+  'Forest': 'Erdő', 'Forget key': 'Kulcs elfelejtése', 'Form repo': 'Form tároló',
   'Form repositories you open appear here.': 'Az Ön által megnyitott Form tárolók itt jelennek meg.',
   'Form repositories you opened, and the workspace open now.': 'Az Ön által megnyitott Form tárolók és a jelenleg megnyitott munkaterület.',
   'Format Document': 'Dokumentum formázása', 'Found at': 'Itt található', 'Full access (skip CLI permission prompts)': 'Teljes hozzáférés (a CLI engedélykérései kimaradnak)',

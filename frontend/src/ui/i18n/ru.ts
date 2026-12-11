@@ -98,7 +98,7 @@ export const ru: Record<string, string> = {
   'Fit': 'Вписать', 'Fit to window': 'Вписать в окно', 'Fix with Sign and Push': 'Исправить командой «Подписать и отправить»', 'Focus Files': 'Перейти к файлам', 'Focus Search': 'Перейти к поиску',
   'Folder': 'Папка', 'Folder names separated by commas stay out of the file tree.': 'Имена папок через запятую не показываются в дереве файлов.',
   'Folders and files': 'Папки и файлы', 'Folders to hide': 'Скрываемые папки', 'Folders you opened, newest first.': 'Открытые вами папки, сначала новые.',
-  'Foreach': 'Для каждого', 'Forest': 'Лес', 'Forget key': 'Забыть ключ', 'Form family code editor': 'Редактор кода семейства Form', 'Form repo': 'Репозиторий Form',
+  'Foreach': 'Для каждого', 'Forest': 'Лес', 'Forget key': 'Забыть ключ', 'Form repo': 'Репозиторий Form',
   'Form repositories you open appear here.': 'Здесь появятся открытые вами репозитории Form.',
   'Form repositories you opened, and the workspace open now.': 'Открытые вами репозитории Form и текущая рабочая среда.',
   'Format Document': 'Форматировать документ', 'Found at': 'Найдено в', 'Full access (skip CLI permission prompts)': 'Полный доступ (пропускать запросы разрешений CLI)',

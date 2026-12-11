@@ -98,7 +98,7 @@ export const el: Record<string, string> = {
   'Fit': 'Προσαρμογή', 'Fit to window': 'Προσαρμογή στο παράθυρο', 'Fix with Sign and Push': 'Διόρθωση με Υπογραφή και προώθηση', 'Focus Files': 'Εστίαση στα αρχεία', 'Focus Search': 'Εστίαση στην αναζήτηση',
   'Folder': 'Φάκελος', 'Folder names separated by commas stay out of the file tree.': 'Τα ονόματα φακέλων, χωρισμένα με κόμμα, δεν εμφανίζονται στο δέντρο αρχείων.',
   'Folders and files': 'Φάκελοι και αρχεία', 'Folders to hide': 'Φάκελοι προς απόκρυψη', 'Folders you opened, newest first.': 'Φάκελοι που ανοίξατε, οι νεότεροι πρώτοι.',
-  'Foreach': 'Για κάθε', 'Forest': 'Δάσος', 'Forget key': 'Διαγραφή κλειδιού', 'Form family code editor': 'Επεξεργαστής κώδικα της οικογένειας Form', 'Form repo': 'Αποθετήριο Form',
+  'Foreach': 'Για κάθε', 'Forest': 'Δάσος', 'Forget key': 'Διαγραφή κλειδιού', 'Form repo': 'Αποθετήριο Form',
   'Form repositories you open appear here.': 'Τα αποθετήρια Form που ανοίγετε εμφανίζονται εδώ.',
   'Form repositories you opened, and the workspace open now.': 'Τα αποθετήρια Form που ανοίξατε και ο χώρος εργασίας που είναι ανοιχτός τώρα.',
   'Format Document': 'Μορφοποίηση εγγράφου', 'Found at': 'Βρέθηκε στο', 'Full access (skip CLI permission prompts)': 'Πλήρης πρόσβαση (παράλειψη ερωτήσεων αδειών του CLI)',

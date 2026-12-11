@@ -93,7 +93,7 @@ export const tr: Record<string, string> = {
   'Fit': 'Sığdır', 'Fit to window': 'Pencereye sığdır', 'Fix with Sign and Push': 'İmzala ve Gönder ile düzelt', 'Focus Files': 'Dosyalara Odaklan',
   'Focus Search': 'Aramaya Odaklan', 'Folder': 'Klasör', 'Folder names separated by commas stay out of the file tree.': 'Virgülle ayrılarak yazılan klasör adları dosya ağacında gösterilmez.',
   'Folders and files': 'Klasörler ve dosyalar', 'Folders to hide': 'Gizlenecek klasörler', 'Folders you opened, newest first.': 'Açtığınız klasörler, en yenisi önce.', 'Foreach': 'Her biri için',
-  'Forest': 'Orman', 'Forget key': 'Anahtarı unut', 'Form family code editor': 'Form ailesi kod düzenleyicisi', 'Form repo': 'Form deposu',
+  'Forest': 'Orman', 'Forget key': 'Anahtarı unut', 'Form repo': 'Form deposu',
   'Form repositories you open appear here.': 'Açtığınız Form depoları burada görünür.',
   'Form repositories you opened, and the workspace open now.': 'Açtığınız Form depoları ve şu anda açık olan çalışma alanı.',
   'Format Document': 'Belgeyi Biçimlendir', 'Found at': 'Bulunduğu yer', 'Full access (skip CLI permission prompts)': 'Tam erişim (CLI izin sorularını atla)',

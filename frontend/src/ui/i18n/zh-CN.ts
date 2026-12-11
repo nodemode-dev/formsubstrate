@@ -98,7 +98,7 @@ export const zhCN: Record<string, string> = {
   'Fit': '适合', 'Fit to window': '适应窗口', 'Fix with Sign and Push': '使用“签名并推送”修复', 'Focus Files': '聚焦到文件', 'Focus Search': '聚焦到搜索',
   'Folder': '文件夹', 'Folder names separated by commas stay out of the file tree.': '以逗号分隔的文件夹名称不会显示在文件树中。',
   'Folders and files': '文件夹和文件', 'Folders to hide': '要隐藏的文件夹', 'Folders you opened, newest first.': '你打开过的文件夹，最新的在前。',
-  'Foreach': '遍历', 'Forest': '森林', 'Forget key': '忘记密钥', 'Form family code editor': 'Form 系列代码编辑器', 'Form repo': 'Form 仓库',
+  'Foreach': '遍历', 'Forest': '森林', 'Forget key': '忘记密钥', 'Form repo': 'Form 仓库',
   'Form repositories you open appear here.': '你打开的 Form 仓库会显示在这里。',
   'Form repositories you opened, and the workspace open now.': '你打开过的 Form 仓库，以及当前打开的工作区。',
   'Format Document': '格式化文档', 'Found at': '位置', 'Full access (skip CLI permission prompts)': '完全访问（跳过 CLI 权限提示）',

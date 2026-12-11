@@ -71,7 +71,9 @@ with `bash -n`, and checks the desktop shell on Windows and macOS.
 - Every new dependency, binary, font or data file gets a row in `NOTICE.md` before
   it is used.
 - Agent programs, language servers and debuggers are found on the person's
-  computer. Substrate does not bundle, download or install them.
+  computer. Substrate does not bundle or download them; the only install is the
+  maker's own install line for an agent program, run in a terminal tab when the
+  person clicks Install.
 
 ## Maintainers
 

@@ -98,7 +98,7 @@ export const nl: Record<string, string> = {
   'Fit': 'Passend', 'Fit to window': 'Aanpassen aan venster', 'Fix with Sign and Push': 'Oplossen met Ondertekenen en pushen', 'Focus Files': 'Focus op bestanden', 'Focus Search': 'Focus op zoeken',
   'Folder': 'Map', 'Folder names separated by commas stay out of the file tree.': 'Door komma’s gescheiden mapnamen blijven buiten de bestandsstructuur.',
   'Folders and files': 'Mappen en bestanden', 'Folders to hide': 'Te verbergen mappen', 'Folders you opened, newest first.': 'Mappen die u hebt geopend, nieuwste eerst.',
-  'Foreach': 'Voor elk', 'Forest': 'Bos', 'Forget key': 'Sleutel vergeten', 'Form family code editor': 'Code-editor van de Form-familie', 'Form repo': 'Form-repository',
+  'Foreach': 'Voor elk', 'Forest': 'Bos', 'Forget key': 'Sleutel vergeten', 'Form repo': 'Form-repository',
   'Form repositories you open appear here.': 'Form-repository’s die u opent, worden hier weergegeven.',
   'Form repositories you opened, and the workspace open now.': 'De Form-repository’s die u hebt geopend en de werkruimte die nu open is.',
   'Format Document': 'Document opmaken', 'Found at': 'Gevonden in', 'Full access (skip CLI permission prompts)': 'Volledige toegang (toestemmingsvragen van de CLI overslaan)',

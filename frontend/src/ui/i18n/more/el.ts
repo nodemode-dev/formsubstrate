@@ -2,7 +2,7 @@ export const el: Record<string, string> = {
   'Reload Plugins': 'Επαναφόρτωση πρόσθετων', 'Reload from disk': 'Επαναφόρτωση από τον δίσκο', 'Reload plugins': 'Επαναφόρτωση πρόσθετων', 'Reloaded': 'Φορτώθηκε ξανά', 'Remove': 'Αφαίρεση',
   'Remove MCP server': 'Αφαίρεση διακομιστή MCP', 'Remove anyway': 'Αφαίρεση παρ’ όλα αυτά', 'Remove from Recent': 'Αφαίρεση από τα Πρόσφατα', 'Remove it anyway?': 'Να αφαιρεθεί παρ’ όλα αυτά;',
   'Remove member': 'Αφαίρεση μέλους', 'Remove worktree': 'Αφαίρεση worktree', 'Rename': 'Μετονομασία', 'Rename Symbol': 'Μετονομασία συμβόλου', 'Rename node': 'Μετονομασία κόμβου',
-  'Replace': 'Αντικατάσταση', 'Report an Issue': 'Αναφορά προβλήματος', 'Reset': 'Επαναφορά', 'Reset Zoom': 'Επαναφορά ζουμ', 'Reset all preferences?': 'Επαναφορά όλων των προτιμήσεων;',
+  'Replace': 'Αντικατάσταση', 'Report an Issue': 'Αναφορά προβλήματος', 'Reset': 'Επαναφορά', 'Reset all preferences?': 'Επαναφορά όλων των προτιμήσεων;',
   'Resize side panel': 'Αλλαγή μεγέθους πλαϊνού πάνελ', 'Resize split': 'Αλλαγή μεγέθους διαίρεσης', 'Resize the terminal': 'Αλλαγή μεγέθους του τερματικού',
   'Restart Language Servers': 'Επανεκκίνηση διακομιστών γλώσσας', 'Restore': 'Επαναφορά', 'Restored': 'Επαναφέρθηκε', 'Resume': 'Συνέχιση', 'Revert': 'Επαναφορά', 'Revert file': 'Επαναφορά αρχείου',
   'Review': 'Έλεγχος', 'Review Changes': 'Έλεγχος αλλαγών', 'Review changes': 'Έλεγχος αλλαγών', 'Review run changes': 'Έλεγχος αλλαγών της εκτέλεσης',

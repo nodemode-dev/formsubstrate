@@ -2,7 +2,7 @@ export const de: Record<string, string> = {
   'Reload Plugins': 'Plug-ins neu laden', 'Reload from disk': 'Vom Datenträger neu laden', 'Reload plugins': 'Plug-ins neu laden', 'Reloaded': 'Neu geladen', 'Remove': 'Entfernen',
   'Remove MCP server': 'MCP-Server entfernen', 'Remove anyway': 'Trotzdem entfernen', 'Remove from Recent': 'Aus Zuletzt entfernen', 'Remove it anyway?': 'Trotzdem entfernen?',
   'Remove member': 'Mitglied entfernen', 'Remove worktree': 'Worktree entfernen', 'Rename': 'Umbenennen', 'Rename Symbol': 'Symbol umbenennen', 'Rename node': 'Knoten umbenennen',
-  'Replace': 'Ersetzen', 'Report an Issue': 'Problem melden', 'Reset': 'Zurücksetzen', 'Reset Zoom': 'Zoom zurücksetzen', 'Reset all preferences?': 'Alle Einstellungen zurücksetzen?',
+  'Replace': 'Ersetzen', 'Report an Issue': 'Problem melden', 'Reset': 'Zurücksetzen', 'Reset all preferences?': 'Alle Einstellungen zurücksetzen?',
   'Resize side panel': 'Größe des Seitenbereichs ändern', 'Resize split': 'Größe der Teilung ändern', 'Resize the terminal': 'Größe des Terminals ändern',
   'Restart Language Servers': 'Sprachserver neu starten', 'Restore': 'Wiederherstellen', 'Restored': 'Wiederhergestellt', 'Resume': 'Fortsetzen', 'Revert': 'Rückgängig machen', 'Revert file': 'Datei zurücksetzen',
   'Review': 'Überprüfen', 'Review Changes': 'Änderungen prüfen', 'Review changes': 'Änderungen prüfen', 'Review run changes': 'Änderungen des Laufs prüfen',

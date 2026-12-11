@@ -1,9 +1,10 @@
 .cv-home { position: fixed; top: var(--cv-titlebar-h); left: 0; right: 0; bottom: 0; z-index: var(--z-home-root); display: grid; grid-template-columns: 232px minmax(0, 1fr); background: var(--group-head); color: var(--text-primary); user-select: none; -webkit-user-select: none; }
 .cv-home[hidden] { display: none; }
 .cv-home-nav { display: flex; flex-direction: column; gap: var(--space-0); min-height: 0; padding: var(--space-3h) var(--space-2h) var(--space-3); background: var(--surface-0); border-right: 1px solid var(--line-0); overflow-y: auto; }
-.cv-home-brand { display: flex; align-items: baseline; gap: var(--space-2); flex: none; height: 36px; margin-bottom: var(--space-3h); padding: var(--space-2) var(--space-2) 0; color: var(--text-primary); font-size: var(--fs-16); font-weight: 600; letter-spacing: -0.005em; }
+.cv-home-brand { display: flex; align-items: center; gap: var(--space-2); flex: none; height: 36px; margin-bottom: var(--space-3h); padding: var(--space-2) var(--space-2) 0; color: var(--text-primary); font-size: var(--fs-16); font-weight: 600; letter-spacing: -0.005em; }
 .cv-home-brand { white-space: nowrap; }
-.cv-home-brand span { overflow: hidden; text-overflow: ellipsis; color: var(--text-muted); font-size: var(--fs-12); font-weight: 400; letter-spacing: 0; }
+.cv-home-brand-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+.cv-home-brand-text span { overflow: hidden; text-overflow: ellipsis; color: var(--text-muted); font-size: var(--fs-12); font-weight: 400; letter-spacing: 0; }
 .cv-home-nav-title { padding: var(--space-3) var(--space-2h) var(--space-1h); color: var(--text-muted); font-size: var(--fs-11); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
 .cv-home-nav-item { display: flex; align-items: center; gap: var(--space-2h); flex: none; height: 34px; padding: 0 var(--space-2h); border: 1px solid transparent; border-radius: var(--radius-md); background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--fs-13); text-align: left; cursor: pointer; }
 .cv-home-nav-item[hidden] { display: none; }

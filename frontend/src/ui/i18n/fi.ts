@@ -98,7 +98,7 @@ export const fi: Record<string, string> = {
   'Fit': 'Sovita', 'Fit to window': 'Sovita ikkunaan', 'Fix with Sign and Push': 'Korjaa toiminnolla Allekirjoita ja lähetä', 'Focus Files': 'Kohdista tiedostoihin', 'Focus Search': 'Kohdista hakuun',
   'Folder': 'Kansio', 'Folder names separated by commas stay out of the file tree.': 'Pilkuin erotetut kansioiden nimet jätetään pois tiedostopuusta.',
   'Folders and files': 'Kansiot ja tiedostot', 'Folders to hide': 'Piilotettavat kansiot', 'Folders you opened, newest first.': 'Avaamasi kansiot, uusin ensin.',
-  'Foreach': 'Jokaiselle', 'Forest': 'Metsä', 'Forget key': 'Unohda avain', 'Form family code editor': 'Form-perheen koodieditori', 'Form repo': 'Form-tietovarasto',
+  'Foreach': 'Jokaiselle', 'Forest': 'Metsä', 'Forget key': 'Unohda avain', 'Form repo': 'Form-tietovarasto',
   'Form repositories you open appear here.': 'Avaamasi Form-tietovarastot näkyvät tässä.',
   'Form repositories you opened, and the workspace open now.': 'Avaamasi Form-tietovarastot ja nyt avoinna oleva työtila.',
   'Format Document': 'Muotoile asiakirja', 'Found at': 'Löytyi sijainnista', 'Full access (skip CLI permission prompts)': 'Täysi käyttöoikeus (ohita CLI:n lupakyselyt)',

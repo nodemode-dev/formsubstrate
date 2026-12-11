@@ -67,7 +67,7 @@ export const EDITOR_PREFS_EVENT = 'formsubstrate:editor-prefs';
 export const DEFAULT_PREFS: Prefs = {
   language: 'en', uiFontSize: 'default', animations: true, showTooltips: true, noticeSeconds: 0,
   autoShowHome: true, homeOnLastClose: false, whatsNewAuto: true, whatsNewSeen: '',
-  favouriteThemes: [], themeAuto: false, themeLight: 'light', themeDark: 'studio',
+  favouriteThemes: [], themeAuto: false, themeLight: 'light', themeDark: 'form-dark',
   shortcuts: {}, shortcutSets: {}, menuHidden: [], menuColors: {}, dialogValues: {},
   editorFontSize: 13, editorTabSize: 2, editorWordWrap: true, editorAutoSave: false, editorAutoSaveDelay: 1000, editorFormatOnSave: false, editorBracketColors: true, terminalFontSize: 13, terminalDockHeight: 260,
   agentDefaultModel: '', agentPermissionMode: 'acceptEdits', formslotEnabled: true, formslotAutoStart: true, formslotPath: '', gitSignOnCommit: true, recoveryMinutes: 1,
@@ -275,24 +275,16 @@ function scalePxFonts(k: number): void {
   pxFontSheet.textContent = css;
 }
 
-export const UI_SCALES: ReadonlyArray<readonly [string, string]> = [['auto', 'Auto (follow the display)'], ['0.8', '80%'], ['0.9', '90%'], ['1', '100%'], ['1.1', '110%'], ['1.25', '125%'], ['1.5', '150%'], ['1.75', '175%'], ['2', '200%']];
-
-export function uiScaleChoice(): string {
-  try { const v = localStorage.getItem(ZOOM_KEY) ?? '1'; return UI_SCALES.some(([k]) => k === v) ? v : '1'; } catch { return '1'; }
-}
-
-let shellZoom = 1;
-export function setShellZoom(zoom: number): void { shellZoom = zoom > 0 ? zoom : 1; }
-
-export function autoUiScale(): number {
-  const ratio = (window.devicePixelRatio || 1) / shellZoom, wide = screen.width || 0;
-  if (ratio > 1.01) return 1;
-  return wide >= 3800 ? 2 : wide >= 3000 ? 1.5 : 1;
-}
-
-export function setUiScale(v: string): void {
-  try { localStorage.setItem(ZOOM_KEY, v); } catch { return; }
-  window.dispatchEvent(new Event('formsubstrate:ui-zoom'));
+export function takeOldZoom(): number | null {
+  try {
+    const raw = localStorage.getItem(ZOOM_KEY);
+    if (raw === null) return null;
+    localStorage.removeItem(ZOOM_KEY);
+    const n = Number(raw);
+    return raw !== 'auto' && Number.isFinite(n) && n > 0 && n !== 1 ? n : null;
+  } catch {
+    return null;
+  }
 }
 
 let systemScheme: MediaQueryList | null = null;

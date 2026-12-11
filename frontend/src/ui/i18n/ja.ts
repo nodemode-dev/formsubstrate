@@ -98,7 +98,7 @@ export const ja: Record<string, string> = {
   'Fit': '合わせる', 'Fit to window': 'ウィンドウに合わせる', 'Fix with Sign and Push': '[署名してプッシュ] で修正', 'Focus Files': 'ファイルにフォーカス', 'Focus Search': '検索にフォーカス',
   'Folder': 'フォルダー', 'Folder names separated by commas stay out of the file tree.': 'コンマで区切ったフォルダー名は、ファイル ツリーに表示されません。',
   'Folders and files': 'フォルダーとファイル', 'Folders to hide': '非表示にするフォルダー', 'Folders you opened, newest first.': '開いたフォルダー（新しい順）。',
-  'Foreach': '反復', 'Forest': '森', 'Forget key': 'キーを削除', 'Form family code editor': 'Form ファミリーのコード エディター', 'Form repo': 'Form リポジトリ',
+  'Foreach': '反復', 'Forest': '森', 'Forget key': 'キーを削除', 'Form repo': 'Form リポジトリ',
   'Form repositories you open appear here.': '開いた Form リポジトリがここに表示されます。',
   'Form repositories you opened, and the workspace open now.': '開いた Form リポジトリと、現在開いているワークスペース。',
   'Format Document': 'ドキュメントのフォーマット', 'Found at': '検出場所', 'Full access (skip CLI permission prompts)': 'フル アクセス（CLI の許可確認をスキップ）',

@@ -98,7 +98,7 @@ export const da: Record<string, string> = {
   'Fit': 'Tilpas', 'Fit to window': 'Tilpas til vindue', 'Fix with Sign and Push': 'Ret med Signér og push', 'Focus Files': 'Fokus på filer', 'Focus Search': 'Fokus på søgning',
   'Folder': 'Mappe', 'Folder names separated by commas stay out of the file tree.': 'Kommaseparerede mappenavne holdes ude af filtræet.',
   'Folders and files': 'Mapper og filer', 'Folders to hide': 'Mapper, der skal skjules', 'Folders you opened, newest first.': 'Mapper, du har åbnet, nyeste først.',
-  'Foreach': 'For hver', 'Forest': 'Skov', 'Forget key': 'Glem nøgle', 'Form family code editor': 'Kodeeditor i Form-familien', 'Form repo': 'Form-repository',
+  'Foreach': 'For hver', 'Forest': 'Skov', 'Forget key': 'Glem nøgle', 'Form repo': 'Form-repository',
   'Form repositories you open appear here.': 'Form-repositories, du åbner, vises her.',
   'Form repositories you opened, and the workspace open now.': 'De Form-repositories, du har åbnet, og det arbejdsområde, der er åbent nu.',
   'Format Document': 'Formatér dokument', 'Found at': 'Fundet i', 'Full access (skip CLI permission prompts)': 'Fuld adgang (spring CLI’ens tilladelsesspørgsmål over)',

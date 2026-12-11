@@ -6,7 +6,7 @@ from pathlib import Path
 
 from app.core import config
 
-ORDER = ("claude", "codex", "cursor", "antigravity")
+ORDER = ("claude", "codex", "cursor", "antigravity", "grok")
 DEFAULT = "claude"
 PATHS_NAME = "agent-paths.json"
 PATH_MAX = 4096
@@ -20,13 +20,18 @@ CAPS = {
     "codex": {"mcp": True, "gates": False, "modes": ("default", "acceptEdits", "plan")},
     "cursor": {"mcp": False, "gates": False, "modes": ("default", "plan")},
     "antigravity": {"mcp": False, "gates": False, "modes": ("acceptEdits", "plan")},
+    "grok": {"mcp": True, "gates": False, "modes": (), "headless": False},
 }
+GROK_MCP = ".mcp.json"
+STDIN_PROGRAMS = ("claude", "codex")
+PROMPTS_DIR = "prompts"
 CODEX_SANDBOX = {"acceptEdits": "workspace-write", "plan": "read-only"}
 ANTIGRAVITY_MODE = {"acceptEdits": "accept-edits", "plan": "plan"}
 NOTES = {
     "codex": "Codex gets the session MCP servers as config overrides; gate cards and the write hooks need Claude Code, so its writes are not gated",
     "cursor": "Cursor is started plainly in the worktree: it has no option for an MCP config file, so it does not get the session MCP servers, and gate cards need Claude Code",
     "antigravity": "Antigravity is started plainly in the worktree: it has no option for an MCP config file, so it does not get the session MCP servers, and gate cards need Claude Code",
+    "grok": "Grok gets the session MCP servers through a .mcp.json in the worktree, kept out of git and taken out when it stops; gate cards need Claude Code, so its writes are not gated, and it runs in interactive sessions only",
 }
 
 
@@ -146,6 +151,7 @@ def describe(program: str) -> dict:
         "mcp": caps["mcp"],
         "gates": caps["gates"],
         "modes": list(caps["modes"]),
+        "headless": headless(program),
     }
 
 
@@ -153,12 +159,27 @@ def modes(program: str) -> tuple[str, ...]:
     return CAPS[program]["modes"]
 
 
+def headless(program: str) -> bool:
+    return CAPS[program].get("headless", True)
+
+
+def install_words(program: str) -> list[str]:
+    from app.services import agent_lookup
+
+    if not known(program):
+        raise Refused(404, "no such agent program")
+    words = agent_lookup.install_argv(program)
+    if not words:
+        raise Refused(409, f"there is no install line for {title(program)} on this system")
+    line = words[-1]
+    if agent_lookup.windows():
+        shown = "'" + line.replace("'", "''") + "'"
+        return [*words[:-1], f"Write-Host {shown}; Write-Host ''; {line}"]
+    return [*words[:-1], line if "'" in line else f"echo '{line}'; echo; {line}"]
+
+
 def note(program: str) -> str | None:
     return NOTES.get(program)
-
-
-def _word(prompt: str) -> str:
-    return " " + prompt if prompt.startswith("-") else prompt
 
 
 def _toml(text: str) -> str:
@@ -174,7 +195,22 @@ def _toml(text: str) -> str:
     return '"' + "".join(out) + '"'
 
 
-def codex_overrides(worktree: str) -> list[str]:
+def _literal(text: str) -> str:
+    if "'" in text or any(ord(ch) < 32 or ord(ch) == 127 for ch in text):
+        raise ValueError("no TOML literal string holds this text")
+    return "'" + text + "'"
+
+
+def codex_overrides(worktree: str, literal: bool = False) -> list[str]:
+    if literal:
+        try:
+            return _overrides(worktree, _literal)
+        except ValueError:
+            return []
+    return _overrides(worktree, _toml)
+
+
+def _overrides(worktree: str, quote) -> list[str]:
     try:
         data = json.loads((Path(worktree) / MCP_DIR / MCP_NAME).read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -190,10 +226,10 @@ def codex_overrides(worktree: str) -> list[str]:
         if not isinstance(command, str) or not command:
             continue
         base = f"mcp_servers.{name}"
-        out += ["-c", f"{base}.command={_toml(command)}"]
+        out += ["-c", f"{base}.command={quote(command)}"]
         args = [str(arg) for arg in entry.get("args") or []] if isinstance(entry.get("args"), list) else []
         if args:
-            out += ["-c", f"{base}.args=[{', '.join(_toml(arg) for arg in args)}]"]
+            out += ["-c", f"{base}.args=[{', '.join(quote(arg) for arg in args)}]"]
         env = entry.get("env") if isinstance(entry.get("env"), dict) else {}
         fixed: list[str] = []
         forwarded: list[str] = []
@@ -204,18 +240,74 @@ def codex_overrides(worktree: str) -> list[str]:
             if ref and ref.group(1) == key:
                 forwarded.append(key)
             elif ref is None:
-                fixed.append(f"{key} = {_toml(value)}")
+                fixed.append(f"{key} = {quote(value)}")
         if fixed:
             out += ["-c", f"{base}.env={{ {', '.join(fixed)} }}"]
         if forwarded:
-            out += ["-c", f"{base}.env_vars=[{', '.join(_toml(key) for key in forwarded)}]"]
+            out += ["-c", f"{base}.env_vars=[{', '.join(quote(key) for key in forwarded)}]"]
     return out
 
 
-def interactive_argv(program: str, exe: str, item: dict, resume: bool) -> list[str]:
+def _session_servers(worktree: str) -> dict:
+    try:
+        data = json.loads((Path(worktree) / MCP_DIR / MCP_NAME).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    servers = data.get("mcpServers") if isinstance(data, dict) else None
+    return {name: entry for name, entry in servers.items() if isinstance(name, str) and SERVER_RE.match(name) and isinstance(entry, dict)} if isinstance(servers, dict) else {}
+
+
+def _tab_file(worktree: str) -> tuple[Path, dict]:
+    target = Path(worktree) / GROK_MCP
+    try:
+        data = json.loads(target.read_text(encoding="utf-8")) if target.is_file() else {}
+    except (OSError, ValueError):
+        data = {}
+    return target, data if isinstance(data, dict) else {}
+
+
+def _write_private(target: Path, data: dict) -> None:
+    temp = target.with_name(target.name + ".tmp")
+    fd = os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as out:
+        json.dump(data, out, indent=2)
+    os.chmod(temp, 0o600)
+    os.replace(temp, target)
+
+
+def add_tab_mcp(worktree: str) -> None:
+    servers = _session_servers(worktree)
+    if not servers:
+        return
+    target, data = _tab_file(worktree)
+    held = data.get("mcpServers") if isinstance(data.get("mcpServers"), dict) else {}
+    data["mcpServers"] = {**held, **servers}
+    _write_private(target, data)
+
+
+def remove_tab_mcp(worktree: str) -> None:
+    target, data = _tab_file(worktree)
+    held = data.get("mcpServers")
+    if not isinstance(held, dict):
+        return
+    ours = _session_servers(worktree)
+    kept = {name: entry for name, entry in held.items() if ours.get(name) != entry}
+    if len(kept) == len(held):
+        return
+    if kept or set(data) != {"mcpServers"}:
+        data["mcpServers"] = kept
+        _write_private(target, data)
+        return
+    try:
+        target.unlink()
+    except OSError:
+        return
+
+
+def interactive_argv(program: str, exe: str, item: dict, resume: bool, literal: bool = False) -> list[str]:
     known_id = item.get("claudeSessionId") if resume else None
     if program == "codex":
-        argv = [exe, *codex_overrides(item["worktree"])]
+        argv = [exe, *codex_overrides(item["worktree"], literal)]
         if resume:
             argv += ["resume", known_id] if known_id else ["resume", "--last"]
         return argv
@@ -227,18 +319,30 @@ def interactive_argv(program: str, exe: str, item: dict, resume: bool) -> list[s
         if resume:
             return [exe, "--conversation", known_id] if known_id else [exe, "--continue"]
         return [exe]
+    if program == "grok":
+        if resume:
+            return [exe, "--resume", known_id] if known_id else [exe, "--continue"]
+        return [exe]
     raise Refused(400, "no such agent program")
 
 
-def headless_argv(program: str, exe: str, item: dict, prompt: str, resume: str | None) -> list[str]:
+def reads_stdin(program: str) -> bool:
+    return program in STDIN_PROGRAMS
+
+
+def pointer(name: str) -> str:
+    return f"Read the file {MCP_DIR}/{PROMPTS_DIR}/{name} in this folder and do what it asks."
+
+
+def headless_argv(program: str, exe: str, item: dict, ask: str, resume: str | None, literal: bool = False) -> list[str]:
     mode = item.get("permissionMode")
     if program == "codex":
-        argv = [exe, *codex_overrides(item["worktree"]), "exec", "--json"]
+        argv = [exe, *codex_overrides(item["worktree"], literal), "exec", "--json"]
         if mode in CODEX_SANDBOX:
             argv += ["--sandbox", CODEX_SANDBOX[mode]]
         if resume:
             argv += ["resume", resume]
-        return [*argv, _word(prompt)]
+        return [*argv, "-"]
     if program == "cursor":
         argv = [exe, "-p", "--output-format", "stream-json"]
         if mode == "plan":
@@ -247,9 +351,9 @@ def headless_argv(program: str, exe: str, item: dict, prompt: str, resume: str |
             argv.append("--trust")
         if resume:
             argv += ["--resume", resume]
-        return [*argv, _word(prompt)]
+        return [*argv, ask]
     if program == "antigravity":
-        argv = [exe, "-p", _word(prompt), "--output-format", "stream-json"]
+        argv = [exe, "-p", ask, "--output-format", "stream-json"]
         if mode in ANTIGRAVITY_MODE:
             argv.append(f"--mode={ANTIGRAVITY_MODE[mode]}")
         if resume:

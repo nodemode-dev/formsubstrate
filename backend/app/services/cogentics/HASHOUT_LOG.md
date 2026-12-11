@@ -62,3 +62,11 @@ Member model and session_ref must match `^(?!-)[A-Za-z0-9._:/@-]{1,120}$` (`path
 - logged: v0.15.0 · 2026-11-01
 
 A provider that is not configured (no key for a hosted preset) now answers `ok: false, detail: "no key saved for this provider"` without any network call. Before, OpenRouter's public model list made a key-less test report success, which read as a working provider while runs still used the simulator.
+
+### backend/app/services/cogentics/turns.py · _claude_io (standard error read alongside, the killed process waited for)
+
+- refers-to: backend/app/services/cogentics/turns.py :: _claude_io
+- kind: rationale
+- logged: v0.27.0 · 2026-12-11
+
+A Claude Code turn read standard output to its end and only then read standard error. A turn that wrote more than a pipe holds to standard error (a long warning or a stack trace) blocked there while its output was still being waited for, and ended as a timeout after `CLAUDE_TURN_TIMEOUT` instead of with its error. Standard error is now read in a task started beside the output loop, and its text is what an exit with no answer reports. A turn that times out is killed and now waited for, so it leaves no zombie process behind, and the standard error read is cancelled.

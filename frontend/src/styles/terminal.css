@@ -21,7 +21,7 @@
 .ft-dock-tab:hover { color: var(--text-primary); }
 .ft-dock-tab:focus-visible { outline: 1px solid var(--accent-line); }
 .ft-dock-tab.is-on { border-color: var(--line-2); background: var(--surface-raised); color: var(--text-primary); }
-.ft-dock-tab.is-claude > .icon { color: var(--accent-color); }
+.ft-dock-tab:not(.is-shell) > .icon { color: var(--accent-color); }
 .ft-dock-tab.is-exited .ft-dock-tab-title { color: var(--text-muted); text-decoration: line-through; }
 .ft-dock-tab-x { display: inline-grid; place-items: center; width: 16px; height: 16px; padding: 0; border: 0; border-radius: var(--radius-xs); background: transparent; color: var(--text-muted); cursor: pointer; }
 .ft-dock-tab-x:hover { background: var(--bg-hover); color: var(--text-primary); }

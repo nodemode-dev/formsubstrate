@@ -2,7 +2,7 @@ export const ja: Record<string, string> = {
   'Reload Plugins': 'プラグインの再読み込み', 'Reload from disk': 'ディスクから再読み込み', 'Reload plugins': 'プラグインを再読み込み', 'Reloaded': '再読み込みしました', 'Remove': '削除',
   'Remove MCP server': 'MCP サーバーを削除', 'Remove anyway': 'このまま削除', 'Remove from Recent': '最近使用した項目から削除', 'Remove it anyway?': 'このまま削除しますか?',
   'Remove member': 'メンバーを削除', 'Remove worktree': 'ワークツリーを削除', 'Rename': '名前を変更', 'Rename Symbol': 'シンボルの名前を変更', 'Rename node': 'ノードの名前を変更',
-  'Replace': '置き換え', 'Report an Issue': '問題を報告', 'Reset': 'リセット', 'Reset Zoom': 'ズームをリセット', 'Reset all preferences?': 'すべての設定をリセットしますか?',
+  'Replace': '置き換え', 'Report an Issue': '問題を報告', 'Reset': 'リセット', 'Reset all preferences?': 'すべての設定をリセットしますか?',
   'Resize side panel': 'サイド パネルのサイズを変更', 'Resize split': '分割のサイズを変更', 'Resize the terminal': 'ターミナルのサイズを変更',
   'Restart Language Servers': '言語サーバーを再起動', 'Restore': '復元', 'Restored': '復元しました', 'Resume': '再開', 'Revert': '元に戻す', 'Revert file': 'ファイルを元に戻す',
   'Review': 'レビュー', 'Review Changes': '変更をレビュー', 'Review changes': '変更をレビュー', 'Review run changes': '実行による変更をレビュー',
