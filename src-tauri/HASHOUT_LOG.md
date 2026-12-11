@@ -432,3 +432,11 @@ A Linux package puts the bundle's resources in `/usr/lib/<productName>/` (an App
 - logged: v0.25.3 · 2026-11-25
 
 `engine_failed` closed the splash before it showed the dialog. When the splash is the only window, closing it can end the app before the dialog is seen (the family's Windows fault, `WINDOWS_APP_SPEC.md` part 2, item 5). The splash is now hidden, the dialog shown, and only after it returns is the splash closed, the engine stopped and the app ended. Every line the engine writes before it gives its address is kept, the last 12 at 300 characters each, control characters dropped and any line holding the window key left out (FormTools `engine_start.rs` :: `Tail`). The dialog shows them under its sentence; the engine's first line names its log file (`backend/HASHOUT_LOG.md`, "main (log first, started alone, refusal logged)"), so the dialog says where the log is without the shell having to repeat the engine's data folder rule. Removed line: `close_splash(handle);` before the dialog. The tail logic was compiled and run on its own with rustc here; the shell itself was not compiled here and needs the Windows and macOS shell checks.
+
+### windows/hooks.nsh; tauri.conf.json · bundle.windows.nsis.installerHooks
+
+- refers-to: src-tauri/windows/hooks.nsh :: NSIS_HOOK_PREINSTALL, NSIS_HOOK_PREUNINSTALL; src-tauri/tauri.conf.json :: bundle.windows.nsis.installerHooks
+- kind: rationale
+- logged: v0.27.0 · 2026-12-11
+
+The frozen engine (`engine/formsubstrate-engine.exe`, a resource folder rather than `externalBin`) keeps running after the window closes while terminals live in its pty-host, which is the same program started with `--ptyhost`. An update or uninstall then met files in use and stopped with an error. Before installing and before uninstalling, the NSIS installer now runs the system's `taskkill /F /T /IM formsubstrate-engine.exe`, which ends the engine, the pty-host and the programs in their terminals, pops the result (none is an error: there may be no engine running) and waits 800 ms for the files to be released. The family's hook file, with this engine's name. Not run here: it needs a Windows NSIS build.

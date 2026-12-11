@@ -46,6 +46,9 @@
       "minimumSystemVersion": "11.0",
       "hardenedRuntime": true,
       "entitlements": "entitlements.plist"
+    },
+    "windows": {
+      "nsis": { "installerHooks": "./windows/hooks.nsh" }
     }
   },
   "plugins": {
