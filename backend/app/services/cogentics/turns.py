@@ -161,6 +161,7 @@ class TurnsMixin:
         except (BrokenPipeError, ConnectionResetError):
             pass
         state = {"texts": [], "result": "", "session": ""}
+        errors = asyncio.ensure_future(proc.stderr.read()) if proc.stderr is not None else None
         try:
             assert proc.stdout is not None
             while True:
@@ -176,6 +177,9 @@ class TurnsMixin:
             await asyncio.wait_for(proc.wait(), timeout=30)
         except asyncio.TimeoutError:
             proc.kill()
+            await proc.wait()
+            if errors is not None:
+                errors.cancel()
             self._finalize_run(ch, run, "", error=f"timeout after {CLAUDE_TURN_TIMEOUT}s, killed")
             self._system(ch, f"@{m.handle} turn timed out after {CLAUDE_TURN_TIMEOUT}s and was killed")
             return
@@ -184,7 +188,7 @@ class TurnsMixin:
             self._save(ch)
         final = state["result"] or "\n".join(state["texts"]).strip()
         if proc.returncode not in (0, None) and not final:
-            err = await proc.stderr.read() if proc.stderr is not None else b""
+            err = await errors if errors is not None else b""
             detail = err.decode("utf-8", "replace")[:300].strip()
             self._finalize_run(ch, run, "", error=f"exit {proc.returncode}: {detail}")
             self._system(ch, f"@{m.handle} claude exited {proc.returncode}: {detail}")
