@@ -9,6 +9,8 @@ use tauri_plugin_shell::process::{Command, CommandChild, CommandEvent};
 use tauri_plugin_shell::ShellExt;
 
 mod close_guard;
+#[cfg(target_os = "linux")]
+mod desktop_entry;
 mod packaged;
 mod reveal;
 #[cfg(target_os = "linux")]
@@ -30,6 +32,39 @@ const TAIL_LINES: usize = 12;
 const TAIL_WIDTH: usize = 300;
 static FAILED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 static TAIL: Mutex<Vec<String>> = Mutex::new(Vec::new());
+
+#[cfg(target_os = "linux")]
+const DESKTOP: desktop_entry::Spec = desktop_entry::Spec {
+    id: "ai.nodemode.formsubstrate",
+    name: "Substrate",
+    comment: "The Form family code and text editor, with agents built in",
+    categories: "Development;IDE;TextEditor;",
+};
+
+#[cfg(target_os = "linux")]
+#[tauri::command]
+fn desktop_entry_status(app: tauri::AppHandle, state: tauri::State<'_, desktop_entry::DesktopEntry>) -> desktop_entry::Status {
+    desktop_entry::status(&app, &state, &DESKTOP)
+}
+
+#[cfg(target_os = "linux")]
+#[tauri::command]
+fn desktop_entry_set(app: tauri::AppHandle, on: bool) -> Result<desktop_entry::Outcome, String> {
+    desktop_entry::set_enabled(&app, &DESKTOP, on)
+}
+
+#[cfg(not(target_os = "linux"))]
+#[tauri::command]
+fn desktop_entry_status() -> serde_json::Value {
+    serde_json::json!({ "outcome": "none", "appimage": false, "enabled": false, "path": "" })
+}
+
+#[cfg(not(target_os = "linux"))]
+#[tauri::command]
+fn desktop_entry_set(on: bool) -> serde_json::Value {
+    let _ = on;
+    serde_json::json!({ "outcome": "none", "appimage": false, "enabled": false, "path": "" })
+}
 
 fn keep_lines(text: &str, hidden: &str) {
     let Ok(mut tail) = TAIL.lock() else { return };
@@ -146,7 +181,9 @@ fn main() {
             reveal::app_ready,
             text_edit::text_edit,
             window_token::window_token,
-            close_guard::close_guard
+            close_guard::close_guard,
+            desktop_entry_status,
+            desktop_entry_set
         ])
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_dialog::init())
@@ -155,6 +192,11 @@ fn main() {
         .manage(close_guard::CloseGuard::default())
         .setup(|app| {
             let handle = app.handle().clone();
+            #[cfg(target_os = "linux")]
+            {
+                app.manage(desktop_entry::DesktopEntry::default());
+                desktop_entry::sync(&handle, &DESKTOP);
+            }
             reveal::round_splash(&handle);
             let Some(token) = window_token::WindowToken::mint() else {
                 tauri::async_runtime::spawn(async move { engine_failed(&handle) });

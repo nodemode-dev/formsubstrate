@@ -11,4 +11,6 @@ export const es: Record<string, string> = {
   'Install Grok': 'Instalar Grok',
   '{program} was not found after the install. If the installer asked you to open a new terminal or to sign in, do that, then look again in Preferences, Agents.': 'No se encontró {program} después de la instalación. Si el instalador pidió abrir una terminal nueva o iniciar sesión, hazlo y vuelve a buscar en Preferencias, Agentes.',
   'Grok signs in with a SuperGrok or X Premium+ plan, or with an xAI API key in XAI_API_KEY.': 'Grok inicia sesión con un plan SuperGrok o X Premium+, o con una clave de API de xAI en XAI_API_KEY.',
+  'Substrate was added to your applications menu. You can remove it now or turn this off at any time in Preferences.': 'Substrate se añadió al menú de aplicaciones. Puedes quitarlo ahora o desactivarlo cuando quieras en Preferencias.',
+  'Add to the applications menu (AppImage)': 'Añadir al menú de aplicaciones (AppImage)',
 };

@@ -11,4 +11,6 @@ export const hu: Record<string, string> = {
   'Install Grok': 'Grok telepítése',
   '{program} was not found after the install. If the installer asked you to open a new terminal or to sign in, do that, then look again in Preferences, Agents.': 'A(z) {program} nem található a telepítés után. Ha a telepítő új terminál megnyitását vagy bejelentkezést kért, tegye meg, majd nézze meg újra a Beállítások, Ügynökök részen.',
   'Grok signs in with a SuperGrok or X Premium+ plan, or with an xAI API key in XAI_API_KEY.': 'A Grok SuperGrok vagy X Premium+ előfizetéssel, illetve az XAI_API_KEY változóban megadott xAI API-kulccsal jelentkezik be.',
+  'Substrate was added to your applications menu. You can remove it now or turn this off at any time in Preferences.': 'A Substrate bekerült az alkalmazásmenübe. Most eltávolíthatja, vagy bármikor kikapcsolhatja ezt a Beállításokban.',
+  'Add to the applications menu (AppImage)': 'Hozzáadás az alkalmazásmenühöz (AppImage)',
 };

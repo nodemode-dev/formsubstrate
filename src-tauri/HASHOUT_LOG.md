@@ -448,3 +448,11 @@ The frozen engine (`engine/formsubstrate-engine.exe`, a resource folder rather t
 - logged: v0.27.0 · 2026-12-11
 
 The family's fix from FormVis 2.10.1, with this app's names (`FORMSUBSTRATE_BUNDLED_WAYLAND`, `formsubstrate:` in the message). An AppImage carries the build machine's libwayland copies, and on a newer desktop the system's Mesa EGL driver needs the system's copy, so WebKitGTK stopped at start with `EGL_BAD_PARAMETER`. When `APPDIR` is set and the AppImage carries a copy, the shell starts itself once more with the system's copies in `LD_PRELOAD`; `FORMSUBSTRATE_BUNDLED_WAYLAND=1` keeps the bundled ones. It is the first call in `main()`, before `reveal::mark_launch`, so the launch time is taken in the process that stays. deb, rpm and Flatpak do not set `APPDIR` and are not affected. Not run on a real Wayland desktop here.
+
+### src/desktop_entry.rs; src/main.rs · DESKTOP, desktop_entry_status, desktop_entry_set, setup; build.rs · APP_COMMANDS; capabilities/default.json
+
+- refers-to: src-tauri/src/desktop_entry.rs (whole file); src-tauri/src/main.rs :: DESKTOP, desktop_entry_status, desktop_entry_set, main (setup); src-tauri/build.rs :: APP_COMMANDS; src-tauri/capabilities/default.json :: allow-desktop-entry-status, allow-desktop-entry-set
+- kind: rationale
+- logged: v0.27.0 · 2026-12-11
+
+The family's file, unchanged. Run from an AppImage, the shell writes `~/.local/share/applications/ai.nodemode.formsubstrate.desktop` (name Substrate, the bundle's short description, categories `Development;IDE;TextEditor;`) and copies the AppImage's icons, the first time and whenever the AppImage moves; a file `desktop-entry-off` in the config folder turns it off. `sync` runs first in `setup` on Linux, after the Wayland restart in `main()` has happened, and the outcome is kept in the managed `DesktopEntry` for the window. `desktop_entry_status` and `desktop_entry_set(on)` are registered on every system; off Linux they answer `{ outcome: none, appimage: false, enabled: false, path: "" }`. The page is served from the engine's 127.0.0.1 origin, so both commands are in `APP_COMMANDS` and allowed in the capability like the app's other commands. Not run in a real AppImage here.

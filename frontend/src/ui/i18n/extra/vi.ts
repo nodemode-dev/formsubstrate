@@ -11,4 +11,6 @@ export const vi: Record<string, string> = {
   'Install Grok': 'Cài đặt Grok',
   '{program} was not found after the install. If the installer asked you to open a new terminal or to sign in, do that, then look again in Preferences, Agents.': 'Không tìm thấy {program} sau khi cài đặt. Nếu trình cài đặt yêu cầu mở terminal mới hoặc đăng nhập, hãy làm điều đó rồi xem lại trong Tùy chọn, Tác nhân.',
   'Grok signs in with a SuperGrok or X Premium+ plan, or with an xAI API key in XAI_API_KEY.': 'Grok đăng nhập bằng gói SuperGrok hoặc X Premium+, hoặc bằng khóa API xAI trong XAI_API_KEY.',
+  'Substrate was added to your applications menu. You can remove it now or turn this off at any time in Preferences.': 'Substrate đã được thêm vào menu ứng dụng. Bạn có thể gỡ nó ngay bây giờ hoặc tắt tính năng này bất cứ lúc nào trong Tùy chọn.',
+  'Add to the applications menu (AppImage)': 'Thêm vào menu ứng dụng (AppImage)',
 };

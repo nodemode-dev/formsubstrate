@@ -11,4 +11,6 @@ export const zhCN: Record<string, string> = {
   'Install Grok': '安装 Grok',
   '{program} was not found after the install. If the installer asked you to open a new terminal or to sign in, do that, then look again in Preferences, Agents.': '安装后没有找到 {program}。如果安装程序要求打开新的终端或登录，请先完成，然后到“首选项”>“智能体”中再看一次。',
   'Grok signs in with a SuperGrok or X Premium+ plan, or with an xAI API key in XAI_API_KEY.': 'Grok 需要使用 SuperGrok 或 X Premium+ 订阅登录，或在 XAI_API_KEY 中提供 xAI API 密钥。',
+  'Substrate was added to your applications menu. You can remove it now or turn this off at any time in Preferences.': 'Substrate 已添加到应用程序菜单。你可以现在移除它，或随时在“首选项”中关闭此功能。',
+  'Add to the applications menu (AppImage)': '添加到应用程序菜单（AppImage）',
 };

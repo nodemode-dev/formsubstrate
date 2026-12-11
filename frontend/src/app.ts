@@ -55,6 +55,7 @@ import { loadXterm, TerminalDock } from './ui/terminal-dock';
 import { THEMES, applyTheme, readChoice, setTheme } from './ui/themes';
 import { TitleTools } from './ui/titlebar-tools';
 import { toast } from './ui/toast';
+import { announceDesktopEntry } from './ui/desktop-entry';
 import { installTasks } from './ui/tasks';
 import { adoptSavedKeys, KEYS_EVENT } from './io/keybindings';
 import { Workbench } from './ui/workbench';
@@ -494,6 +495,7 @@ export async function startApp(): Promise<void> {
   if (last && !store.workspace) store.setWorkspace(last);
   await settleVisible();
   revealApp();
+  void announceDesktopEntry();
   for (const chunk of preloadPacks()) idleLoad(chunk);
   idleLoad(() => import('./ui/studio/studio-view'));
   idleLoad(() => import('./ui/review/review-pane'));

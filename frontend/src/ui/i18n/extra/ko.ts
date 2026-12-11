@@ -11,4 +11,6 @@ export const ko: Record<string, string> = {
   'Install Grok': 'Grok 설치',
   '{program} was not found after the install. If the installer asked you to open a new terminal or to sign in, do that, then look again in Preferences, Agents.': '설치 후 {program}을(를) 찾지 못했습니다. 설치 프로그램이 새 터미널을 열거나 로그인하라고 했다면 그렇게 한 다음 환경 설정, 에이전트에서 다시 확인하세요.',
   'Grok signs in with a SuperGrok or X Premium+ plan, or with an xAI API key in XAI_API_KEY.': 'Grok은 SuperGrok 또는 X Premium+ 요금제나 XAI_API_KEY에 설정한 xAI API 키로 로그인합니다.',
+  'Substrate was added to your applications menu. You can remove it now or turn this off at any time in Preferences.': 'Substrate를 응용 프로그램 메뉴에 추가했습니다. 지금 제거하거나 환경 설정에서 언제든지 끌 수 있습니다.',
+  'Add to the applications menu (AppImage)': '응용 프로그램 메뉴에 추가(AppImage)',
 };

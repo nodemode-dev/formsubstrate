@@ -11,6 +11,7 @@ import { setTrusted } from '../io/trust';
 import type { Commands } from './commands';
 import { KeysPage } from './keys-page';
 import { noticesBlock } from './notices';
+import { desktopEntryStatus, setDesktopEntry } from './desktop-entry';
 import { confirmAction, Dialog } from './dialogs';
 import { el, patchList, q, setChecked, setClass, setHidden, setText, setTitle, setValue } from './dom';
 import { icon } from './icons';
@@ -99,6 +100,7 @@ export class SettingsDialog {
   private readonly themeDark: Row<string>;
   private readonly titleBar: Row<boolean>;
   private readonly menusRow: Row<boolean>;
+  private readonly menuEntry: Row<boolean>;
   private readonly windowGroup: HTMLElement;
   private readonly reopen: Row<boolean>;
   private readonly typedPaths: Row<boolean>;
@@ -258,7 +260,10 @@ export class SettingsDialog {
     });
     this.accent = colorRow('Accent colour', (hex) => { setAccent(hex); this.sync(); });
     this.intensity = sliderRow('Accent intensity', 0, 1.5, 0.05, (v) => setIntensity(v), { def: 1 });
-    this.windowGroup = grp('Window', this.titleBar.el, this.menusRow.el, nt('The custom title bar and the menus in the window change from the next start where they apply.'));
+    this.menuEntry = toggleRow(t('Add to the applications menu (AppImage)'), (v) => { void setDesktopEntry(v).then(() => this.paintMenuEntry()); });
+    onLanguage(() => setText(q(this.menuEntry.el, 'span'), t('Add to the applications menu (AppImage)')));
+    setHidden(this.menuEntry.el, true);
+    this.windowGroup = grp('Window', this.titleBar.el, this.menusRow.el, this.menuEntry.el, nt('The custom title bar and the menus in the window change from the next start where they apply.'));
 
     this.hidden.addEventListener('change', () => pick({ hiddenFolders: this.hidden.value.split(/[\n,]/).map((s) => s.trim()).filter(Boolean) }));
 
@@ -396,6 +401,13 @@ export class SettingsDialog {
     this.scrollToSection(name, 'auto');
     this.queueWire();
     void this.refreshRemote();
+    void this.paintMenuEntry();
+  }
+
+  private async paintMenuEntry(): Promise<void> {
+    const status = await desktopEntryStatus();
+    setHidden(this.menuEntry.el, !status?.appimage);
+    if (status?.appimage) { this.menuEntry.set(status.enabled); setHidden(this.windowGroup, false); }
   }
 
   close(): void { this.dlg.close(); }
@@ -740,7 +752,7 @@ export class SettingsDialog {
     const tbOn = !!tb && this.ctx.commands.enabled(tb), mwOn = !!mw && this.ctx.commands.enabled(mw);
     setHidden(this.titleBar.el, !tbOn);
     setHidden(this.menusRow.el, !mwOn);
-    setHidden(this.windowGroup, !tbOn && !mwOn);
+    setHidden(this.windowGroup, !tbOn && !mwOn && this.menuEntry.el.hidden === true);
     this.titleBar.set(!!tb?.checked?.());
     this.menusRow.set(!!mw?.checked?.());
 

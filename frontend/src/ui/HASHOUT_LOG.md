@@ -334,3 +334,11 @@ Grok is the fifth program. New Session and Preferences, Agents read `AGENT_PROGR
 - logged: v0.27.0 · 2026-12-11
 
 Substrate keeps its own terminal dock (the family exception above), so the shared dock 2.3.x changes are made here by hand. Claude Code first: a dock that opens with no tab starts Claude Code when the finder found it, and the shell otherwise (`firstKind`, which asks the engine once if the list is not cached yet). The + menu is built each time it opens (`newItems`): Claude Code, then the shell, then Codex, Cursor, Antigravity and Grok, and a program that was not found appears as Install <Program> in its place. The same five Install commands are in the Agents menu and the palette. `install` opens the tab the engine made (`POST /api/agents/install`) and remembers its id; when that tab ends, `afterInstall` asks the engine to look again (`fresh`) and opens the program in a new tab, or says in a toast that it was not found and what to do. A Grok tab that ends with an error shows once per window how Grok signs in (a SuperGrok or X Premium+ plan, or an xAI API key), since that is the usual reason. `create` and `install` share `ready`, which is the old opening code moved, so nothing else about opening changed.
+
+### frontend/src/ui/desktop-entry.ts; frontend/src/ui/settings.ts · menuEntry, paintMenuEntry; frontend/src/app.ts · startApp
+
+- refers-to: frontend/src/ui/desktop-entry.ts :: desktopEntryStatus, setDesktopEntry, announceDesktopEntry; frontend/src/ui/settings.ts :: menuEntry, paintMenuEntry, open, sync; frontend/src/app.ts :: startApp
+- kind: rationale
+- logged: v0.27.0 · 2026-12-11
+
+After the window is shown, `announceDesktopEntry` asks the shell for `desktop_entry_status` once; only when the outcome is `added` (the first start of an AppImage) does it show one notice through the app's own toast, with a Remove action that calls `desktop_entry_set(false)`. No other outcome says anything, and outside the desktop app nothing is asked. Preferences, Interface, Window gains the switch Add to the applications menu (AppImage); it stays hidden, and takes no space, unless the status says the app runs from an AppImage, and the Window group is shown for it even on systems where its other two rows are hidden. The switch label goes through `t()` and is set again on a language change, because `toggleRow` shows its label as given.

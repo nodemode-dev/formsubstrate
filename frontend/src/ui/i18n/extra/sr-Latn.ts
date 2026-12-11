@@ -11,4 +11,6 @@ export const srLatn: Record<string, string> = {
   'Install Grok': 'Instaliraj Grok',
   '{program} was not found after the install. If the installer asked you to open a new terminal or to sign in, do that, then look again in Preferences, Agents.': '{program} nije pronađen posle instalacije. Ako je instalacioni program tražio da otvorite novi terminal ili da se prijavite, uradite to, pa ponovo pogledajte u Postavke, Agenti.',
   'Grok signs in with a SuperGrok or X Premium+ plan, or with an xAI API key in XAI_API_KEY.': 'Grok se prijavljuje uz SuperGrok ili X Premium+ pretplatu, ili uz xAI API ključ u XAI_API_KEY.',
+  'Substrate was added to your applications menu. You can remove it now or turn this off at any time in Preferences.': 'Substrate je dodat u meni aplikacija. Možete ga sada ukloniti ili ovo isključiti bilo kada u Postavkama.',
+  'Add to the applications menu (AppImage)': 'Dodaj u meni aplikacija (AppImage)',
 };

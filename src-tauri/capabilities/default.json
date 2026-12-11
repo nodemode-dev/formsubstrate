@@ -22,6 +22,8 @@
     "allow-app-ready",
     "allow-text-edit",
     "allow-window-token",
-    "allow-close-guard"
+    "allow-close-guard",
+    "allow-desktop-entry-status",
+    "allow-desktop-entry-set"
   ]
 }

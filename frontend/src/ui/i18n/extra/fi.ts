@@ -11,4 +11,6 @@ export const fi: Record<string, string> = {
   'Install Grok': 'Asenna Grok',
   '{program} was not found after the install. If the installer asked you to open a new terminal or to sign in, do that, then look again in Preferences, Agents.': 'Ohjelmaa {program} ei löytynyt asennuksen jälkeen. Jos asennusohjelma pyysi avaamaan uuden päätteen tai kirjautumaan sisään, tee se ja katso sitten uudelleen kohdasta Asetukset, Agentit.',
   'Grok signs in with a SuperGrok or X Premium+ plan, or with an xAI API key in XAI_API_KEY.': 'Grok kirjautuu sisään SuperGrok- tai X Premium+ -tilauksella tai xAI-API-avaimella muuttujassa XAI_API_KEY.',
+  'Substrate was added to your applications menu. You can remove it now or turn this off at any time in Preferences.': 'Substrate lisättiin sovellusvalikkoon. Voit poistaa sen nyt tai poistaa tämän käytöstä milloin tahansa kohdassa Asetukset.',
+  'Add to the applications menu (AppImage)': 'Lisää sovellusvalikkoon (AppImage)',
 };

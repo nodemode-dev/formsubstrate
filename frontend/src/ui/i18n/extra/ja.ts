@@ -11,4 +11,6 @@ export const ja: Record<string, string> = {
   'Install Grok': 'Grok をインストール',
   '{program} was not found after the install. If the installer asked you to open a new terminal or to sign in, do that, then look again in Preferences, Agents.': 'インストール後に {program} が見つかりませんでした。インストーラーが新しいターミナルを開くことやサインインを求めた場合はそれを済ませてから、環境設定の「エージェント」でもう一度確認してください。',
   'Grok signs in with a SuperGrok or X Premium+ plan, or with an xAI API key in XAI_API_KEY.': 'Grok へのサインインには SuperGrok または X Premium+ のプラン、もしくは XAI_API_KEY に設定した xAI の API キーが必要です。',
+  'Substrate was added to your applications menu. You can remove it now or turn this off at any time in Preferences.': 'Substrate をアプリケーション メニューに追加しました。今すぐ削除することも、環境設定でいつでもオフにすることもできます。',
+  'Add to the applications menu (AppImage)': 'アプリケーション メニューに追加 (AppImage)',
 };
