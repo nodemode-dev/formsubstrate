@@ -17,4 +17,9 @@ export const hi: Record<string, string> = {
   'Interface size': 'इंटरफ़ेस का आकार',
   'Custom': 'कस्टम',
   'Custom size (%)': 'कस्टम आकार (%)',
+  'FORM-DARK': 'FORM-DARK',
+  'Paper (light)': 'काग़ज़ (हल्का)',
+  'Mist (light)': 'धुंध (हल्की)',
+  'Sage (light)': 'सेज (हल्का)',
+  'Blossom (light)': 'फूल (हल्का)',
 };

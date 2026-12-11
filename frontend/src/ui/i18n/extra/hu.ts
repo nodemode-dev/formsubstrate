@@ -17,4 +17,9 @@ export const hu: Record<string, string> = {
   'Interface size': 'Felület mérete',
   'Custom': 'Egyéni',
   'Custom size (%)': 'Egyéni méret (%)',
+  'FORM-DARK': 'FORM-DARK',
+  'Paper (light)': 'Papír (világos)',
+  'Mist (light)': 'Pára (világos)',
+  'Sage (light)': 'Zsálya (világos)',
+  'Blossom (light)': 'Virág (világos)',
 };

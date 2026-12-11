@@ -17,4 +17,9 @@ export const ja: Record<string, string> = {
   'Interface size': 'インターフェイスのサイズ',
   'Custom': 'カスタム',
   'Custom size (%)': 'カスタム サイズ (%)',
+  'FORM-DARK': 'FORM-DARK',
+  'Paper (light)': '紙 (明)',
+  'Mist (light)': '霧 (明)',
+  'Sage (light)': 'セージ (明)',
+  'Blossom (light)': '花 (明)',
 };

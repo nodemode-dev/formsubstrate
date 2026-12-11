@@ -17,4 +17,9 @@ export const ko: Record<string, string> = {
   'Interface size': '인터페이스 크기',
   'Custom': '사용자 지정',
   'Custom size (%)': '사용자 지정 크기(%)',
+  'FORM-DARK': 'FORM-DARK',
+  'Paper (light)': '종이 (밝음)',
+  'Mist (light)': '안개 (밝음)',
+  'Sage (light)': '세이지 (밝음)',
+  'Blossom (light)': '꽃 (밝음)',
 };

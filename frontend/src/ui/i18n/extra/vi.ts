@@ -17,4 +17,9 @@ export const vi: Record<string, string> = {
   'Interface size': 'Kích thước giao diện',
   'Custom': 'Tùy chỉnh',
   'Custom size (%)': 'Kích thước tùy chỉnh (%)',
+  'FORM-DARK': 'FORM-DARK',
+  'Paper (light)': 'Giấy (nhạt)',
+  'Mist (light)': 'Sương mù (nhạt)',
+  'Sage (light)': 'Xô thơm (nhạt)',
+  'Blossom (light)': 'Hoa (nhạt)',
 };

@@ -17,4 +17,9 @@ export const el: Record<string, string> = {
   'Interface size': 'Μέγεθος διεπαφής',
   'Custom': 'Προσαρμοσμένο',
   'Custom size (%)': 'Προσαρμοσμένο μέγεθος (%)',
+  'FORM-DARK': 'FORM-DARK',
+  'Paper (light)': 'Χαρτί (ανοιχτό)',
+  'Mist (light)': 'Ομίχλη (ανοιχτή)',
+  'Sage (light)': 'Φασκόμηλο (ανοιχτό)',
+  'Blossom (light)': 'Άνθος (ανοιχτό)',
 };

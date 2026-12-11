@@ -17,4 +17,9 @@ export const ptBR: Record<string, string> = {
   'Interface size': 'Tamanho da interface',
   'Custom': 'Personalizado',
   'Custom size (%)': 'Tamanho personalizado (%)',
+  'FORM-DARK': 'FORM-DARK',
+  'Paper (light)': 'Papel (claro)',
+  'Mist (light)': 'Névoa (clara)',
+  'Sage (light)': 'Sálvia (clara)',
+  'Blossom (light)': 'Flor (clara)',
 };

@@ -17,4 +17,9 @@ export const zhTW: Record<string, string> = {
   'Interface size': '介面大小',
   'Custom': '自訂',
   'Custom size (%)': '自訂大小（%）',
+  'FORM-DARK': 'FORM-DARK',
+  'Paper (light)': '紙張 (淺)',
+  'Mist (light)': '薄霧 (淺)',
+  'Sage (light)': '鼠尾草 (淺)',
+  'Blossom (light)': '花開 (淺)',
 };

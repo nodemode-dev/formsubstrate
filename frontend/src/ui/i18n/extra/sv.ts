@@ -17,4 +17,9 @@ export const sv: Record<string, string> = {
   'Interface size': 'Gränssnittets storlek',
   'Custom': 'Anpassad',
   'Custom size (%)': 'Anpassad storlek (%)',
+  'FORM-DARK': 'FORM-DARK',
+  'Paper (light)': 'Papper (ljus)',
+  'Mist (light)': 'Dimma (ljus)',
+  'Sage (light)': 'Salvia (ljus)',
+  'Blossom (light)': 'Blom (ljus)',
 };

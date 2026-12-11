@@ -17,4 +17,9 @@ export const fi: Record<string, string> = {
   'Interface size': 'Käyttöliittymän koko',
   'Custom': 'Mukautettu',
   'Custom size (%)': 'Mukautettu koko (%)',
+  'FORM-DARK': 'FORM-DARK',
+  'Paper (light)': 'Paperi (vaalea)',
+  'Mist (light)': 'Usva (vaalea)',
+  'Sage (light)': 'Salvia (vaalea)',
+  'Blossom (light)': 'Kukka (vaalea)',
 };

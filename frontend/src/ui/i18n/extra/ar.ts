@@ -17,4 +17,9 @@ export const ar: Record<string, string> = {
   'Interface size': 'حجم الواجهة',
   'Custom': 'مخصص',
   'Custom size (%)': 'حجم مخصص (%)',
+  'FORM-DARK': 'FORM-DARK',
+  'Paper (light)': 'ورق (فاتح)',
+  'Mist (light)': 'ضباب (فاتح)',
+  'Sage (light)': 'مريمية (فاتح)',
+  'Blossom (light)': 'زهر (فاتح)',
 };

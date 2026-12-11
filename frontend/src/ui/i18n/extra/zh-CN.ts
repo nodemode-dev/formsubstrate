@@ -17,4 +17,9 @@ export const zhCN: Record<string, string> = {
   'Interface size': '界面大小',
   'Custom': '自定义',
   'Custom size (%)': '自定义大小（%）',
+  'FORM-DARK': 'FORM-DARK',
+  'Paper (light)': '纸张 (浅)',
+  'Mist (light)': '薄雾 (浅)',
+  'Sage (light)': '鼠尾草 (浅)',
+  'Blossom (light)': '花开 (浅)',
 };

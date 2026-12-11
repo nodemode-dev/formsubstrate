@@ -67,7 +67,7 @@ export const EDITOR_PREFS_EVENT = 'formsubstrate:editor-prefs';
 export const DEFAULT_PREFS: Prefs = {
   language: 'en', uiFontSize: 'default', animations: true, showTooltips: true, noticeSeconds: 0,
   autoShowHome: true, homeOnLastClose: false, whatsNewAuto: true, whatsNewSeen: '',
-  favouriteThemes: [], themeAuto: false, themeLight: 'light', themeDark: 'studio',
+  favouriteThemes: [], themeAuto: false, themeLight: 'light', themeDark: 'form-dark',
   shortcuts: {}, shortcutSets: {}, menuHidden: [], menuColors: {}, dialogValues: {},
   editorFontSize: 13, editorTabSize: 2, editorWordWrap: true, editorAutoSave: false, editorAutoSaveDelay: 1000, editorFormatOnSave: false, editorBracketColors: true, terminalFontSize: 13, terminalDockHeight: 260,
   agentDefaultModel: '', agentPermissionMode: 'acceptEdits', formslotEnabled: true, formslotAutoStart: true, formslotPath: '', gitSignOnCommit: true, recoveryMinutes: 1,

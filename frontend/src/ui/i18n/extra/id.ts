@@ -17,4 +17,9 @@ export const id: Record<string, string> = {
   'Interface size': 'Ukuran antarmuka',
   'Custom': 'Khusus',
   'Custom size (%)': 'Ukuran khusus (%)',
+  'FORM-DARK': 'FORM-DARK',
+  'Paper (light)': 'Kertas (terang)',
+  'Mist (light)': 'Kabut (terang)',
+  'Sage (light)': 'Sage (terang)',
+  'Blossom (light)': 'Bunga (terang)',
 };

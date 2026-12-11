@@ -17,4 +17,9 @@ export const fr: Record<string, string> = {
   'Interface size': 'Taille de l’interface',
   'Custom': 'Personnalisé',
   'Custom size (%)': 'Taille personnalisée (%)',
+  'FORM-DARK': 'FORM-DARK',
+  'Paper (light)': 'Papier (clair)',
+  'Mist (light)': 'Brume (claire)',
+  'Sage (light)': 'Sauge (claire)',
+  'Blossom (light)': 'Fleur (claire)',
 };

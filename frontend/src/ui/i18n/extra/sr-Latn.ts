@@ -17,4 +17,9 @@ export const srLatn: Record<string, string> = {
   'Interface size': 'Veličina interfejsa',
   'Custom': 'Prilagođeno',
   'Custom size (%)': 'Prilagođena veličina (%)',
+  'FORM-DARK': 'FORM-DARK',
+  'Paper (light)': 'Papir (svetao)',
+  'Mist (light)': 'Izmaglica (svetla)',
+  'Sage (light)': 'Žalfija (svetla)',
+  'Blossom (light)': 'Cvet (svetao)',
 };

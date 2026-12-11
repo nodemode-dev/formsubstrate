@@ -121,7 +121,7 @@
   --bg-hover: rgba(255, 255, 255, 0.06);
   --bg-scrim: rgba(8, 6, 14, 0.45);
   --scrim-blur: blur(14px) saturate(0.9);
-  --text-on-accent: #fff;
+  --text-on-accent: var(--accent-contrast, #fff);
   --text-on-cta: #000;
   --border-soft: rgba(255, 255, 255, 0.08);
   --accent-tint: color-mix(in srgb, var(--accent-color) 6%, transparent);
@@ -275,6 +275,9 @@
   --bg-hover: rgba(255, 255, 255, 0.1);
   --border-soft: rgba(255, 255, 255, 0.12);
   --surface-1: var(--bg-primary);
+  --surface-raised: var(--bg-primary);
+  --bg-input: var(--bg-primary);
+  --group-head: var(--bg-primary);
   --line-0: var(--border-color);
 }
 

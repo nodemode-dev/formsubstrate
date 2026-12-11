@@ -17,4 +17,9 @@ export const th: Record<string, string> = {
   'Interface size': 'ขนาดอินเทอร์เฟซ',
   'Custom': 'กำหนดเอง',
   'Custom size (%)': 'ขนาดกำหนดเอง (%)',
+  'FORM-DARK': 'FORM-DARK',
+  'Paper (light)': 'กระดาษ (อ่อน)',
+  'Mist (light)': 'หมอก (อ่อน)',
+  'Sage (light)': 'เสจ (อ่อน)',
+  'Blossom (light)': 'ดอกไม้ (อ่อน)',
 };

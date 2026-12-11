@@ -231,7 +231,7 @@ export class SettingsDialog {
     this.animations = toggleRow('Animations', (v) => pick({ animations: v }));
     this.largeTabs = toggleRow('Large tabs', (v) => pick({ largeTabs: v }));
     this.themeAuto = toggleRow('Follow system appearance', (v) => pick({ themeAuto: v }));
-    const pair = (light: boolean): Array<[string, string]> => Object.entries(THEMES).filter(([, th]) => !!th.light === light).map(([id, th]) => [id, th.label]);
+    const pair = (light: boolean): Array<[string, string]> => Object.entries(THEMES).filter(([id, th]) => !!th.light === light && (!th.hidden || id === loadPrefs().themeDark)).map(([id, th]) => [id, th.label]);
     this.themeLight = selectRow('Light theme', pair(true), (v) => pick({ themeLight: v }));
     this.themeDark = selectRow('Dark theme', pair(false), (v) => pick({ themeDark: v }));
     this.titleBar = toggleRow('Custom title bar', () => { ctx.commands.run('custom-title-bar'); this.sync(); });

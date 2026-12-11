@@ -17,4 +17,9 @@ export const nl: Record<string, string> = {
   'Interface size': 'Grootte van de interface',
   'Custom': 'Aangepast',
   'Custom size (%)': 'Aangepaste grootte (%)',
+  'FORM-DARK': 'FORM-DARK',
+  'Paper (light)': 'Papier (licht)',
+  'Mist (light)': 'Nevel (licht)',
+  'Sage (light)': 'Salie (licht)',
+  'Blossom (light)': 'Bloesem (licht)',
 };

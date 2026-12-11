@@ -17,4 +17,9 @@ export const cs: Record<string, string> = {
   'Interface size': 'Velikost rozhraní',
   'Custom': 'Vlastní',
   'Custom size (%)': 'Vlastní velikost (%)',
+  'FORM-DARK': 'FORM-DARK',
+  'Paper (light)': 'Papír (světlý)',
+  'Mist (light)': 'Mlha (světlá)',
+  'Sage (light)': 'Šalvěj (světlá)',
+  'Blossom (light)': 'Květ (světlý)',
 };

@@ -17,4 +17,9 @@ export const uk: Record<string, string> = {
   'Interface size': 'Розмір інтерфейсу',
   'Custom': 'Власний',
   'Custom size (%)': 'Власний розмір (%)',
+  'FORM-DARK': 'FORM-DARK',
+  'Paper (light)': 'Папір (світлий)',
+  'Mist (light)': 'Туман (світлий)',
+  'Sage (light)': 'Шавлія (світла)',
+  'Blossom (light)': 'Цвіт (світлий)',
 };

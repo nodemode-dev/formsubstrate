@@ -17,4 +17,9 @@ export const da: Record<string, string> = {
   'Interface size': 'Grænsefladens størrelse',
   'Custom': 'Tilpasset',
   'Custom size (%)': 'Tilpasset størrelse (%)',
+  'FORM-DARK': 'FORM-DARK',
+  'Paper (light)': 'Papir (lys)',
+  'Mist (light)': 'Dis (lys)',
+  'Sage (light)': 'Salvie (lys)',
+  'Blossom (light)': 'Blomst (lys)',
 };

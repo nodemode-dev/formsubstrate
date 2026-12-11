@@ -17,4 +17,9 @@ export const tr: Record<string, string> = {
   'Interface size': 'Arayüz boyutu',
   'Custom': 'Özel',
   'Custom size (%)': 'Özel boyut (%)',
+  'FORM-DARK': 'FORM-DARK',
+  'Paper (light)': 'Kâğıt (açık)',
+  'Mist (light)': 'Sis (açık)',
+  'Sage (light)': 'Adaçayı (açık)',
+  'Blossom (light)': 'Çiçek (açık)',
 };

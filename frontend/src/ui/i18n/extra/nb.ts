@@ -17,4 +17,9 @@ export const nb: Record<string, string> = {
   'Interface size': 'Størrelse på grensesnittet',
   'Custom': 'Egendefinert',
   'Custom size (%)': 'Egendefinert størrelse (%)',
+  'FORM-DARK': 'FORM-DARK',
+  'Paper (light)': 'Papir (lys)',
+  'Mist (light)': 'Dis (lys)',
+  'Sage (light)': 'Salvie (lys)',
+  'Blossom (light)': 'Blomst (lys)',
 };
