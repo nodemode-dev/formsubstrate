@@ -2,7 +2,7 @@ export const uk: Record<string, string> = {
   'Reload Plugins': 'Перезавантажити плагіни', 'Reload from disk': 'Перезавантажити з диска', 'Reload plugins': 'Перезавантажити плагіни', 'Reloaded': 'Перезавантажено',
   'Remove': 'Видалити', 'Remove MCP server': 'Вилучити сервер MCP', 'Remove anyway': 'Усе одно вилучити', 'Remove from Recent': 'Вилучити з нещодавніх', 'Remove it anyway?': 'Усе одно вилучити?',
   'Remove member': 'Вилучити учасника', 'Remove worktree': 'Вилучити worktree', 'Rename': 'Перейменувати', 'Rename Symbol': 'Перейменувати символ', 'Rename node': 'Перейменувати вузол', 'Replace': 'Замінити',
-  'Report an Issue': 'Повідомити про проблему', 'Reset': 'Скинути', 'Reset Zoom': 'Скинути масштаб', 'Reset all preferences?': 'Скинути всі налаштування?',
+  'Report an Issue': 'Повідомити про проблему', 'Reset': 'Скинути', 'Reset all preferences?': 'Скинути всі налаштування?',
   'Resize side panel': 'Змінити розмір бічної панелі', 'Resize split': 'Змінити розмір розділення', 'Resize the terminal': 'Змінити розмір терміналу',
   'Restart Language Servers': 'Перезапустити мовні сервери', 'Restore': 'Відновити', 'Restored': 'Відновлено', 'Resume': 'Продовжити', 'Revert': 'Скасувати зміни', 'Revert file': 'Скасувати зміни у файлі',
   'Review': 'Рецензування', 'Review Changes': 'Рецензувати зміни', 'Review changes': 'Рецензувати зміни', 'Review run changes': 'Рецензувати зміни запуску',

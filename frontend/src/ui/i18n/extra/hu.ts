@@ -13,4 +13,5 @@ export const hu: Record<string, string> = {
   'Grok signs in with a SuperGrok or X Premium+ plan, or with an xAI API key in XAI_API_KEY.': 'A Grok SuperGrok vagy X Premium+ előfizetéssel, illetve az XAI_API_KEY változóban megadott xAI API-kulccsal jelentkezik be.',
   'Substrate was added to your applications menu. You can remove it now or turn this off at any time in Preferences.': 'A Substrate bekerült az alkalmazásmenübe. Most eltávolíthatja, vagy bármikor kikapcsolhatja ezt a Beállításokban.',
   'Add to the applications menu (AppImage)': 'Hozzáadás az alkalmazásmenühöz (AppImage)',
+  'Actual Size': 'Tényleges méret',
 };

@@ -2,7 +2,7 @@ export const vi: Record<string, string> = {
   'Reload Plugins': 'Tải lại plugin', 'Reload from disk': 'Tải lại từ đĩa', 'Reload plugins': 'Tải lại plugin', 'Reloaded': 'Đã tải lại', 'Remove': 'Xóa',
   'Remove MCP server': 'Gỡ máy chủ MCP', 'Remove anyway': 'Vẫn gỡ', 'Remove from Recent': 'Xóa khỏi Gần đây', 'Remove it anyway?': 'Vẫn gỡ?',
   'Remove member': 'Gỡ thành viên', 'Remove worktree': 'Gỡ worktree', 'Rename': 'Đổi tên', 'Rename Symbol': 'Đổi tên ký hiệu', 'Rename node': 'Đổi tên nút',
-  'Replace': 'Thay thế', 'Report an Issue': 'Báo cáo sự cố', 'Reset': 'Đặt lại', 'Reset Zoom': 'Đặt lại thu phóng', 'Reset all preferences?': 'Đặt lại tất cả tùy chọn?',
+  'Replace': 'Thay thế', 'Report an Issue': 'Báo cáo sự cố', 'Reset': 'Đặt lại', 'Reset all preferences?': 'Đặt lại tất cả tùy chọn?',
   'Resize side panel': 'Đổi kích thước bảng bên', 'Resize split': 'Đổi kích thước vùng chia', 'Resize the terminal': 'Đổi kích thước terminal',
   'Restart Language Servers': 'Khởi động lại máy chủ ngôn ngữ', 'Restore': 'Khôi phục', 'Restored': 'Đã khôi phục', 'Resume': 'Tiếp tục', 'Revert': 'Hoàn nguyên', 'Revert file': 'Hoàn nguyên tệp',
   'Review': 'Xem lại', 'Review Changes': 'Xem lại thay đổi', 'Review changes': 'Xem lại thay đổi', 'Review run changes': 'Xem lại thay đổi của lần chạy',

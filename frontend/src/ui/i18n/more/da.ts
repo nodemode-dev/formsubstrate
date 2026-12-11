@@ -2,7 +2,7 @@ export const da: Record<string, string> = {
   'Reload Plugins': 'Genindlæs plugins', 'Reload from disk': 'Genindlæs fra disk', 'Reload plugins': 'Genindlæs plugins', 'Reloaded': 'Genindlæst', 'Remove': 'Fjern',
   'Remove MCP server': 'Fjern MCP-server', 'Remove anyway': 'Fjern alligevel', 'Remove from Recent': 'Fjern fra Seneste', 'Remove it anyway?': 'Vil du fjerne det alligevel?',
   'Remove member': 'Fjern medlem', 'Remove worktree': 'Fjern worktree', 'Rename': 'Omdøb', 'Rename Symbol': 'Omdøb symbol', 'Rename node': 'Omdøb node',
-  'Replace': 'Erstat', 'Report an Issue': 'Rapportér et problem', 'Reset': 'Nulstil', 'Reset Zoom': 'Nulstil zoom', 'Reset all preferences?': 'Nulstil alle indstillinger?',
+  'Replace': 'Erstat', 'Report an Issue': 'Rapportér et problem', 'Reset': 'Nulstil', 'Reset all preferences?': 'Nulstil alle indstillinger?',
   'Resize side panel': 'Tilpas størrelsen på sidepanelet', 'Resize split': 'Tilpas størrelsen på opdelingen', 'Resize the terminal': 'Tilpas størrelsen på terminalen',
   'Restart Language Servers': 'Genstart sprogservere', 'Restore': 'Gendan', 'Restored': 'Gendannet', 'Resume': 'Genoptag', 'Revert': 'Tilbagefør', 'Revert file': 'Tilbagefør fil',
   'Review': 'Gennemse', 'Review Changes': 'Gennemse ændringer', 'Review changes': 'Gennemse ændringer', 'Review run changes': 'Gennemse kørslens ændringer',

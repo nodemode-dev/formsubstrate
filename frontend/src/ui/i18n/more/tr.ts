@@ -2,7 +2,7 @@ export const tr: Record<string, string> = {
   'Reload Plugins': 'Eklentileri Yeniden Yükle', 'Reload from disk': 'Diskten yeniden yükle', 'Reload plugins': 'Eklentileri yeniden yükle', 'Reloaded': 'Yeniden yüklendi',
   'Remove': 'Kaldır', 'Remove MCP server': 'MCP sunucusunu kaldır', 'Remove anyway': 'Yine de kaldır', 'Remove from Recent': 'Son Kullanılanlardan Kaldır', 'Remove it anyway?': 'Yine de kaldırılsın mı?',
   'Remove member': 'Üyeyi kaldır', 'Remove worktree': 'Worktree’yi kaldır', 'Rename': 'Yeniden Adlandır', 'Rename Symbol': 'Simgeyi Yeniden Adlandır', 'Rename node': 'Düğümü yeniden adlandır', 'Replace': 'Değiştir',
-  'Report an Issue': 'Sorun Bildir', 'Reset': 'Sıfırla', 'Reset Zoom': 'Yakınlaştırmayı Sıfırla', 'Reset all preferences?': 'Tüm tercihler sıfırlansın mı?',
+  'Report an Issue': 'Sorun Bildir', 'Reset': 'Sıfırla', 'Reset all preferences?': 'Tüm tercihler sıfırlansın mı?',
   'Resize side panel': 'Yan paneli yeniden boyutlandır', 'Resize split': 'Bölmeyi yeniden boyutlandır', 'Resize the terminal': 'Terminali yeniden boyutlandır',
   'Restart Language Servers': 'Dil Sunucularını Yeniden Başlat', 'Restore': 'Geri yükle', 'Restored': 'Geri yüklendi', 'Resume': 'Devam et', 'Revert': 'Değişikliği geri al', 'Revert file': 'Dosyayı geri al',
   'Review': 'Gözden Geçir', 'Review Changes': 'Değişiklikleri Gözden Geçir', 'Review changes': 'Değişiklikleri gözden geçir', 'Review run changes': 'Çalıştırma değişikliklerini gözden geçir',

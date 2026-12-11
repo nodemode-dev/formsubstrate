@@ -13,4 +13,5 @@ export const tr: Record<string, string> = {
   'Grok signs in with a SuperGrok or X Premium+ plan, or with an xAI API key in XAI_API_KEY.': 'Grok, SuperGrok ya da X Premium+ planıyla veya XAI_API_KEY içindeki bir xAI API anahtarıyla oturum açar.',
   'Substrate was added to your applications menu. You can remove it now or turn this off at any time in Preferences.': 'Substrate uygulamalar menüsüne eklendi. Şimdi kaldırabilir ya da bunu istediğiniz zaman Tercihler’den kapatabilirsiniz.',
   'Add to the applications menu (AppImage)': 'Uygulamalar menüsüne ekle (AppImage)',
+  'Actual Size': 'Gerçek Boyut',
 };

@@ -13,4 +13,5 @@ export const ptBR: Record<string, string> = {
   'Grok signs in with a SuperGrok or X Premium+ plan, or with an xAI API key in XAI_API_KEY.': 'O Grok entra com um plano SuperGrok ou X Premium+, ou com uma chave de API da xAI em XAI_API_KEY.',
   'Substrate was added to your applications menu. You can remove it now or turn this off at any time in Preferences.': 'O Substrate foi adicionado ao menu de aplicativos. Você pode removê-lo agora ou desativar isso a qualquer momento em Preferências.',
   'Add to the applications menu (AppImage)': 'Adicionar ao menu de aplicativos (AppImage)',
+  'Actual Size': 'Tamanho real',
 };

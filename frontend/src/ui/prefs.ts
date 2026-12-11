@@ -290,6 +290,18 @@ export function autoUiScale(): number {
   return wide >= 3800 ? 2 : wide >= 3000 ? 1.5 : 1;
 }
 
+export function takeOldZoom(): number | null {
+  try {
+    const raw = localStorage.getItem(ZOOM_KEY);
+    if (raw === null) return null;
+    localStorage.removeItem(ZOOM_KEY);
+    const n = Number(raw);
+    return raw !== 'auto' && Number.isFinite(n) && n > 0 && n !== 1 ? n : null;
+  } catch {
+    return null;
+  }
+}
+
 export function setUiScale(v: string): void {
   try { localStorage.setItem(ZOOM_KEY, v); } catch { return; }
   window.dispatchEvent(new Event('formsubstrate:ui-zoom'));

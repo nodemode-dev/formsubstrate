@@ -13,4 +13,5 @@ export const da: Record<string, string> = {
   'Grok signs in with a SuperGrok or X Premium+ plan, or with an xAI API key in XAI_API_KEY.': 'Grok logger ind med et SuperGrok- eller X Premium+-abonnement eller med en xAI-API-nøgle i XAI_API_KEY.',
   'Substrate was added to your applications menu. You can remove it now or turn this off at any time in Preferences.': 'Substrate blev føjet til programmenuen. Du kan fjerne det nu eller slå dette fra når som helst under Indstillinger.',
   'Add to the applications menu (AppImage)': 'Føj til programmenuen (AppImage)',
+  'Actual Size': 'Faktisk størrelse',
 };

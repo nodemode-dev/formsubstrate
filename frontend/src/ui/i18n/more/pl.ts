@@ -2,7 +2,7 @@ export const pl: Record<string, string> = {
   'Reload Plugins': 'Załaduj ponownie wtyczki', 'Reload from disk': 'Załaduj ponownie z dysku', 'Reload plugins': 'Załaduj ponownie wtyczki', 'Reloaded': 'Załadowano ponownie', 'Remove': 'Usuń',
   'Remove MCP server': 'Usuń serwer MCP', 'Remove anyway': 'Usuń mimo to', 'Remove from Recent': 'Usuń z ostatnich', 'Remove it anyway?': 'Usunąć mimo to?',
   'Remove member': 'Usuń członka', 'Remove worktree': 'Usuń drzewo robocze', 'Rename': 'Zmień nazwę', 'Rename Symbol': 'Zmień nazwę symbolu', 'Rename node': 'Zmień nazwę węzła',
-  'Replace': 'Zamień', 'Report an Issue': 'Zgłoś problem', 'Reset': 'Resetuj', 'Reset Zoom': 'Resetuj powiększenie', 'Reset all preferences?': 'Zresetować wszystkie preferencje?',
+  'Replace': 'Zamień', 'Report an Issue': 'Zgłoś problem', 'Reset': 'Resetuj', 'Reset all preferences?': 'Zresetować wszystkie preferencje?',
   'Resize side panel': 'Zmień rozmiar panelu bocznego', 'Resize split': 'Zmień rozmiar podziału', 'Resize the terminal': 'Zmień rozmiar terminala',
   'Restart Language Servers': 'Uruchom ponownie serwery języka', 'Restore': 'Przywróć', 'Restored': 'Przywrócono', 'Resume': 'Wznów', 'Revert': 'Cofnij zmianę', 'Revert file': 'Cofnij zmiany w pliku',
   'Review': 'Recenzja', 'Review Changes': 'Przejrzyj zmiany', 'Review changes': 'Przejrzyj zmiany', 'Review run changes': 'Przejrzyj zmiany przebiegu',

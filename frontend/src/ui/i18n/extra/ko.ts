@@ -13,4 +13,5 @@ export const ko: Record<string, string> = {
   'Grok signs in with a SuperGrok or X Premium+ plan, or with an xAI API key in XAI_API_KEY.': 'Grok은 SuperGrok 또는 X Premium+ 요금제나 XAI_API_KEY에 설정한 xAI API 키로 로그인합니다.',
   'Substrate was added to your applications menu. You can remove it now or turn this off at any time in Preferences.': 'Substrate를 응용 프로그램 메뉴에 추가했습니다. 지금 제거하거나 환경 설정에서 언제든지 끌 수 있습니다.',
   'Add to the applications menu (AppImage)': '응용 프로그램 메뉴에 추가(AppImage)',
+  'Actual Size': '실제 크기',
 };

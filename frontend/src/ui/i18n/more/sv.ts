@@ -2,7 +2,7 @@ export const sv: Record<string, string> = {
   'Reload Plugins': 'Läs in insticksmoduler igen', 'Reload from disk': 'Läs in igen från disken', 'Reload plugins': 'Läs in insticksmoduler igen', 'Reloaded': 'Inläst igen', 'Remove': 'Ta bort',
   'Remove MCP server': 'Ta bort MCP-server', 'Remove anyway': 'Ta bort ändå', 'Remove from Recent': 'Ta bort från Senaste', 'Remove it anyway?': 'Vill du ta bort den ändå?',
   'Remove member': 'Ta bort medlem', 'Remove worktree': 'Ta bort worktree', 'Rename': 'Byt namn', 'Rename Symbol': 'Byt namn på symbol', 'Rename node': 'Byt namn på nod',
-  'Replace': 'Ersätt', 'Report an Issue': 'Rapportera ett problem', 'Reset': 'Återställ', 'Reset Zoom': 'Återställ zoom', 'Reset all preferences?': 'Återställa alla inställningar?',
+  'Replace': 'Ersätt', 'Report an Issue': 'Rapportera ett problem', 'Reset': 'Återställ', 'Reset all preferences?': 'Återställa alla inställningar?',
   'Resize side panel': 'Ändra storlek på sidopanelen', 'Resize split': 'Ändra storlek på delningen', 'Resize the terminal': 'Ändra storlek på terminalen',
   'Restart Language Servers': 'Starta om språkservrar', 'Restore': 'Återställ', 'Restored': 'Återställd', 'Resume': 'Återuppta', 'Revert': 'Återställ ändringar', 'Revert file': 'Återställ fil',
   'Review': 'Granska', 'Review Changes': 'Granska ändringar', 'Review changes': 'Granska ändringar', 'Review run changes': 'Granska körningens ändringar',

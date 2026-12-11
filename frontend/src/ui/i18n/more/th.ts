@@ -2,7 +2,7 @@ export const th: Record<string, string> = {
   'Reload Plugins': 'โหลดปลั๊กอินใหม่', 'Reload from disk': 'โหลดใหม่จากดิสก์', 'Reload plugins': 'โหลดปลั๊กอินใหม่', 'Reloaded': 'โหลดใหม่แล้ว', 'Remove': 'นำออก',
   'Remove MCP server': 'นำเซิร์ฟเวอร์ MCP ออก', 'Remove anyway': 'นำออกต่อไป', 'Remove from Recent': 'นำออกจากล่าสุด', 'Remove it anyway?': 'นำออกต่อไปหรือไม่',
   'Remove member': 'นำสมาชิกออก', 'Remove worktree': 'นำเวิร์กทรีออก', 'Rename': 'เปลี่ยนชื่อ', 'Rename Symbol': 'เปลี่ยนชื่อสัญลักษณ์', 'Rename node': 'เปลี่ยนชื่อโหนด',
-  'Replace': 'แทนที่', 'Report an Issue': 'รายงานปัญหา', 'Reset': 'รีเซ็ต', 'Reset Zoom': 'รีเซ็ตการซูม', 'Reset all preferences?': 'รีเซ็ตการกำหนดลักษณะทั้งหมดหรือไม่',
+  'Replace': 'แทนที่', 'Report an Issue': 'รายงานปัญหา', 'Reset': 'รีเซ็ต', 'Reset all preferences?': 'รีเซ็ตการกำหนดลักษณะทั้งหมดหรือไม่',
   'Resize side panel': 'ปรับขนาดแผงด้านข้าง', 'Resize split': 'ปรับขนาดส่วนที่แบ่ง', 'Resize the terminal': 'ปรับขนาดเทอร์มินัล',
   'Restart Language Servers': 'เริ่มเซิร์ฟเวอร์ภาษาใหม่', 'Restore': 'คืนค่า', 'Restored': 'คืนค่าแล้ว', 'Resume': 'ดำเนินการต่อ', 'Revert': 'ย้อนการเปลี่ยนแปลง', 'Revert file': 'ย้อนไฟล์กลับ',
   'Review': 'ตรวจทาน', 'Review Changes': 'ตรวจทานการเปลี่ยนแปลง', 'Review changes': 'ตรวจทานการเปลี่ยนแปลง', 'Review run changes': 'ตรวจทานการเปลี่ยนแปลงของการรัน',

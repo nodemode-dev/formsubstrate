@@ -13,4 +13,5 @@ export const uk: Record<string, string> = {
   'Grok signs in with a SuperGrok or X Premium+ plan, or with an xAI API key in XAI_API_KEY.': 'Grok входить за підпискою SuperGrok або X Premium+ чи з ключем API xAI у XAI_API_KEY.',
   'Substrate was added to your applications menu. You can remove it now or turn this off at any time in Preferences.': 'Substrate додано до меню програм. Його можна вилучити зараз або будь-коли вимкнути це в розділі Параметри.',
   'Add to the applications menu (AppImage)': 'Додати до меню програм (AppImage)',
+  'Actual Size': 'Фактичний розмір',
 };

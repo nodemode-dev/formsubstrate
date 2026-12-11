@@ -2,7 +2,7 @@ export const hu: Record<string, string> = {
   'Reload Plugins': 'Beépülő modulok újratöltése', 'Reload from disk': 'Újratöltés lemezről', 'Reload plugins': 'Beépülő modulok újratöltése', 'Reloaded': 'Újratöltve',
   'Remove': 'Eltávolítás', 'Remove MCP server': 'MCP-kiszolgáló eltávolítása', 'Remove anyway': 'Eltávolítás mégis', 'Remove from Recent': 'Eltávolítás a legutóbbiak közül', 'Remove it anyway?': 'Mégis eltávolítja?',
   'Remove member': 'Tag eltávolítása', 'Remove worktree': 'Worktree eltávolítása', 'Rename': 'Átnevezés', 'Rename Symbol': 'Szimbólum átnevezése', 'Rename node': 'Csomópont átnevezése', 'Replace': 'Csere',
-  'Report an Issue': 'Probléma bejelentése', 'Reset': 'Visszaállítás', 'Reset Zoom': 'Nagyítás visszaállítása', 'Reset all preferences?': 'Visszaállítja az összes beállítást?',
+  'Report an Issue': 'Probléma bejelentése', 'Reset': 'Visszaállítás', 'Reset all preferences?': 'Visszaállítja az összes beállítást?',
   'Resize side panel': 'Oldalpanel átméretezése', 'Resize split': 'Felosztás átméretezése', 'Resize the terminal': 'Terminál átméretezése',
   'Restart Language Servers': 'Nyelvi kiszolgálók újraindítása', 'Restore': 'Visszaállítás', 'Restored': 'Visszaállítva', 'Resume': 'Folytatás', 'Revert': 'Módosítás visszaállítása', 'Revert file': 'Fájl visszaállítása',
   'Review': 'Korrektúra', 'Review Changes': 'Módosítások áttekintése', 'Review changes': 'Módosítások áttekintése', 'Review run changes': 'A futtatás módosításainak áttekintése',

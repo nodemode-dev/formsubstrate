@@ -13,4 +13,5 @@ export const zhTW: Record<string, string> = {
   'Grok signs in with a SuperGrok or X Premium+ plan, or with an xAI API key in XAI_API_KEY.': 'Grok 需以 SuperGrok 或 X Premium+ 方案登入，或在 XAI_API_KEY 中提供 xAI API 金鑰。',
   'Substrate was added to your applications menu. You can remove it now or turn this off at any time in Preferences.': 'Substrate 已加入應用程式選單。你可以現在移除，或隨時在「偏好設定」中關閉此功能。',
   'Add to the applications menu (AppImage)': '加入應用程式選單（AppImage）',
+  'Actual Size': '實際大小',
 };

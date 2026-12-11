@@ -2,7 +2,7 @@ export const ar: Record<string, string> = {
   'Reload Plugins': 'إعادة تحميل الإضافات', 'Reload from disk': 'إعادة التحميل من القرص', 'Reload plugins': 'إعادة تحميل الإضافات', 'Reloaded': 'تمت إعادة التحميل', 'Remove': 'إزالة',
   'Remove MCP server': 'إزالة خادم MCP', 'Remove anyway': 'إزالة على أي حال', 'Remove from Recent': 'إزالة من الأخيرة', 'Remove it anyway?': 'هل تريد إزالته على أي حال؟',
   'Remove member': 'إزالة العضو', 'Remove worktree': 'إزالة شجرة العمل', 'Rename': 'إعادة تسمية', 'Rename Symbol': 'إعادة تسمية الرمز', 'Rename node': 'إعادة تسمية العقدة',
-  'Replace': 'استبدال', 'Report an Issue': 'الإبلاغ عن مشكلة', 'Reset': 'إعادة ضبط', 'Reset Zoom': 'إعادة ضبط التكبير', 'Reset all preferences?': 'هل تريد إعادة ضبط كل التفضيلات؟',
+  'Replace': 'استبدال', 'Report an Issue': 'الإبلاغ عن مشكلة', 'Reset': 'إعادة ضبط', 'Reset all preferences?': 'هل تريد إعادة ضبط كل التفضيلات؟',
   'Resize side panel': 'تغيير حجم اللوحة الجانبية', 'Resize split': 'تغيير حجم التقسيم', 'Resize the terminal': 'تغيير حجم الطرفية',
   'Restart Language Servers': 'إعادة تشغيل خوادم اللغة', 'Restore': 'استعادة', 'Restored': 'تمت الاستعادة', 'Resume': 'استئناف', 'Revert': 'استرجاع', 'Revert file': 'استرجاع الملف',
   'Review': 'مراجعة', 'Review Changes': 'مراجعة التغييرات', 'Review changes': 'مراجعة التغييرات', 'Review run changes': 'مراجعة تغييرات التشغيل',

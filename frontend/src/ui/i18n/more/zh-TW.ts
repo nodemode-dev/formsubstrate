@@ -2,7 +2,7 @@ export const zhTW: Record<string, string> = {
   'Reload Plugins': '重新載入外掛程式', 'Reload from disk': '從磁碟重新載入', 'Reload plugins': '重新載入外掛程式', 'Reloaded': '已重新載入', 'Remove': '移除',
   'Remove MCP server': '移除 MCP 伺服器', 'Remove anyway': '仍要移除', 'Remove from Recent': '從最近清單中移除', 'Remove it anyway?': '仍要移除嗎？',
   'Remove member': '移除成員', 'Remove worktree': '移除工作樹', 'Rename': '重新命名', 'Rename Symbol': '重新命名符號', 'Rename node': '重新命名節點',
-  'Replace': '取代', 'Report an Issue': '回報問題', 'Reset': '重設', 'Reset Zoom': '重設縮放', 'Reset all preferences?': '要重設所有偏好設定嗎？',
+  'Replace': '取代', 'Report an Issue': '回報問題', 'Reset': '重設', 'Reset all preferences?': '要重設所有偏好設定嗎？',
   'Resize side panel': '調整側面板大小', 'Resize split': '調整分割大小', 'Resize the terminal': '調整終端機大小',
   'Restart Language Servers': '重新啟動語言伺服器', 'Restore': '還原', 'Restored': '已還原', 'Resume': '繼續', 'Revert': '還原', 'Revert file': '還原檔案',
   'Review': '檢閱', 'Review Changes': '檢閱變更', 'Review changes': '檢閱變更', 'Review run changes': '檢閱執行的變更',

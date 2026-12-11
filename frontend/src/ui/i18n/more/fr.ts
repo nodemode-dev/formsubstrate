@@ -2,7 +2,7 @@ export const fr: Record<string, string> = {
   'Reload Plugins': 'Recharger les modules', 'Reload from disk': 'Recharger depuis le disque', 'Reload plugins': 'Recharger les modules', 'Reloaded': 'Rechargé', 'Remove': 'Supprimer',
   'Remove MCP server': 'Retirer le serveur MCP', 'Remove anyway': 'Supprimer quand même', 'Remove from Recent': 'Retirer des récents', 'Remove it anyway?': 'Le supprimer quand même ?',
   'Remove member': 'Retirer le membre', 'Remove worktree': 'Supprimer l’arbre de travail', 'Rename': 'Renommer', 'Rename Symbol': 'Renommer le symbole', 'Rename node': 'Renommer le nœud',
-  'Replace': 'Remplacer', 'Report an Issue': 'Signaler un problème', 'Reset': 'Réinitialiser', 'Reset Zoom': 'Réinitialiser le zoom', 'Reset all preferences?': 'Réinitialiser toutes les préférences ?',
+  'Replace': 'Remplacer', 'Report an Issue': 'Signaler un problème', 'Reset': 'Réinitialiser', 'Reset all preferences?': 'Réinitialiser toutes les préférences ?',
   'Resize side panel': 'Redimensionner le panneau latéral', 'Resize split': 'Redimensionner la séparation', 'Resize the terminal': 'Redimensionner le terminal',
   'Restart Language Servers': 'Redémarrer les serveurs de langage', 'Restore': 'Restaurer', 'Restored': 'Restauré', 'Resume': 'Reprendre', 'Revert': 'Annuler la modification', 'Revert file': 'Rétablir le fichier',
   'Review': 'Révision', 'Review Changes': 'Réviser les modifications', 'Review changes': 'Réviser les modifications', 'Review run changes': 'Réviser les modifications de l’exécution',

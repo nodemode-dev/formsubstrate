@@ -2,7 +2,7 @@ export const ru: Record<string, string> = {
   'Reload Plugins': 'Перезагрузить плагины', 'Reload from disk': 'Перезагрузить с диска', 'Reload plugins': 'Перезагрузить плагины', 'Reloaded': 'Перезагружено', 'Remove': 'Удалить',
   'Remove MCP server': 'Удалить MCP-сервер', 'Remove anyway': 'Всё равно удалить', 'Remove from Recent': 'Убрать из недавних', 'Remove it anyway?': 'Всё равно удалить?',
   'Remove member': 'Удалить участника', 'Remove worktree': 'Удалить рабочее дерево', 'Rename': 'Переименовать', 'Rename Symbol': 'Переименовать символ', 'Rename node': 'Переименовать узел',
-  'Replace': 'Заменить', 'Report an Issue': 'Сообщить о проблеме', 'Reset': 'Сбросить', 'Reset Zoom': 'Сбросить масштаб', 'Reset all preferences?': 'Сбросить все настройки?',
+  'Replace': 'Заменить', 'Report an Issue': 'Сообщить о проблеме', 'Reset': 'Сбросить', 'Reset all preferences?': 'Сбросить все настройки?',
   'Resize side panel': 'Изменить размер боковой панели', 'Resize split': 'Изменить размер разделения', 'Resize the terminal': 'Изменить размер терминала',
   'Restart Language Servers': 'Перезапустить языковые серверы', 'Restore': 'Восстановить', 'Restored': 'Восстановлено', 'Resume': 'Продолжить', 'Revert': 'Откатить', 'Revert file': 'Откатить файл',
   'Review': 'Рецензирование', 'Review Changes': 'Проверить изменения', 'Review changes': 'Проверить изменения', 'Review run changes': 'Проверить изменения запуска',

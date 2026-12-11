@@ -2,7 +2,7 @@ export const hi: Record<string, string> = {
   'Reload Plugins': 'प्लगइन फिर से लोड करें', 'Reload from disk': 'डिस्क से फिर से लोड करें', 'Reload plugins': 'प्लगइन फिर से लोड करें', 'Reloaded': 'फिर से लोड किया गया', 'Remove': 'हटाएँ',
   'Remove MCP server': 'MCP सर्वर हटाएँ', 'Remove anyway': 'फिर भी हटाएँ', 'Remove from Recent': 'हाल के से हटाएँ', 'Remove it anyway?': 'क्या फिर भी इसे हटाएँ?',
   'Remove member': 'सदस्य हटाएँ', 'Remove worktree': 'वर्कट्री हटाएँ', 'Rename': 'नाम बदलें', 'Rename Symbol': 'सिंबल का नाम बदलें', 'Rename node': 'नोड का नाम बदलें',
-  'Replace': 'बदलें', 'Report an Issue': 'समस्या की रिपोर्ट करें', 'Reset': 'रीसेट', 'Reset Zoom': 'ज़ूम रीसेट करें', 'Reset all preferences?': 'क्या सभी प्राथमिकताएँ रीसेट करें?',
+  'Replace': 'बदलें', 'Report an Issue': 'समस्या की रिपोर्ट करें', 'Reset': 'रीसेट', 'Reset all preferences?': 'क्या सभी प्राथमिकताएँ रीसेट करें?',
   'Resize side panel': 'साइड पैनल का आकार बदलें', 'Resize split': 'स्प्लिट का आकार बदलें', 'Resize the terminal': 'टर्मिनल का आकार बदलें',
   'Restart Language Servers': 'लैंग्वेज सर्वर फिर से शुरू करें', 'Restore': 'बहाल करें', 'Restored': 'बहाल किया गया', 'Resume': 'फिर से शुरू करें', 'Revert': 'रिवर्ट करें', 'Revert file': 'फ़ाइल रिवर्ट करें',
   'Review': 'समीक्षा करें', 'Review Changes': 'बदलावों की समीक्षा करें', 'Review changes': 'बदलावों की समीक्षा करें', 'Review run changes': 'रन के बदलावों की समीक्षा करें',
