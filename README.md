@@ -16,7 +16,7 @@
   <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-engine-009688?style=flat-square">
   <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-2f7bf5?style=flat-square">
   <img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-3a3a3a?style=flat-square">
-  <img alt="Status: release" src="https://img.shields.io/badge/status-release-d69e2e?style=flat-square">
+  <img alt="Status: Live - v0.27.0" src="https://img.shields.io/badge/status-Live%20--%20v0.27.0-2ea043?style=flat-square">
 </p>
 
 <p align="center">
@@ -43,7 +43,7 @@
   <tr>
     <td width="25%" valign="top">
       <h3>Agents in worktrees</h3>
-      Agent sessions each get their own git worktree, so several agents work on one repository without stepping on each other. A session runs Claude Code, or Codex, Cursor or Antigravity when that program is on your computer.
+      Agent sessions each get their own git worktree, so several agents work on one repository without stepping on each other. A session runs Claude Code, or Codex, Cursor, Antigravity or Grok when that program is on your computer, and Install in the terminal dock runs the maker's own installer for one that is not.
     </td>
     <td width="25%" valign="top">
       <h3>Review before commit</h3>
@@ -62,7 +62,7 @@
 
 ## Features
 
-**What Substrate is today.** An editor and review bench for projects in git, built around agent sessions. It edits any text file; language features come from the language servers on your computer (TypeScript, JavaScript and Python are found for you; Rust, JSON, HTML, CSS, YAML and others are added in Preferences); it debugs Python and Node.js; and it does the routine git work, tasks and search an editor is expected to do. Agent sessions run Claude Code, Codex, Cursor or Antigravity in their own worktrees, and you review what they change before it is committed.
+**What Substrate is today.** An editor and review bench for projects in git, built around agent sessions. It edits any text file; language features come from the language servers on your computer (TypeScript, JavaScript and Python are found for you; Rust, JSON, HTML, CSS, YAML and others are added in Preferences); it debugs Python and Node.js; and it does the routine git work, tasks and search an editor is expected to do. Agent sessions run Claude Code, Codex, Cursor, Antigravity or Grok in their own worktrees, and you review what they change before it is committed.
 
 **What it does not have.** There is no extension marketplace: extensions are compiled into the app, and plugins and MCP servers are the way to add tools. There is no notebook editor, no remote development over SSH or in containers, and no settings sync. Debugging covers Python and Node.js only. Substrate has no updater of its own; updates come through FormPortal.
 
@@ -101,7 +101,7 @@
     </td>
     <td width="33%" valign="top">
       <h4>Agents and git</h4>
-      Claude Code terminals · headless chat runs · worktree sessions with Claude Code, Codex, Cursor or Antigravity · hunk review · snapshots · commit audit · Studio graphs · an optional Claude Code connection to the editor, off by default
+      Claude Code terminals · headless chat runs · worktree sessions with Claude Code, Codex, Cursor, Antigravity or Grok · one-click installs of the five · hunk review · snapshots · commit audit · Studio graphs · an optional Claude Code connection to the editor, off by default
     </td>
     <td width="33%" valign="top">
       <h4>Formats</h4>
@@ -137,7 +137,8 @@ Nothing leaves your computer unless you use a feature that needs it. Substrate c
 - **MCP servers you add.** An HTTP server gets requests at the address you gave, with the headers you saved. A command server runs on your computer and does whatever that program does.
 - **git.** Clone repo fetches the address you enter (https and ssh only). Push runs `git push` to the remote you pick; Sign and Push runs `git fetch` and then `git push`. Fetch, Pull and pushing a tag in Source Control reach the remotes your repository already names, when you click them. Nothing is fetched or pushed in the background.
 - **Claude Code.** Sessions run the `claude` command found on your computer. Its traffic to Anthropic is Claude Code's own, under its own settings; Substrate does not see or relay it.
-- **Codex, Cursor and Antigravity.** A session with one of these runs that program as found on your computer. Its traffic to its maker is its own, like Claude Code's.
+- **Codex, Cursor, Antigravity and Grok.** A session with one of these runs that program as found on your computer. Its traffic to its maker is its own, like Claude Code's.
+- **Install buttons.** Install Claude Code, Codex, Cursor, Antigravity or Grok runs that maker's own install line in a terminal tab, printed first, only when you click it; the installer downloads from its maker.
 - **Route through FormNET.** Off by default. With it on, new terminals and agent sessions send their traffic through FormNET's proxy on this computer (`127.0.0.1:8761`). The engine, language servers and git actions are not routed.
 - **Claude Code in the editor.** Off by default. With it on, Substrate listens on `127.0.0.1` only for Claude Code on this computer, and a connection needs a token from a file only your user can read.
 - **Tasks** run the commands in your task file or `package.json` as your programs; what they reach is up to them.
@@ -158,7 +159,7 @@ All Substrate builds are compiled and signed by [FormCompiler](https://github.co
 ## Run it from source
 
 Prefer it in your browser, or want to contribute? Run the web UI straight from this repo.
-**Requires:** git, Python 3.13 or later, Node 20.19 or later, and Claude Code (or Codex, Cursor or Antigravity) for agent sessions.
+**Requires:** git, Python 3.13 or later, Node 20.19 or later, and Claude Code (or Codex, Cursor, Antigravity or Grok) for agent sessions.
 
 ```sh
 git clone git@github.com:nodemode-dev/formsubstrate.git
