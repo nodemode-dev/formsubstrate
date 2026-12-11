@@ -4,6 +4,15 @@ Versions follow `v*.*.*` with dots. Dates are US Eastern. The newest version is 
 
 The app was renamed Substrate (family name FormSubstrate, machine name `formsubstrate`) at 0.17.0. The entries below read with the new name throughout; the git history keeps the former one.
 
+## 0.27.1 · 2026-12-11
+
+Preferences in every language, and headless sessions that end at once.
+
+Fixed
+
+- Preferences showed most of its labels in English in every language ("Sign commits", "Route through FormNET", "Interface text size", "Light theme" and many more), and the interface text sizes, auto save delays and permission modes in its lists too. They are now translated in all 29 languages and follow a language change at once, and `./formsubstrate i18n` counts them, so a missing one fails the check. The 41 new entries are machine translations that native speakers have not reviewed yet.
+- A headless session whose agent program ended within milliseconds of starting could stay in Working for good, with its prompt file left under `.formsubstrate/prompts/`. It now ends as Done or Failed like any other run, and the prompt file is removed.
+
 ## 0.27.0 · 2026-12-11
 
 Grok as the fifth agent program, one-click installs, safer starts on Windows, the family's 26 themes and interface size, and an applications menu entry for the AppImage.
