@@ -70,6 +70,7 @@ _terminal_owner: dict[str, str] = {}
 _consumer: asyncio.Task | None = None
 _host_client = None
 _offsets: dict[str, int] = {}
+_launching: dict[str, list] = {}
 
 
 def _now() -> str:
@@ -416,13 +417,23 @@ async def _launch(item: dict, argv: list[str], headless: bool, fallback: list[st
     terminal_id = made["id"]
     if headless:
         _streams[terminal_id] = _fresh_stream(item["id"])
+    _launching[terminal_id] = []
     try:
         await _watch(terminal_id, item["id"], 0 if headless else None)
     except Exception:
+        _launching.pop(terminal_id, None)
         _streams.pop(terminal_id, None)
         _terminal_owner.pop(terminal_id, None)
         raise
+    held = _launching.pop(terminal_id, [])
+    if held:
+        asyncio.get_running_loop().call_soon(_held_exit, item["id"], terminal_id, held[0])
     return terminal_id
+
+
+def _held_exit(session_id: str, terminal_id: str, code: object) -> None:
+    if _terminal_owner.get(terminal_id) == session_id:
+        _on_exit(session_id, terminal_id, code)
 
 
 def _mcp_arg(item: dict, relative: bool = False) -> list[str]:
@@ -566,6 +577,10 @@ def _on_event(event: dict) -> None:
             _offsets[terminal_id] = int(event.get("seq", 0)) + len(raw)
             _feed(session_id, stream, raw)
     elif event.get("op") == "exit":
+        held = _launching.get(terminal_id)
+        if held is not None:
+            held.append(event.get("code"))
+            return
         _on_exit(session_id, terminal_id, event.get("code"))
 
 
