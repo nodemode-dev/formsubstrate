@@ -4,6 +4,36 @@ Versions follow `v*.*.*` with dots. Dates are US Eastern. The newest version is 
 
 The app was renamed Substrate (family name FormSubstrate, machine name `formsubstrate`) at 0.17.0. The entries below read with the new name throughout; the git history keeps the former one.
 
+## 0.27.0 · 2026-12-11
+
+Grok as the fifth agent program, one-click installs, safer starts on Windows, the family's 26 themes and interface size, and an applications menu entry for the AppImage.
+
+Added
+
+- Grok (xAI's Grok Build) beside Claude Code, Codex, Cursor and Antigravity: in New Session, Preferences, Agents, and as a terminal tab. A Grok session gets the session's MCP servers through a private `.mcp.json` in its worktree, kept out of git and taken out when Grok stops; Grok runs interactive sessions only.
+- The terminal dock and the Terminal menu open a plain tab of Codex, Cursor, Antigravity or Grok, as they did for Claude Code. An empty dock now opens on Claude Code when it is installed, and on your shell otherwise.
+- Install buttons: Install Claude Code, Codex, Cursor, Antigravity or Grok (in the dock's + menu in place of a program that is not found, in the Agents menu and in the command palette) runs the maker's own install line in a terminal tab, printed first, only when you click it. When the tab ends, Substrate looks again and opens the program. A Grok tab that fails says how Grok signs in (a SuperGrok or X Premium+ plan, or an xAI API key).
+- Themes: the Form family's set, 26 in all with 13 light: Substrate's own 14 plus FORM-DARK, Studio Dark, NodeMode Dark, Light, GitHub Dark, Midnight Blue, Sand, AMOLED Black and the new Paper, Mist, Sage and Blossom. New installs start on FORM-DARK with Substrate's violet `#a077e0`. Your saved theme and accent stay exactly as they are; if you never picked a theme you keep Studio Dark, and you can switch at any time. Forest, Ember, Violet Haze, Slate, Mono Ink, Deep Ocean, Rose Noir, Terminal Green and High Contrast leave the picker but keep working for anyone who has one chosen.
+- Interface size in Preferences, Interface: 75, 90, 100, 110, 125 or 150%, or a custom size from 50 to 200%, applied before the window first shows. View has Zoom In, Zoom Out and Actual Size (`Ctrl` or `Cmd` with `+`, `-` and `0`). In the desktop app it is the window's own page zoom, so text stays sharp. A size set with the old Interface scale is carried over once.
+- Linux AppImage: Substrate adds itself to your applications menu with its icon on first start, says so once with a Remove button, and Preferences, Interface, Window has Add to the applications menu (AppImage) to turn it off at any time.
+- Home's side panel shows the Substrate mark, the name and "by nodemode.ai".
+
+Changed
+
+- The shared agent finder is version 1.2.0 (Grok, Cursor's Windows install line, short names on Windows).
+- Text on the accent colour (primary buttons, the selected Preferences tab) is black or white, whichever reads better on your accent.
+- AMOLED Black and FORM-DARK are true black on every surface, fields and raised panels included.
+- A headless session's prompt, and every message sent to it afterwards, reach the agent on standard input (Claude Code, Codex) or through a private file in the worktree (Cursor, Antigravity), never as a word on the command line.
+- Reset Zoom is now Actual Size.
+
+Fixed
+
+- Windows: a Cogentics member's turn, a graph run's agent node, a Claude Code session and a Codex session no longer stop with a command interpreter refusal when Claude Code or Codex is a batch program. The system note goes in a private file, Codex's MCP settings go as words cmd.exe passes unchanged, and paths fall back to short or relative names. Cogentics turns now find Claude Code the way every other start does, including a path set in Preferences.
+- Windows: the terminal tab starts PowerShell or cmd.exe when `COMSPEC` is empty or names a missing file.
+- Windows: the installer stops a running engine before it replaces or removes files.
+- Linux AppImage no longer crashes at start on Wayland desktops; it uses the system's Wayland libraries when present; FORMSUBSTRATE_BUNDLED_WAYLAND=1 keeps the AppImage's own copies; deb, rpm and Flatpak are not affected.
+- A Cogentics turn that writes a lot of error output no longer hangs until it times out, and a timed-out turn is cleaned up.
+
 ## 0.26.1 · 2026-11-30
 
 A small fix release for Windows. 0.26.0 was never published, so this release also carries everything listed under it.
