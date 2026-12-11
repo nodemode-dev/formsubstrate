@@ -182,7 +182,22 @@ def _toml(text: str) -> str:
     return '"' + "".join(out) + '"'
 
 
-def codex_overrides(worktree: str) -> list[str]:
+def _literal(text: str) -> str:
+    if "'" in text or any(ord(ch) < 32 or ord(ch) == 127 for ch in text):
+        raise ValueError("no TOML literal string holds this text")
+    return "'" + text + "'"
+
+
+def codex_overrides(worktree: str, literal: bool = False) -> list[str]:
+    if literal:
+        try:
+            return _overrides(worktree, _literal)
+        except ValueError:
+            return []
+    return _overrides(worktree, _toml)
+
+
+def _overrides(worktree: str, quote) -> list[str]:
     try:
         data = json.loads((Path(worktree) / MCP_DIR / MCP_NAME).read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -198,10 +213,10 @@ def codex_overrides(worktree: str) -> list[str]:
         if not isinstance(command, str) or not command:
             continue
         base = f"mcp_servers.{name}"
-        out += ["-c", f"{base}.command={_toml(command)}"]
+        out += ["-c", f"{base}.command={quote(command)}"]
         args = [str(arg) for arg in entry.get("args") or []] if isinstance(entry.get("args"), list) else []
         if args:
-            out += ["-c", f"{base}.args=[{', '.join(_toml(arg) for arg in args)}]"]
+            out += ["-c", f"{base}.args=[{', '.join(quote(arg) for arg in args)}]"]
         env = entry.get("env") if isinstance(entry.get("env"), dict) else {}
         fixed: list[str] = []
         forwarded: list[str] = []
@@ -212,11 +227,11 @@ def codex_overrides(worktree: str) -> list[str]:
             if ref and ref.group(1) == key:
                 forwarded.append(key)
             elif ref is None:
-                fixed.append(f"{key} = {_toml(value)}")
+                fixed.append(f"{key} = {quote(value)}")
         if fixed:
             out += ["-c", f"{base}.env={{ {', '.join(fixed)} }}"]
         if forwarded:
-            out += ["-c", f"{base}.env_vars=[{', '.join(_toml(key) for key in forwarded)}]"]
+            out += ["-c", f"{base}.env_vars=[{', '.join(quote(key) for key in forwarded)}]"]
     return out
 
 
@@ -276,10 +291,10 @@ def remove_tab_mcp(worktree: str) -> None:
         return
 
 
-def interactive_argv(program: str, exe: str, item: dict, resume: bool) -> list[str]:
+def interactive_argv(program: str, exe: str, item: dict, resume: bool, literal: bool = False) -> list[str]:
     known_id = item.get("claudeSessionId") if resume else None
     if program == "codex":
-        argv = [exe, *codex_overrides(item["worktree"])]
+        argv = [exe, *codex_overrides(item["worktree"], literal)]
         if resume:
             argv += ["resume", known_id] if known_id else ["resume", "--last"]
         return argv
@@ -298,10 +313,10 @@ def interactive_argv(program: str, exe: str, item: dict, resume: bool) -> list[s
     raise Refused(400, "no such agent program")
 
 
-def headless_argv(program: str, exe: str, item: dict, prompt: str, resume: str | None) -> list[str]:
+def headless_argv(program: str, exe: str, item: dict, prompt: str, resume: str | None, literal: bool = False) -> list[str]:
     mode = item.get("permissionMode")
     if program == "codex":
-        argv = [exe, *codex_overrides(item["worktree"]), "exec", "--json"]
+        argv = [exe, *codex_overrides(item["worktree"], literal), "exec", "--json"]
         if mode in CODEX_SANDBOX:
             argv += ["--sandbox", CODEX_SANDBOX[mode]]
         if resume:

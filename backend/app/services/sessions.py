@@ -23,6 +23,7 @@ WORKTREES_NAME = "worktrees"
 MCP_DIR = ".formsubstrate"
 MCP_NAME = "mcp.json"
 SETTINGS_FOLDER = "session-settings"
+SETTINGS_BESIDE = "settings.json"
 SETTINGS_BODY = {"includeCoAuthoredBy": False, "attribution": {"commit": "", "pr": ""}}
 COMMENTS_MAX = 200
 PASTE_START = "\x1b[200~"
@@ -402,14 +403,14 @@ async def _watch(terminal_id: str, session_id: str, start: int | None) -> None:
     _ensure_consumer()
 
 
-async def _launch(item: dict, argv: list[str], headless: bool) -> str:
+async def _launch(item: dict, argv: list[str], headless: bool, fallback: list[str] | None = None) -> str:
     from fastapi import HTTPException
 
     from app.routers.terminal import launch
     from app.services import gates
 
     try:
-        made = await launch("claude", item["worktree"], item["title"], item["id"], COLS if headless else 120, ROWS if headless else 32, argv=argv, env_extra=gates.session_env(item))
+        made = await launch("claude", item["worktree"], item["title"], item["id"], COLS if headless else 120, ROWS if headless else 32, argv=argv, env_extra=gates.session_env(item), fallback=fallback)
     except HTTPException as err:
         raise Refused(err.status_code, str(err.detail))
     terminal_id = made["id"]
@@ -424,13 +425,20 @@ async def _launch(item: dict, argv: list[str], headless: bool) -> str:
     return terminal_id
 
 
-def _mcp_arg(item: dict) -> list[str]:
+def _mcp_arg(item: dict, relative: bool = False) -> list[str]:
     worktree = Path(item["worktree"])
     settings = _settings_path(worktree)
     try:
         _write_settings(worktree)
     except OSError:
         logging.getLogger("formsubstrate").warning("the session settings for %s could not be written", worktree, exc_info=True)
+    if relative:
+        beside = worktree / MCP_DIR / SETTINGS_BESIDE
+        try:
+            beside.write_text(settings.read_text(encoding="utf-8"), encoding="utf-8")
+        except OSError:
+            logging.getLogger("formsubstrate").warning("the session settings for %s could not be copied beside it", worktree, exc_info=True)
+        return ["--mcp-config", f"{MCP_DIR}/{MCP_NAME}", "--settings", f"{MCP_DIR}/{SETTINGS_BESIDE}"]
     return ["--mcp-config", str(worktree / MCP_DIR / MCP_NAME), "--settings", str(settings)]
 
 
@@ -459,8 +467,12 @@ async def _start_claude_terminal(item: dict, args: list[str] | None = None, resu
     if program == "grok":
         await _grok_mcp(item)
     if program != agent_programs.DEFAULT:
-        return await _launch(item, agent_programs.interactive_argv(program, _agent_bin(program), item, resume), False)
-    return await _launch(item, [_claude(), "--setting-sources", _sources(item), *_mcp_arg(item), *(args or [])], False)
+        exe = _agent_bin(program)
+        bare = agent_programs.interactive_argv(program, exe, item, resume, literal=True) if program == "codex" else None
+        return await _launch(item, agent_programs.interactive_argv(program, exe, item, resume), False, bare)
+    exe = _claude()
+    bare = [exe, "--setting-sources", _sources(item), *_mcp_arg(item, relative=True), *(args or [])] if sys.platform == "win32" else None
+    return await _launch(item, [exe, "--setting-sources", _sources(item), *_mcp_arg(item), *(args or [])], False, bare)
 
 
 async def _start_headless(item: dict, prompt: str, resume: str | None = None) -> str:
@@ -469,7 +481,9 @@ async def _start_headless(item: dict, prompt: str, resume: str | None = None) ->
         mode = DEFAULT_PERMISSION_MODE
     program = agent_programs.of(item)
     if program != agent_programs.DEFAULT:
-        return await _launch(item, agent_programs.headless_argv(program, _agent_bin(program), item, prompt, resume), True)
+        exe = _agent_bin(program)
+        bare = agent_programs.headless_argv(program, exe, item, prompt, resume, literal=True) if program == "codex" else None
+        return await _launch(item, agent_programs.headless_argv(program, exe, item, prompt, resume), True, bare)
     argv = [_claude(), "-p", "--output-format", "stream-json", "--verbose", "--setting-sources", _sources(item), "--permission-mode", mode, *_mcp_arg(item), *(["--resume", resume] if resume else []), "--", prompt]
     return await _launch(item, argv, True)
 

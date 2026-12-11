@@ -353,6 +353,7 @@ async def launch(
     rows: int = 30,
     argv: list[str] | None = None,
     env_extra: dict[str, str] | None = None,
+    fallback: list[str] | None = None,
 ) -> dict:
     if argv is None:
         if kind == "claude":
@@ -385,7 +386,12 @@ async def launch(
         try:
             spawn = binres.agent_argv(argv, env) if agent else argv
         except CommandLineRefused as exc:
-            raise HTTPException(400, str(exc)) from exc
+            if not fallback:
+                raise HTTPException(400, str(exc)) from exc
+            try:
+                spawn = binres.agent_argv(fallback, env)
+            except CommandLineRefused as again:
+                raise HTTPException(400, str(again)) from again
         await client.request(
             {"op": "spawn", "id": tid, "cwd": cwd, "argv": spawn, "env": env, "cols": cols, "rows": rows,
              "meta": {"title": label, "kind": kind, "sessionId": session_id}},

@@ -1,9 +1,12 @@
 import asyncio
 import json
+import os
 import time
 import uuid
 from typing import Any, Optional
 
+from app.core import binres
+from app.services.agent_lookup import CommandLineRefused
 from app.services.cogentics import agent as agent_mod
 from app.services.cogentics import checkpoints
 from app.services.cogentics.model import ACK, CLAUDE_TURN_TIMEOUT, Channel, Member, parse_body
@@ -90,18 +93,17 @@ class TurnsMixin:
             return
         self._route(ch, routed)
 
-    def _claude_cmd(self, ch: Channel, m: Member, payload: str) -> list:
+    def _claude_cmd(self, ch: Channel, m: Member, exe: str, env: dict) -> tuple[list, str | None]:
         identity = (f"You are @{m.handle}, a member of the shared channel '{ch.name}'. "
                     "Follow the [conventions] block from your briefing; keep replies short and concrete.")
         sys_prompt = (m.role_prompt + "\n\n" + identity) if m.role_prompt else identity
-        cmd = ["claude", "-p", payload, "--output-format", "stream-json", "--verbose",
-               "--append-system-prompt", sys_prompt, "--permission-mode",
-               "bypassPermissions" if m.full_access else "acceptEdits"]
+        tail = ["--permission-mode", "bypassPermissions" if m.full_access else "acceptEdits"]
         if m.model and valid_ref(m.model):
-            cmd += ["--model", m.model]
+            tail += ["--model", m.model]
         if m.session_ref and valid_ref(m.session_ref):
-            cmd += ["--resume", m.session_ref]
-        return cmd
+            tail += ["--resume", m.session_ref]
+        return binres.with_note(lambda note: [exe, "-p", "--output-format", "stream-json", "--verbose", *note, *tail],
+                                sys_prompt, env, str(ws_root()))
 
     def _claude_block(self, ch: Channel, run: dict, block: dict, state: dict) -> None:
         if block.get("type") == "text" and block.get("text"):
@@ -124,15 +126,40 @@ class TurnsMixin:
     async def _claude_turn(self, ch: Channel, m: Member, payload: str, hops: int, trigger_author: str,
                            group: str = "", grp_round: int = 0) -> None:
         run = self._new_run(ch, m, hops, trigger_author, group, grp_round)
-        cmd = self._claude_cmd(ch, m, payload)
+        exe = await asyncio.to_thread(binres.find_agent, "claude")
+        if not exe:
+            self._finalize_run(ch, run, "", error="the claude command was not found on this computer")
+            self._system(ch, f"@{m.handle} needs Claude Code; install it (or give its path in Preferences, Agents) and run `claude` once to log in")
+            return
+        env = await asyncio.to_thread(binres.agent_env, dict(os.environ), exe)
+        try:
+            cmd, note = await asyncio.to_thread(self._claude_cmd, ch, m, exe, env)
+        except (CommandLineRefused, OSError) as err:
+            self._finalize_run(ch, run, "", error=str(err))
+            self._system(ch, f"@{m.handle} could not start Claude Code: {err}")
+            return
         try:
             proc = await asyncio.create_subprocess_exec(
-                *cmd, cwd=str(ws_root()), stdin=asyncio.subprocess.DEVNULL,
+                *cmd, cwd=str(ws_root()), env=env, stdin=asyncio.subprocess.PIPE,
                 stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
-        except FileNotFoundError:
-            self._finalize_run(ch, run, "", error="claude CLI not on PATH")
-            self._system(ch, f"@{m.handle} needs the claude CLI on PATH; install Claude Code and run `claude` once to log in")
+        except OSError as err:
+            binres.drop_note(note)
+            self._finalize_run(ch, run, "", error=f"Claude Code did not start: {err}")
+            self._system(ch, f"@{m.handle} could not start Claude Code: {err}")
             return
+        try:
+            await self._claude_io(ch, m, run, proc, payload)
+        finally:
+            binres.drop_note(note)
+
+    async def _claude_io(self, ch: Channel, m: Member, run: dict, proc: Any, payload: str) -> None:
+        try:
+            assert proc.stdin is not None
+            proc.stdin.write(payload.encode("utf-8"))
+            await proc.stdin.drain()
+            proc.stdin.close()
+        except (BrokenPipeError, ConnectionResetError):
+            pass
         state = {"texts": [], "result": "", "session": ""}
         try:
             assert proc.stdout is not None
