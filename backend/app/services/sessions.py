@@ -403,14 +403,14 @@ async def _watch(terminal_id: str, session_id: str, start: int | None) -> None:
     _ensure_consumer()
 
 
-async def _launch(item: dict, argv: list[str], headless: bool, fallback: list[str] | None = None) -> str:
+async def _launch(item: dict, argv: list[str], headless: bool, fallback: list[str] | None = None, stdin_text: str | None = None) -> str:
     from fastapi import HTTPException
 
     from app.routers.terminal import launch
     from app.services import gates
 
     try:
-        made = await launch("claude", item["worktree"], item["title"], item["id"], COLS if headless else 120, ROWS if headless else 32, argv=argv, env_extra=gates.session_env(item), fallback=fallback)
+        made = await launch("claude", item["worktree"], item["title"], item["id"], COLS if headless else 120, ROWS if headless else 32, argv=argv, env_extra=gates.session_env(item), fallback=fallback, stdin_text=stdin_text)
     except HTTPException as err:
         raise Refused(err.status_code, str(err.detail))
     terminal_id = made["id"]
@@ -482,10 +482,35 @@ async def _start_headless(item: dict, prompt: str, resume: str | None = None) ->
     program = agent_programs.of(item)
     if program != agent_programs.DEFAULT:
         exe = _agent_bin(program)
-        bare = agent_programs.headless_argv(program, exe, item, prompt, resume, literal=True) if program == "codex" else None
-        return await _launch(item, agent_programs.headless_argv(program, exe, item, prompt, resume), True, bare)
-    argv = [_claude(), "-p", "--output-format", "stream-json", "--verbose", "--setting-sources", _sources(item), "--permission-mode", mode, *_mcp_arg(item), *(["--resume", resume] if resume else []), "--", prompt]
-    return await _launch(item, argv, True)
+        piped = agent_programs.reads_stdin(program)
+        ask = "" if piped else agent_programs.pointer(await asyncio.to_thread(_prompt_file, item, prompt))
+        bare = agent_programs.headless_argv(program, exe, item, ask, resume, literal=True) if program == "codex" else None
+        return await _launch(item, agent_programs.headless_argv(program, exe, item, ask, resume), True, bare, prompt if piped else None)
+    exe = _claude()
+
+    def words(relative: bool) -> list[str]:
+        return [exe, "-p", "--output-format", "stream-json", "--verbose", "--setting-sources", _sources(item), "--permission-mode", mode, *_mcp_arg(item, relative), *(["--resume", resume] if resume else [])]
+
+    return await _launch(item, words(False), True, words(True) if sys.platform == "win32" else None, prompt)
+
+
+def _prompt_file(item: dict, text: str) -> str:
+    folder = Path(item["worktree"]) / MCP_DIR / agent_programs.PROMPTS_DIR
+    folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+    name = f"{new_id()}.md"
+    fd = os.open(folder / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as out:
+        out.write(text)
+    return name
+
+
+def _drop_prompts(item: dict) -> None:
+    folder = Path(item["worktree"]) / MCP_DIR / agent_programs.PROMPTS_DIR
+    try:
+        for path in folder.glob("*.md"):
+            path.unlink()
+    except OSError:
+        return
 
 
 def _ensure_consumer() -> None:
@@ -691,6 +716,8 @@ def _finish_exit(session_id: str, terminal_id: str, code: object) -> None:
     stream = _streams.pop(terminal_id, None)
     if item is None or item.get("terminalId") != terminal_id:
         return
+    if stream is not None:
+        _drop_prompts(item)
     if agent_programs.of(item) == "grok":
         try:
             agent_programs.remove_tab_mcp(item["worktree"])
@@ -784,7 +811,7 @@ async def create(title: str, mode: str, prompt: str | None, base: str | None, pe
     if not agent_programs.known(program):
         raise Refused(400, "agent must be one of " + ", ".join(agent_programs.ORDER))
     if mode == "headless" and not agent_programs.headless(program):
-        raise Refused(400, f"{agent_programs.title(program)} runs in interactive sessions only: its headless mode takes the prompt only as a word on the command line")
+        raise Refused(400, f"{agent_programs.title(program)} runs in interactive sessions only: Substrate has no reader for its headless event stream")
     allowed = agent_programs.modes(program)
     permission_mode =(permission_mode or "").strip() or (DEFAULT_PERMISSION_MODE if DEFAULT_PERMISSION_MODE in allowed or mode != "headless" else allowed[0])
     if permission_mode not in PERMISSION_MODES:

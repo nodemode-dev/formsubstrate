@@ -357,6 +357,7 @@ async def launch(
     argv: list[str] | None = None,
     env_extra: dict[str, str] | None = None,
     fallback: list[str] | None = None,
+    stdin_text: str | None = None,
 ) -> dict:
     if argv is None:
         if kind == "claude":
@@ -395,11 +396,14 @@ async def launch(
                 spawn = binres.agent_argv(fallback, env)
             except CommandLineRefused as again:
                 raise HTTPException(400, str(again)) from again
-        await client.request(
-            {"op": "spawn", "id": tid, "cwd": cwd, "argv": spawn, "env": env, "cols": cols, "rows": rows,
-             "meta": {"title": label, "kind": kind, "sessionId": session_id}},
-            ("spawned",),
-        )
+        order = {"op": "spawn", "id": tid, "cwd": cwd, "argv": spawn, "env": env, "cols": cols, "rows": rows,
+                 "meta": {"title": label, "kind": kind, "sessionId": session_id}}
+        if stdin_text:
+            order["input"] = stdin_text
+        made = await client.request(order, ("spawned",))
+        if stdin_text and made.get("fed") is not True:
+            await client.request({"op": "kill", "id": tid}, ("killed",))
+            raise HTTPException(409, "the terminal host still running is from an older Substrate and cannot pass the message on standard input; quit Substrate fully and open it again")
         hub.start()
         items = await client.list()
     except PtyHostMissing as exc:

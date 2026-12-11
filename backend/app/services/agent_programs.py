@@ -23,6 +23,8 @@ CAPS = {
     "grok": {"mcp": True, "gates": False, "modes": (), "headless": False},
 }
 GROK_MCP = ".mcp.json"
+STDIN_PROGRAMS = ("claude", "codex")
+PROMPTS_DIR = "prompts"
 CODEX_SANDBOX = {"acceptEdits": "workspace-write", "plan": "read-only"}
 ANTIGRAVITY_MODE = {"acceptEdits": "accept-edits", "plan": "plan"}
 NOTES = {
@@ -163,10 +165,6 @@ def headless(program: str) -> bool:
 
 def note(program: str) -> str | None:
     return NOTES.get(program)
-
-
-def _word(prompt: str) -> str:
-    return " " + prompt if prompt.startswith("-") else prompt
 
 
 def _toml(text: str) -> str:
@@ -313,7 +311,15 @@ def interactive_argv(program: str, exe: str, item: dict, resume: bool, literal: 
     raise Refused(400, "no such agent program")
 
 
-def headless_argv(program: str, exe: str, item: dict, prompt: str, resume: str | None, literal: bool = False) -> list[str]:
+def reads_stdin(program: str) -> bool:
+    return program in STDIN_PROGRAMS
+
+
+def pointer(name: str) -> str:
+    return f"Read the file {MCP_DIR}/{PROMPTS_DIR}/{name} in this folder and do what it asks."
+
+
+def headless_argv(program: str, exe: str, item: dict, ask: str, resume: str | None, literal: bool = False) -> list[str]:
     mode = item.get("permissionMode")
     if program == "codex":
         argv = [exe, *codex_overrides(item["worktree"], literal), "exec", "--json"]
@@ -321,7 +327,7 @@ def headless_argv(program: str, exe: str, item: dict, prompt: str, resume: str |
             argv += ["--sandbox", CODEX_SANDBOX[mode]]
         if resume:
             argv += ["resume", resume]
-        return [*argv, _word(prompt)]
+        return [*argv, "-"]
     if program == "cursor":
         argv = [exe, "-p", "--output-format", "stream-json"]
         if mode == "plan":
@@ -330,9 +336,9 @@ def headless_argv(program: str, exe: str, item: dict, prompt: str, resume: str |
             argv.append("--trust")
         if resume:
             argv += ["--resume", resume]
-        return [*argv, _word(prompt)]
+        return [*argv, ask]
     if program == "antigravity":
-        argv = [exe, "-p", _word(prompt), "--output-format", "stream-json"]
+        argv = [exe, "-p", ask, "--output-format", "stream-json"]
         if mode in ANTIGRAVITY_MODE:
             argv.append(f"--mode={ANTIGRAVITY_MODE[mode]}")
         if resume:
