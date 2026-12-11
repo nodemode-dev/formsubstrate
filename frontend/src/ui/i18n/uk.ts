@@ -93,7 +93,7 @@ export const uk: Record<string, string> = {
   'Fit': 'Вписати', 'Fit to window': 'Вписати у вікно', 'Fix with Sign and Push': 'Виправити за допомогою Підписати й надіслати', 'Focus Files': 'Перейти до файлів',
   'Focus Search': 'Перейти до пошуку', 'Folder': 'Папка', 'Folder names separated by commas stay out of the file tree.': 'Папки, назви яких указано через кому, не показуються в дереві файлів.',
   'Folders and files': 'Папки та файли', 'Folders to hide': 'Папки, які слід приховати', 'Folders you opened, newest first.': 'Папки, які ви відкривали, спочатку найновіші.', 'Foreach': 'Для кожного',
-  'Forest': 'Ліс', 'Forget key': 'Забути ключ', 'Form family code editor': 'Редактор коду сімейства Form', 'Form repo': 'Репозиторій Form',
+  'Forest': 'Ліс', 'Forget key': 'Забути ключ', 'Form repo': 'Репозиторій Form',
   'Form repositories you open appear here.': 'Тут з’являтимуться репозиторії Form, які ви відкриєте.',
   'Form repositories you opened, and the workspace open now.': 'Репозиторії Form, які ви відкривали, і робоче середовище, відкрите зараз.',
   'Format Document': 'Форматувати документ', 'Found at': 'Знайдено за адресою', 'Full access (skip CLI permission prompts)': 'Повний доступ (без запитів дозволів CLI)',

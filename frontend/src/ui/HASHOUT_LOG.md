@@ -354,3 +354,11 @@ The family's theme set, fitted to Substrate. Substrate offered 30 themes: 16 of 
 Defaults for new users: FORM-DARK (true black) and Substrate's hue `#a077e0`, which was already its accent. Saved choices are read exactly as before and the storage generation (`appearance` 4) is unchanged, so nothing resets. A person who has used Substrate before and never picked a theme was on Studio Dark by default; the boot script pins that once (`nodemode.formsubstrate.theme-kept`, only when the older first-run marker exists), so their window does not change. Anything that chose a default dark theme now chooses FORM-DARK: Follow system appearance's dark theme default and the boot script's `AUTO_DARK`. The shell's window background and the page's first-paint background are black to match.
 
 Text on the accent: `accentInk` (the family's contrast rule) picks black or white for the accent and `applyTheme` and the boot script set it as `--accent-contrast` (`--accent-ink` was already Substrate's accent-tinted text colour). `--text-on-accent`, which every filled-accent element with text uses (primary buttons, the selected Preferences tab), now reads it; with `#a077e0` that is black. AMOLED Black takes the family's values, and under `data-oled` (FORM-DARK and AMOLED Black) the raised surfaces, fields and group heads are the background, `#000000`, as the panels already were.
+
+### frontend/src/ui/home.ts · Home (side panel header); frontend/src/styles/home.css · .cv-home-brand, .cv-home-brand-text
+
+- refers-to: frontend/src/ui/home.ts :: Home.el; frontend/src/styles/home.css :: .cv-home-brand, .cv-home-brand-text, .cv-home-brand-text span; frontend/src/app.ts :: AboutDialog
+- kind: rationale
+- logged: v0.27.0 · 2026-12-11
+
+Home's side panel header is the family's (FormDeck's `fd-home-brand`): the app's own mark (`brandMark`, 26 px), the name Substrate and "by nodemode.ai". The by-line sits under the name rather than beside it: beside it, it was cut to "by nodemod..." in the 232 px panel at 100%. It is marked `translate="no"` and `data-no-i18n`, so the page translator leaves it alone. The old tagline "Form family code editor" is gone, and with it its entry in every language table. About already shows the version, read from the engine's `__version__` through `/api/system/status`; it is unchanged.

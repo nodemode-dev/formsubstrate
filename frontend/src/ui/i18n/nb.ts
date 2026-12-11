@@ -98,7 +98,7 @@ export const nb: Record<string, string> = {
   'Fit': 'Tilpass', 'Fit to window': 'Tilpass til vinduet', 'Fix with Sign and Push': 'Løs med Signer og push', 'Focus Files': 'Fokuser på filer', 'Focus Search': 'Fokuser på søk',
   'Folder': 'Mappe', 'Folder names separated by commas stay out of the file tree.': 'Kommadelte mappenavn holdes utenfor filtreet.',
   'Folders and files': 'Mapper og filer', 'Folders to hide': 'Mapper som skal skjules', 'Folders you opened, newest first.': 'Mapper du har åpnet, nyeste først.',
-  'Foreach': 'For hver', 'Forest': 'Skog', 'Forget key': 'Glem nøkkel', 'Form family code editor': 'Koderedigeringsprogram i Form-familien', 'Form repo': 'Form-kodelager',
+  'Foreach': 'For hver', 'Forest': 'Skog', 'Forget key': 'Glem nøkkel', 'Form repo': 'Form-kodelager',
   'Form repositories you open appear here.': 'Form-kodelagre du åpner, vises her.',
   'Form repositories you opened, and the workspace open now.': 'Form-kodelagre du har åpnet, og arbeidsområdet som er åpent nå.',
   'Format Document': 'Formater dokument', 'Found at': 'Funnet i', 'Full access (skip CLI permission prompts)': 'Full tilgang (hopp over tillatelsesspørsmål i CLI)',

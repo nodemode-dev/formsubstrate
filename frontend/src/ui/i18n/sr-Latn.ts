@@ -98,7 +98,7 @@ export const srLatn: Record<string, string> = {
   'Fit': 'Prilagodi', 'Fit to window': 'Prilagodi prozoru', 'Fix with Sign and Push': 'Ispravi pomoću opcije Potpiši i potisni', 'Focus Files': 'Fokusiraj datoteke', 'Focus Search': 'Fokusiraj pretragu',
   'Folder': 'Fascikla', 'Folder names separated by commas stay out of the file tree.': 'Nazivi fascikli razdvojeni zarezima ne prikazuju se u stablu datoteka.',
   'Folders and files': 'Fascikle i datoteke', 'Folders to hide': 'Fascikle koje treba sakriti', 'Folders you opened, newest first.': 'Fascikle koje ste otvorili, najnovije prvo.',
-  'Foreach': 'Za svaki', 'Forest': 'Šuma', 'Forget key': 'Zaboravi ključ', 'Form family code editor': 'Uređivač koda iz porodice Form', 'Form repo': 'Form repozitorijum',
+  'Foreach': 'Za svaki', 'Forest': 'Šuma', 'Forget key': 'Zaboravi ključ', 'Form repo': 'Form repozitorijum',
   'Form repositories you open appear here.': 'Form repozitorijumi koje otvorite pojavljuju se ovde.',
   'Form repositories you opened, and the workspace open now.': 'Form repozitorijumi koje ste otvorili i radni prostor koji je sada otvoren.',
   'Format Document': 'Formatiraj dokument', 'Found at': 'Pronađeno na', 'Full access (skip CLI permission prompts)': 'Potpun pristup (preskoči upite za dozvole u CLI-ju)',

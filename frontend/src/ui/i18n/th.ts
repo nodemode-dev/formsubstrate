@@ -98,7 +98,7 @@ export const th: Record<string, string> = {
   'Fit': 'พอดี', 'Fit to window': 'พอดีกับหน้าต่าง', 'Fix with Sign and Push': 'แก้ไขด้วยลงนามและพุช', 'Focus Files': 'โฟกัสที่ไฟล์', 'Focus Search': 'โฟกัสที่การค้นหา',
   'Folder': 'โฟลเดอร์', 'Folder names separated by commas stay out of the file tree.': 'ชื่อโฟลเดอร์ที่คั่นด้วยจุลภาคจะไม่แสดงในแผนผังไฟล์',
   'Folders and files': 'โฟลเดอร์และไฟล์', 'Folders to hide': 'โฟลเดอร์ที่จะซ่อน', 'Folders you opened, newest first.': 'โฟลเดอร์ที่คุณเปิด เรียงจากล่าสุด',
-  'Foreach': 'วนทุกรายการ', 'Forest': 'ป่า', 'Forget key': 'ลืมคีย์', 'Form family code editor': 'ตัวแก้ไขโค้ดของตระกูล Form', 'Form repo': 'รีโพ Form',
+  'Foreach': 'วนทุกรายการ', 'Forest': 'ป่า', 'Forget key': 'ลืมคีย์', 'Form repo': 'รีโพ Form',
   'Form repositories you open appear here.': 'รีโพสิทอรี Form ที่คุณเปิดจะแสดงที่นี่',
   'Form repositories you opened, and the workspace open now.': 'รีโพสิทอรี Form ที่คุณเคยเปิด และเวิร์กสเปซที่เปิดอยู่ตอนนี้',
   'Format Document': 'จัดรูปแบบเอกสาร', 'Found at': 'พบที่', 'Full access (skip CLI permission prompts)': 'สิทธิ์เต็ม (ข้ามการขอสิทธิ์ของ CLI)',

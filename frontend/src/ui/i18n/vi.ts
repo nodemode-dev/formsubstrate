@@ -98,7 +98,7 @@ export const vi: Record<string, string> = {
   'Fit': 'Vừa khít', 'Fit to window': 'Vừa với cửa sổ', 'Fix with Sign and Push': 'Sửa bằng Ký và push', 'Focus Files': 'Chuyển tiêu điểm đến tệp', 'Focus Search': 'Chuyển tiêu điểm đến tìm kiếm',
   'Folder': 'Thư mục', 'Folder names separated by commas stay out of the file tree.': 'Các tên thư mục phân tách bằng dấu phẩy sẽ không hiện trong cây tệp.',
   'Folders and files': 'Thư mục và tệp', 'Folders to hide': 'Thư mục cần ẩn', 'Folders you opened, newest first.': 'Các thư mục bạn đã mở, mới nhất trước.',
-  'Foreach': 'Với mỗi', 'Forest': 'Rừng', 'Forget key': 'Quên khóa', 'Form family code editor': 'Trình soạn thảo mã của họ Form', 'Form repo': 'Kho Form',
+  'Foreach': 'Với mỗi', 'Forest': 'Rừng', 'Forget key': 'Quên khóa', 'Form repo': 'Kho Form',
   'Form repositories you open appear here.': 'Các kho lưu trữ Form bạn mở sẽ xuất hiện ở đây.',
   'Form repositories you opened, and the workspace open now.': 'Các kho lưu trữ Form bạn đã mở và không gian làm việc đang mở.',
   'Format Document': 'Định dạng tài liệu', 'Found at': 'Tìm thấy tại', 'Full access (skip CLI permission prompts)': 'Toàn quyền (bỏ qua lời nhắc cấp quyền của CLI)',

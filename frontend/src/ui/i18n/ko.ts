@@ -98,7 +98,7 @@ export const ko: Record<string, string> = {
   'Fit': '맞추기', 'Fit to window': '창에 맞추기', 'Fix with Sign and Push': '서명 후 푸시로 수정', 'Focus Files': '파일에 포커스', 'Focus Search': '검색에 포커스',
   'Folder': '폴더', 'Folder names separated by commas stay out of the file tree.': '쉼표로 구분한 폴더 이름은 파일 트리에 표시되지 않습니다.',
   'Folders and files': '폴더 및 파일', 'Folders to hide': '숨길 폴더', 'Folders you opened, newest first.': '연 폴더(최신순).',
-  'Foreach': '반복', 'Forest': '숲', 'Forget key': '키 삭제', 'Form family code editor': 'Form 제품군 코드 편집기', 'Form repo': 'Form 리포지토리',
+  'Foreach': '반복', 'Forest': '숲', 'Forget key': '키 삭제', 'Form repo': 'Form 리포지토리',
   'Form repositories you open appear here.': '연 Form 리포지토리가 여기에 표시됩니다.',
   'Form repositories you opened, and the workspace open now.': '연 Form 리포지토리와 현재 열려 있는 작업 영역입니다.',
   'Format Document': '문서 서식', 'Found at': '찾은 위치', 'Full access (skip CLI permission prompts)': '전체 액세스(CLI 권한 확인 건너뛰기)',

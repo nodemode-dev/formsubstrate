@@ -98,7 +98,7 @@ export const hi: Record<string, string> = {
   'Fit': 'फ़िट', 'Fit to window': 'विंडो में फ़िट करें', 'Fix with Sign and Push': 'हस्ताक्षर करें और पुश करें से ठीक करें', 'Focus Files': 'फ़ाइलों पर फ़ोकस करें', 'Focus Search': 'खोज पर फ़ोकस करें',
   'Folder': 'फ़ोल्डर', 'Folder names separated by commas stay out of the file tree.': 'अल्पविराम से अलग किए गए फ़ोल्डर नाम फ़ाइल ट्री में नहीं दिखते।',
   'Folders and files': 'फ़ोल्डर और फ़ाइलें', 'Folders to hide': 'छिपाने के लिए फ़ोल्डर', 'Folders you opened, newest first.': 'आपके खोले गए फ़ोल्डर, सबसे नए पहले।',
-  'Foreach': 'हर आइटम के लिए', 'Forest': 'जंगल', 'Forget key': 'कुंजी भूलें', 'Form family code editor': 'Form परिवार का कोड एडिटर', 'Form repo': 'Form रिपॉज़िटरी',
+  'Foreach': 'हर आइटम के लिए', 'Forest': 'जंगल', 'Forget key': 'कुंजी भूलें', 'Form repo': 'Form रिपॉज़िटरी',
   'Form repositories you open appear here.': 'आपके द्वारा खोली गई Form रिपॉज़िटरी यहाँ दिखती हैं।',
   'Form repositories you opened, and the workspace open now.': 'आपके द्वारा खोली गई Form रिपॉज़िटरी, और अभी खुला कार्यक्षेत्र।',
   'Format Document': 'दस्तावेज़ फ़ॉर्मेट करें', 'Found at': 'यहाँ मिला', 'Full access (skip CLI permission prompts)': 'पूर्ण पहुँच (CLI अनुमति संकेत छोड़ें)',
