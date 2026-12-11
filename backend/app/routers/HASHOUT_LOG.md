@@ -494,3 +494,11 @@ NOTICE.md lists every component and its licence but did not carry the licence te
 `--check` (run in CI's engine job) fails when the file is missing, an entry has neither text nor a note, a pinned requirement or the pinned PyInstaller is listed at another version, an installed package of the engine's closure is not listed, or the npm or crate entries differ from the lock files in either direction. The file is frozen into the engine (`--add-data ...;.`) and placed beside the app through `bundle.resources` (with LICENSE and NOTICE.md); `build_app` passes the engine folder through `--config`, which Tauri merges into that object. `GET /api/notices` serves it as plain text, capped at 16 MB, 404 when the build has none; `--selfcheck` reports `notices` and fails when it is missing. The engine does not download any binary, so there is no binary entry.
 
 Not reproduced yet: the texts of the libraries built into the interpreter (OpenSSL, libffi, SQLite, zlib, bzip2, xz, expat, libgcc_s); the runtime entry says so and NOTICE.md lists them.
+
+### backend/app/routers/terminal.py · shell_argv (Windows)
+
+- refers-to: backend/app/routers/terminal.py :: shell_argv, launch
+- kind: rationale
+- logged: v0.27.0 · 2026-12-11
+
+Checked for the family's terminal rule: the shell tab starts the person's shell as one word, with the folder given to the pseudo console as its working folder, so neither the folder (which may hold spaces) nor any word of Substrate's is parsed by cmd.exe; nothing is typed into the shell. The one change: `COMSPEC` is used only when it names an existing file. An empty or stale `COMSPEC` used to be passed as the program and the tab failed to start; now the tab falls back to PowerShell, then `cmd.exe`, found on the PATH. macOS and Linux are unchanged (`$SHELL -l`, else bash, else `/bin/sh`).

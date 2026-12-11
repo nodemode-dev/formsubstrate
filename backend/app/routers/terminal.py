@@ -99,7 +99,10 @@ def confine(cwd: str | None) -> str:
 
 def shell_argv() -> list[str]:
     if sys.platform == "win32":
-        return [os.environ.get("COMSPEC") or "cmd.exe"]
+        comspec = os.environ.get("COMSPEC", "")
+        if comspec and os.path.isfile(comspec):
+            return [comspec]
+        return [shutil.which("powershell.exe") or shutil.which("cmd.exe") or "cmd.exe"]
     shell = os.environ.get("SHELL") or "/bin/bash"
     if not os.path.isfile(shell):
         shell = shutil.which("bash") or "/bin/sh"
