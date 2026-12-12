@@ -123,3 +123,19 @@ Of the keys copied from FormVis, these had the image editor's meaning and were c
 - logged: v0.22.0 · 2026-11-22
 
 The scan skipped a `t(...)` whose closing parenthesis was followed by `{` or `:`, to leave out declarations such as a method `t(key: string): string {`. A `:` also follows the first branch of every conditional, so in `cond ? t('A') : t('B')` the key A was never collected: no table was required to hold it, and the window showed it in English in every language. Removed: `if (pv(ts[e + 1]) === '{' || pv(ts[e + 1]) === ':') continue;`. A `:` now skips the call only where a declaration can stand, when the token before `t` is `{`, `}` or `;` (or there is none). On the tree of 22 November the key list grew from 1392 to 1472 with none lost; the 80 keys it found were added to the tables in the same version.
+
+### frontend/scripts/i18n-check.mjs · enclosing, a return type with an object literal
+
+- refers-to: frontend/scripts/i18n-check.mjs :: enclosing (the return type skip); frontend/src/ui/panels/controls.ts :: numberRow; frontend/src/ui/settings.ts :: valueRow
+- kind: correction
+- logged: v0.27.1 · 2026-12-11
+
+To find the function whose parameter reaches t(), enclosing skips the return type after the parameter list up to the body's `{` or `=>`. A return type with an object literal, such as numberRow's `Row<number> & { input: HTMLInputElement }` or valueRow's `{ el: HTMLElement; value: HTMLElement }`, stopped the skip at its own `{`, so the type was taken for the body and the call sites were never read. Removed: `while (b < toks.length && pv(toks[b]) !== '{' && pv(toks[b]) !== '=>')`. A `{` now ends the skip only when what follows its closing `}` is not `{`, `=>`, `&` or `|`, so an object type in the return type is passed over. On the tree of 11 December this alone kept "Custom size (%)", "Found at", "Proxy" and "Certificate" in the key list once their t() moved into the helpers.
+
+### frontend/src/ui/i18n/extra · the Preferences row labels and choices
+
+- refers-to: frontend/src/ui/i18n/extra/*.ts (27 tables); frontend/src/ui/panels/controls.ts :: labelText; frontend/src/ui/settings.ts :: valueRow, optionLabel
+- kind: rationale
+- logged: v0.27.1 · 2026-12-11
+
+The Preferences row helpers showed their label as given, so the check never saw it and the labels stayed English in every language. With the labels and the choices of four selects going through t(), the key list grew from 1692 to 1733: 41 keys, from "Sign commits" and "Route through FormNET" to the font sizes, the auto save delays, "Choose when starting" and "value" (the slider's number box is named "<label> value"). Each was added to the `extra` part of the 27 full tables; es-MX and fr-CA take them from es and fr. They are machine translations, not reviewed by native speakers, and reuse each table's wording where it had it ("Custom Title Bar", "Menus in Window", "Word Wrap", "Commits", the language's word for workspace and headless).

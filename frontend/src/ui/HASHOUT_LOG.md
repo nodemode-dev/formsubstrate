@@ -362,3 +362,13 @@ Text on the accent: `accentInk` (the family's contrast rule) picks black or whit
 - logged: v0.27.0 · 2026-12-11
 
 Home's side panel header is the family's (FormDeck's `fd-home-brand`): the app's own mark (`brandMark`, 26 px), the name Substrate and "by nodemode.ai". The by-line sits under the name rather than beside it: beside it, it was cut to "by nodemod..." in the 232 px panel at 100%. It is marked `translate="no"` and `data-no-i18n`, so the page translator leaves it alone. The old tagline "Form family code editor" is gone, and with it its entry in every language table. About already shows the version, read from the engine's `__version__` through `/api/system/status`; it is unchanged.
+
+### frontend/src/ui/panels/controls.ts · labelText; frontend/src/ui/settings.ts · valueRow, optionLabel
+
+- refers-to: frontend/src/ui/panels/controls.ts :: labelText, sliderRow, selectRow, checkRow, toggleRow, colorRow, numberRow; frontend/src/ui/settings.ts :: valueRow, optionLabel, SettingsDialog constructor (scale, scaleCustom, menuEntry, netProxy, netFound, slotFound, agentsCard)
+- kind: removed-code
+- logged: v0.27.1 · 2026-12-11
+
+The row helpers wrote their label with `setText(q(root, 'span'), label)`, so a label in Preferences was English in every language unless the caller wrapped it in t(), and the three that did (Interface size, Custom size (%), Add to the applications menu (AppImage)) each needed their own onLanguage repaint. Each helper now calls labelText, which sets `t(label)` and repaints on a language change, the way grp, nt and fieldRow already did; sliderRow also repaints its two aria-labels. valueRow does the same when it has a label. Callers pass English. Removed from the constructor: `t()` around those three labels and around Proxy, Certificate and Found at, and the repaints `setText(q(this.scale.el, 'span'), t('Interface size'));`, `setText(q(this.scaleCustom.el, 'span'), t('Custom size (%)'));` and `onLanguage(() => setText(q(this.menuEntry.el, 'span'), t('Add to the applications menu (AppImage)')));`, which would otherwise have translated a translated label.
+
+Select choices are still built in English by selectRow, so the theme names, language names and model ids are never keys. optionLabel translates one choice by value and repaints it; it is called for the interface text sizes, the auto save delays, the headless permission modes and "Choose when starting". It takes one choice at a time because the check follows a parameter to its call sites but not through a loop over a parameter.

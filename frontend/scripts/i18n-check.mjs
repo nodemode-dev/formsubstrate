@@ -360,7 +360,7 @@ function enclosing(f, at, name) {
     if (idx < 0) continue;
     const sub = params[idx].kind === 'id' ? null : params[idx].names.indexOf(name);
     let b = e + 1;
-    if (pv(toks[b]) === ':') { b++; while (b < toks.length && pv(toks[b]) !== '{' && pv(toks[b]) !== '=>') { if (pv(toks[b]) in OPEN) b = close(toks, b); b++; } }
+    if (pv(toks[b]) === ':') { b++; while (b < toks.length && !(pv(toks[b]) === '{' && !['{', '=>', '&', '|'].includes(pv(toks[close(toks, b) + 1]))) && pv(toks[b]) !== '=>') { if (pv(toks[b]) in OPEN) b = close(toks, b); b++; } }
     if (pv(toks[b]) === '=>') {
       const end = pv(toks[b + 1]) === '{' ? close(toks, b + 1) : exprEnd(toks, b + 1);
       if (end < at) continue;

@@ -61,10 +61,22 @@ const nt = (text: string): HTMLElement => {
 
 const valueRow = (label: string, text: string): { el: HTMLElement; value: HTMLElement } => {
   const row = el('<div class="cv-field"><span></span><span class="cv-prefs-value"></span></div>');
-  setText(q(row, 'span'), label);
+  if (label) {
+    const paint = (): void => setText(q(row, 'span'), t(label));
+    paint();
+    onLanguage(paint);
+  }
   const value = q(row, '.cv-prefs-value');
   setText(value, text);
   return { el: row, value };
+};
+
+const optionLabel = (row: Row<string>, value: string, label: string): void => {
+  const option = row.el.querySelector<HTMLOptionElement>(`option[value="${value}"]`);
+  if (!option) return;
+  const paint = (): void => setText(option, t(label));
+  paint();
+  onLanguage(paint);
 };
 
 export class SettingsDialog {
@@ -124,8 +136,8 @@ export class SettingsDialog {
   private readonly agentStatus = el('<p class="cv-note cv-prefs-status cv-prefs-agentstatus" role="status"></p>');
   private readonly netToggle: Row<boolean>;
   private readonly netCert = el<HTMLInputElement>('<input class="cv-input" type="text" spellcheck="false" autocomplete="off" maxlength="4096" aria-label="Certificate path">');
-  private readonly netProxy = valueRow(t('Proxy'), '');
-  private readonly netFound = valueRow(t('Certificate'), '');
+  private readonly netProxy = valueRow('Proxy', '');
+  private readonly netFound = valueRow('Certificate', '');
   private readonly netStatus = el('<p class="cv-note cv-prefs-status cv-prefs-netstatus" role="status"></p>');
   private netState: FormnetStatus | null = null;
   private netError = '';
@@ -211,23 +223,22 @@ export class SettingsDialog {
     const pick = (p: Partial<Prefs>): void => this.change(p);
     this.language = selectRow('Language', languages().map(([c, n]) => [c, n]), (v) => { pick({ language: v as Prefs['language'] }); void setLanguage(v as Prefs['language']); });
     this.notice = numberRow('Notice seconds (0 for the default)', 0, 60, 1, (v) => pick({ noticeSeconds: v }));
-    this.scale = selectRow(t('Interface size'), [...UI_SCALE_PRESETS.map((p): [string, string] => [String(p), `${Math.round(p * 100)}%`]), ['custom', t('Custom')]], (v) => {
+    this.scale = selectRow('Interface size', [...UI_SCALE_PRESETS.map((p): [string, string] => [String(p), `${Math.round(p * 100)}%`]), ['custom', t('Custom')]], (v) => {
       if (v === 'custom') { this.scaleCustom.input.focus(); return; }
       void setScale(Number(v)).then(() => this.paintScale());
     });
-    this.scaleCustom = numberRow(t('Custom size (%)'), UI_SCALE_MIN * 100, UI_SCALE_MAX * 100, 1, () => undefined);
+    this.scaleCustom = numberRow('Custom size (%)',UI_SCALE_MIN * 100, UI_SCALE_MAX * 100, 1, () => undefined);
     this.scaleCustom.input.addEventListener('change', () => {
       const v = this.scaleCustom.input.valueAsNumber;
       void setScale(Number.isFinite(v) ? v / 100 : readScale()).then(() => this.paintScale());
     });
     onLanguage(() => {
-      setText(q(this.scale.el, 'span'), t('Interface size'));
-      setText(q(this.scaleCustom.el, 'span'), t('Custom size (%)'));
       const custom = this.scale.el.querySelector<HTMLOptionElement>('option[value="custom"]');
       if (custom) setText(custom, t('Custom'));
     });
     document.addEventListener(UI_SCALE_EVENT, () => this.paintScale());
     this.fontSize = selectRow('Interface text size', UI_FONT_SIZES.map(([k, l]) => [k, l]), (v) => pick({ uiFontSize: v as UiFontSize }));
+    for (const [k, l] of UI_FONT_SIZES) optionLabel(this.fontSize, k, l);
     this.animations = toggleRow('Animations', (v) => pick({ animations: v }));
     this.largeTabs = toggleRow('Large tabs', (v) => pick({ largeTabs: v }));
     this.themeAuto = toggleRow('Follow system appearance', (v) => pick({ themeAuto: v }));
@@ -253,6 +264,7 @@ export class SettingsDialog {
     const pickEditor = (p: Partial<Prefs>): void => { pick(p); document.dispatchEvent(new CustomEvent(EDITOR_PREFS_EVENT)); };
     this.editorAutoSave = toggleRow('Auto save', (v) => pickEditor({ editorAutoSave: v }));
     this.editorAutoSaveDelay = selectRow('Auto save delay', AUTO_SAVE_DELAYS.map(([k, l]): [string, string] => [k, l]), (v) => pickEditor({ editorAutoSaveDelay: Number(v) }));
+    for (const [k, l] of AUTO_SAVE_DELAYS) optionLabel(this.editorAutoSaveDelay, k, l);
     this.editorFormatOnSave = toggleRow('Format on save', (v) => pickEditor({ editorFormatOnSave: v }));
     this.editorBrackets = toggleRow('Bracket pair colours', (v) => pickEditor({ editorBracketColors: v }));
     this.terminalFont = numberRow('Font size', 8, 32, 1, (v) => pick({ terminalFontSize: v }));
@@ -261,11 +273,13 @@ export class SettingsDialog {
     this.netCert.addEventListener('change', () => { void this.saveFormnet({ certPath: this.netCert.value.trim() }); });
     this.netCert.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); this.netCert.blur(); } });
     this.model = selectRow('Default model', [['', 'Choose when starting'], ...MODELS.map((m): [string, string] => [m, m])], (v) => pick({ agentDefaultModel: v }));
+    optionLabel(this.model, '', 'Choose when starting');
     this.permission = selectRow('Headless permission mode', PERMISSION_MODES.map(([k, l]): [string, string] => [k, l]), (v) => pick({ agentPermissionMode: v as AgentPermissionMode }));
+    for (const [k, l] of PERMISSION_MODES) optionLabel(this.permission, k, l);
     this.sign = toggleRow('Sign commits', (v) => { this.gitSign = v; this.touchGit(); });
     this.slotEnabled = toggleRow('Enabled', (v) => pick({ formslotEnabled: v }));
     this.slotAuto = toggleRow('Start automatically', (v) => pick({ formslotAutoStart: v }));
-    this.slotFound = valueRow(t('Found at'), t('Not found'));
+    this.slotFound = valueRow('Found at', t('Not found'));
     this.slotPath.addEventListener('change', () => pick({ formslotPath: this.slotPath.value.trim().slice(0, 1024) }));
     this.slotPath.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); this.slotPath.blur(); } });
     this.slotBrowse.addEventListener('click', () => {
@@ -277,8 +291,7 @@ export class SettingsDialog {
     });
     this.accent = colorRow('Accent colour', (hex) => { setAccent(hex); this.sync(); });
     this.intensity = sliderRow('Accent intensity', 0, 1.5, 0.05, (v) => setIntensity(v), { def: 1 });
-    this.menuEntry = toggleRow(t('Add to the applications menu (AppImage)'), (v) => { void setDesktopEntry(v).then(() => this.paintMenuEntry()); });
-    onLanguage(() => setText(q(this.menuEntry.el, 'span'), t('Add to the applications menu (AppImage)')));
+    this.menuEntry = toggleRow('Add to the applications menu (AppImage)', (v) => { void setDesktopEntry(v).then(() => this.paintMenuEntry()); });
     setHidden(this.menuEntry.el, true);
     this.windowGroup = grp('Window', this.titleBar.el, this.menusRow.el, this.menuEntry.el, nt('The custom title bar and the menus in the window change from the next start where they apply.'));
 
@@ -515,7 +528,7 @@ export class SettingsDialog {
     for (const [program, title] of AGENT_PROGRAMS) {
       const head = el('<div class="cv-note-head" data-no-i18n></div>');
       setText(head, title);
-      const found = valueRow(t('Found at'), t('Looking for it'));
+      const found = valueRow('Found at', t('Looking for it'));
       found.value.classList.add('cv-prefs-oneline');
       found.value.setAttribute('data-no-i18n', '');
       const input = el<HTMLInputElement>('<input class="cv-input" type="text" spellcheck="false" autocomplete="off" maxlength="4096">');
