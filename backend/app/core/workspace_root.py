@@ -46,6 +46,15 @@ def set_current(path: str) -> str:
     return _root
 
 
+def open_from_launch() -> str | None:
+    path = os.environ.get("FORMSUBSTRATE_OPEN", "").strip()
+    if not path or not os.path.isabs(path) or not os.path.isdir(path):
+        return None
+    root = set_current(path)
+    push_recent(root)
+    return root
+
+
 def clear() -> None:
     global _root
     _root = None

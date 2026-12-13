@@ -22,7 +22,7 @@ AlreadyRunning = startup.Busy
 def apply_switches(argv: list[str]) -> list[str]:
     rest: list[str] = []
     items = list(argv)
-    valued = {"--user-data-dir": "FORMSUBSTRATE_DATA_DIR", "--port": "FORMSUBSTRATE_PORT", "--log-level": "FORMSUBSTRATE_LOG_LEVEL"}
+    valued = {"--user-data-dir": "FORMSUBSTRATE_DATA_DIR", "--port": "FORMSUBSTRATE_PORT", "--log-level": "FORMSUBSTRATE_LOG_LEVEL", "--open": "FORMSUBSTRATE_OPEN"}
     flags = {"--portable": ("FORMSUBSTRATE_PORTABLE", "1")}
     i = 0
     while i < len(items):

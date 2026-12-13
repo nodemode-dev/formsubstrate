@@ -7,7 +7,7 @@ from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from app.core import binres, config, lsp, runtime
+from app.core import binres, config, lsp, runtime, workspace_root
 from app.core import debug as debug_core
 from app.core.engine_addr import remember
 from app.core.local_guard import LocalGuard, token_mode
@@ -79,6 +79,9 @@ async def lifespan(_: FastAPI):
         log.info("%s", note)
     saved = _end_streams_on_signal()
     binres.warm()
+    opened = workspace_root.open_from_launch()
+    if opened:
+        log.info("opened %s from the launch", opened)
     await session_service.reconcile()
     trigger_service.start()
     yield

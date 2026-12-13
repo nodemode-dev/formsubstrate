@@ -298,3 +298,11 @@ On Windows a `.cmd` or `.bat` program that is not an npm, pnpm or bun shim goes 
 - A Claude Code session passes `--mcp-config` and `--settings` paths. The finder 1.2.0 gives a spaced path by its short name; where the volume keeps none, `launch` takes the fallback words, which name both files relative to the worktree (the settings copied beside the `mcp.json` in `.formsubstrate/`, which `info/exclude` already keeps out of git).
 
 Not run on Windows here; the routes were checked on Linux with the platform forced and stand-in batch programs.
+
+### backend/app/core/workspace_root.py · open_from_launch; the --open switch
+
+- refers-to: backend/app/core/workspace_root.py :: open_from_launch; backend/app/core/runtime.py :: apply_switches (--open); backend/app/main.py :: lifespan
+- kind: rationale
+- logged: v0.28.0 · 2026-12-12
+
+Another app (FormAT, to open a chat's folder) needs to start Substrate on a folder, and the open route takes only the window's token, which no outside app has. A start-time variable is the smallest door: it acts once, before any client connects, and gives no running route to an outside caller. The launcher's serve and boot routes run uvicorn and do not hand arguments to the engine, so the variable `FORMSUBSTRATE_OPEN` is the interface, and `--open` maps onto it for the desktop engine like `--port`. The folder is set before the window's reopen step runs, which keeps an already open workspace, so the launch folder wins over the last one. Checked by starting the engine with the variable set: `/api/workspace` answered that folder.
