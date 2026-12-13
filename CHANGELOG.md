@@ -4,6 +4,14 @@ Versions follow `v*.*.*` with dots. Dates are US Eastern. The newest version is 
 
 The app was renamed Substrate (family name FormSubstrate, machine name `formsubstrate`) at 0.17.0. The entries below read with the new name throughout; the git history keeps the former one.
 
+## 0.28.0 · 2026-12-12
+
+Open a folder from the launch, so another app can start Substrate on it.
+
+Added
+
+- Substrate opens the folder named by `FORMSUBSTRATE_OPEN`, or by `--open <folder>` for the desktop engine, when it starts, and adds it to the recent list. FormAT uses this to open a chat's folder in Substrate, and with the Claude Code IDE link on, the chat's Claude Code turns then see the file open in Substrate, the selection and the problems. The path must be absolute and a folder; anything else is ignored and the last workspace reopens as before.
+
 ## 0.27.1 · 2026-12-11
 
 Preferences in every language, and headless sessions that end at once.
