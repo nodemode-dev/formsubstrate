@@ -20,7 +20,7 @@ from app.routers import create as create_router
 from app.routers import mcp as mcp_router
 from app.routers import mcp_clients as mcp_clients_router
 from app.routers import ide as ide_router
-from app.services import ide_link
+from app.services import ide_link, secret_store
 from app.routers import cogentics as cogentics_router
 from app.routers import insight as insight_router
 from app.services.cogentics.hub import hub as cogentics_hub
@@ -77,6 +77,11 @@ async def lifespan(_: FastAPI):
         log.info("%s", note)
     for note in await asyncio.to_thread(secrets.migrate_keyring):
         log.info("%s", note)
+    try:
+        for note in await asyncio.to_thread(secret_store.carry_over):
+            log.info("%s", note)
+    except secret_store.StoreError as error:
+        log.error("the key store cannot be used: %s", error)
     saved = _end_streams_on_signal()
     binres.warm()
     opened = workspace_root.open_from_launch()

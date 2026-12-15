@@ -87,7 +87,7 @@ pyinstaller --noconfirm --clean --onedir --name formsubstrate-engine \
   --collect-submodules app --collect-submodules uvicorn --collect-submodules keyring \
   --copy-metadata keyring \
   --hidden-import formsubstrate_ptyhost --hidden-import formsubstrate_mcp --hidden-import ptyprocess \
-  --hidden-import app.services.gate_hook \
+  --hidden-import app.services.gate_hook --hidden-import cryptography.hazmat.primitives.ciphers.aead \
   --exclude-module tkinter \
   ${extra[@]+"${extra[@]}"} \
   "$FORMSUBSTRATE_ROOT/backend/formsubstrate_engine.py"

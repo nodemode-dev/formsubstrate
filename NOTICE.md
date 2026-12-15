@@ -22,12 +22,13 @@ The file-by-file map from formvis and substrata paths to formsubstrate paths is 
 | python-multipart | 0.0.32 | Apache-2.0 |
 | httpx | 0.28.1 | BSD-3-Clause |
 | keyring | 25.7.0 | MIT |
+| cryptography (AES-GCM sealing of keys where no keychain answers; a direct requirement on every system since v0.29.0) | 50.0.2 | Apache-2.0 OR BSD-3-Clause (its wheel bundles OpenSSL, Apache-2.0) |
 | ptyprocess (macOS, Linux) | 0.7.0 | ISC |
 | pywinpty (Windows) | 3.0.5 | MIT |
 
 Transitive packages of fastapi and uvicorn[standard] (starlette, pydantic, click, h11, httptools, uvloop, watchfiles, websockets, python-dotenv, PyYAML and others) get rows when the engine is first frozen (Phase F9).
 
-Frozen with PyInstaller, these are the packages the engine folder carries besides the six direct ones above (requirements.txt has seven lines; on any one platform ptyprocess or pywinpty applies, not both) (versions as installed from `requirements.txt` on 2026-10-30):
+Frozen with PyInstaller, these are the packages the engine folder carries besides the seven direct ones above (requirements.txt has eight lines; on any one platform ptyprocess or pywinpty applies, not both) (versions as installed from `requirements.txt` on 2026-10-30):
 
 | Package | Version | Licence |
 | --- | --- | --- |
@@ -41,7 +42,6 @@ Frozen with PyInstaller, these are the packages the engine folder carries beside
 | httptools, uvloop, watchfiles | 0.9.0, 0.23.0, 1.3.0 | MIT |
 | websockets, python-dotenv, PyYAML | 17.3, 1.2.4, 6.0.3 | BSD-3-Clause, BSD-3-Clause, MIT |
 | SecretStorage (Linux keyring backend), jeepney | 3.5.0, 0.9.0 | BSD-3-Clause, MIT |
-| cryptography (via SecretStorage) | 50.0.2 | Apache-2.0 OR BSD-3-Clause |
 | cffi, pycparser | 2.1.1, 3.12 | MIT-0, BSD-3-Clause |
 | jaraco.classes, jaraco.context, jaraco.functools, more-itertools | 3.4.0, 6.1.2, 4.6.0, 11.2.1 | MIT |
 

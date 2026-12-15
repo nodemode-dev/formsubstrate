@@ -194,6 +194,10 @@ def is_desktop() -> bool:
     return os.environ.get("FORMSUBSTRATE_DESKTOP") == "1"
 
 
+def is_android() -> bool:
+    return os.environ.get("FORMSUBSTRATE_PLATFORM") == "android"
+
+
 def cors_origins() -> list[str]:
     raw = os.environ.get("FORMSUBSTRATE_CORS_ORIGINS")
     if raw:

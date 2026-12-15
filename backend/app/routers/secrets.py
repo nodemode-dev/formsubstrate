@@ -18,12 +18,14 @@ RESERVED = ("mcp.", "plugin.", "cogentics-", "webhook-")
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9_.-]{0,63}$")
 INDEX_NAME = "secrets-index.json"
 VALUE_MAX = 65536
-NO_KEYRING = "the system keychain refused"
-TRACKED_RESERVED = ("cogentics-api-key",)
+NO_KEYRING = "the key store refused"
 
 
 def _names() -> list[str]:
-    return [name for name in secret_store.names() if not name.startswith(RESERVED)]
+    try:
+        return [name for name in secret_store.names() if not name.startswith(RESERVED)]
+    except secret_store.StoreError as error:
+        raise _unavailable(error)
 
 
 def _old_names() -> list[str]:
@@ -78,34 +80,25 @@ def _candidates() -> list[tuple[str, str]]:
 
 def migrate_keyring() -> list[str]:
     marker = config.data_dir() / KEYRING_MARKER
-    if marker.exists():
+    if marker.exists() or config.is_android():
         return []
     notes: list[str] = []
     copied: list[str] = []
-    found: dict[str, bool] = {}
     for service, name in _candidates():
-        tracked = service == SERVICE and bool(NAME_RE.fullmatch(name)) and (not name.startswith(RESERVED) or name in TRACKED_RESERVED)
         try:
             if keyring.get_password(service, name) is not None:
-                if tracked:
-                    found[name] = True
                 continue
             value = keyring.get_password(service.replace(SERVICE, OLD_SERVICE, 1), name)
             if value is None:
-                if tracked:
-                    found[name] = False
                 continue
-            keyring.set_password(service, name, value)
+            if service == SERVICE:
+                secret_store.put(name, value)
+            else:
+                keyring.set_password(service, name, value)
             copied.append(name)
-            if tracked:
-                found[name] = True
         except Exception as error:
             notes.append(f"keychain migration stopped at secret '{name}': {error.__class__.__name__}; it will be tried again at the next start")
             return notes
-    try:
-        secret_store.settle_many(found, complete=True)
-    except OSError as error:
-        notes.append(f"keychain migration could not write the secrets index: {error.__class__.__name__}; it will be rebuilt as secrets are used")
     if copied:
         notes.append(f"copied {len(copied)} secret(s) from the old keychain service to the new one: {', '.join(copied)}; the old entries were left in place")
     else:
@@ -136,7 +129,10 @@ def list_names() -> dict:
 @router.get("/secrets/{name}")
 def present(name: str) -> dict:
     _check(name)
-    return secret_store.status(name)
+    try:
+        return secret_store.status(name)
+    except secret_store.StoreError as error:
+        raise _unavailable(error)
 
 
 @router.put("/secrets/{name}", dependencies=[Depends(require_window)])
