@@ -91,6 +91,19 @@ body { font-size: var(--fs-12); line-height: 1.35; }
 
 .cv-caption { position: absolute; right: 0; top: 0; height: 100%; display: flex; }
 .cv-caption[hidden] { display: none; }
+.cv-resize-edges[hidden] { display: none; }
+.cv-resize-edge { position: fixed; z-index: var(--z-frame); }
+.cv-resize-edge.is-north, .cv-resize-edge.is-south { left: 8px; right: 8px; height: 4px; cursor: ns-resize; }
+.cv-resize-edge.is-east, .cv-resize-edge.is-west { top: 8px; bottom: 8px; width: 4px; cursor: ew-resize; }
+.cv-resize-edge.is-north { top: 0; }
+.cv-resize-edge.is-south { bottom: 0; }
+.cv-resize-edge.is-east { right: 0; }
+.cv-resize-edge.is-west { left: 0; }
+.cv-resize-edge.is-northeast, .cv-resize-edge.is-northwest, .cv-resize-edge.is-southeast, .cv-resize-edge.is-southwest { width: 8px; height: 8px; }
+.cv-resize-edge.is-northeast { top: 0; right: 0; cursor: nesw-resize; }
+.cv-resize-edge.is-southwest { bottom: 0; left: 0; cursor: nesw-resize; }
+.cv-resize-edge.is-northwest { top: 0; left: 0; cursor: nwse-resize; }
+.cv-resize-edge.is-southeast { bottom: 0; right: 0; cursor: nwse-resize; }
 .cv-caption-btn { width: var(--cv-titlebar-h); height: 100%; display: grid; place-items: center; border: 0; background: transparent; color: var(--text-secondary); cursor: default; }
 .cv-caption-btn:hover { background: var(--border-light); color: var(--text-primary); }
 .cv-caption-btn.is-close:hover { background: var(--danger); color: var(--text-on-accent); }

@@ -24,7 +24,7 @@ import { setTerminalHook } from './extensions/sessions';
 import { systemStatus } from './io/api';
 import { sessionsClient } from './io/sessions';
 import { forgetRecent, readFile, recentWorkspaces, writeFile } from './io/workspace';
-import { CaptionButtons, wantsCustomTitleBar } from './ui/caption-buttons';
+import { CaptionButtons, isLinuxShell, ownTitleBar, setDesktopTitleBar } from './ui/caption-buttons';
 import { CommandPalette } from './ui/command-palette';
 import { comboOf, Commands, type Command } from './ui/commands';
 import { brandMark } from './ui/brand';
@@ -40,7 +40,7 @@ import { Home } from './ui/home';
 import { onLanguage, startLanguage, startPageTranslator, t } from './ui/i18n';
 import { icon } from './ui/icons';
 import { MenuBar, setMenuStyle, type MenuDef } from './ui/menu';
-import { menusInWindow, MENUS_IN_WINDOW_KEY, NativeMenus, textFieldFocused, wantsNativeMenus } from './ui/native-menu';
+import { NativeMenus, textFieldFocused, wantsNativeMenus } from './ui/native-menu';
 import { installNumberFields } from './ui/number-fields';
 import { openFilePrompt, openFolderAt, openFolderPrompt, setFileOpener } from './ui/open-folder';
 import { CloneDialog, NewAppDialog } from './ui/new-app-dialog';
@@ -70,16 +70,18 @@ import { workspace as store } from './ui/workspace-store';
 const APP = 'Substrate';
 const FONT_WAIT_MS = 2500;
 const ENGINE_POLL_MS = 15000;
-const CUSTOM_TITLE_KEY = 'formsubstrate.customTitleBar';
 const TEXT_EDITS = new Set(['undo', 'redo', 'cut', 'copy', 'paste', 'select-all']);
 const isTauri = (): boolean => '__TAURI_INTERNALS__' in window;
 
-function stored(key: string): string | null {
-  try { return localStorage.getItem(key); } catch { return null; }
-}
-
-function keep(key: string, value: string): void {
-  try { localStorage.setItem(key, value); } catch { return; }
+async function useDesktopTitleBar(on: boolean, done: () => void): Promise<void> {
+  try {
+    const { invoke } = await import('@tauri-apps/api/core');
+    const now = await invoke<{ desktop: boolean }>('titlebar_set', { desktop: on });
+    setDesktopTitleBar(now.desktop);
+    done();
+  } catch (err) {
+    toast(err instanceof Error ? err.message : String(err), 'error');
+  }
 }
 
 const SHELL = `<div class="cv-app">
@@ -274,11 +276,7 @@ export async function startApp(): Promise<void> {
     } },
     { id: 'command-palette', label: 'Command Palette...', keys: ['Shift+Mod+P', 'Mod+K'], run: () => palette.show() },
     { id: 'toggle-theme', label: 'Toggle Light or Dark', run: toggleTheme },
-    { id: 'menus-in-window', label: 'Menus in Window', enabled: () => isTauri() && /Mac/.test(navigator.platform), checked: menusInWindow, run: () => {
-      keep(MENUS_IN_WINDOW_KEY, menusInWindow() ? '0' : '1');
-      toast(menusInWindow() ? 'The menus stay in the window from the next start.' : 'The menus go to the menu bar from the next start.', 'info');
-    } },
-    { id: 'custom-title-bar', label: 'Custom Title Bar', enabled: wantsCustomTitleBar, checked: () => captionButtons.active, run: () => { keep(CUSTOM_TITLE_KEY, captionButtons.active ? '0' : '1'); captionButtons.sync(); } },
+    { id: 'desktop-titlebar', label: "Use the Desktop's Titlebar", enabled: isLinuxShell, checked: () => isLinuxShell() && !captionButtons.active, run: () => { void useDesktopTitleBar(captionButtons.active, () => captionButtons.sync()); } },
     { id: 'zoom-in', label: 'Zoom In', keys: ['Mod+='], enabled: () => readScale() < UI_SCALE_MAX, run: () => { void zoomIn(); } },
     { id: 'zoom-out', label: 'Zoom Out', keys: ['Mod+-'], enabled: () => readScale() > UI_SCALE_MIN, run: () => { void zoomOut(); } },
     { id: 'zoom-reset', label: 'Actual Size', keys: ['Mod+0'], enabled: () => readScale() !== 1, run: () => { void zoomReset(); } },
@@ -324,7 +322,7 @@ export async function startApp(): Promise<void> {
     { label: 'File', items: ['open-folder', 'open-file', 'open-recent', 'clone-repo', 'new-form-app', '-', 'save', 'save-all', '-', 'close-tab', '-', 'workspace-trust', 'settings', '-', 'quit'] },
     { label: 'Edit', items: ['undo', 'redo', '-', 'cut', 'copy', 'paste', '-', 'select-all', '-', 'find', 'search-in-files'] },
     { label: 'Selection', items: ['select-all', '-', 'select-next', 'select-all-occurrences'] },
-    { label: 'View', items: ['home-toggle', 'command-palette', '-', 'toggle-sidebar', 'toggle-right-panel', 'toggle-split', 'focus-files', 'focus-search', 'view-graph', 'view-studio', 'studio-new', '-', 'toggle-word-wrap', '-', 'md-preview-toggle', 'md-preview-side', '-', 'toggle-theme', 'menus-in-window', 'custom-title-bar', '-', 'zoom-in', 'zoom-out', 'zoom-reset'] },
+    { label: 'View', items: ['home-toggle', 'command-palette', '-', 'toggle-sidebar', 'toggle-right-panel', 'toggle-split', 'focus-files', 'focus-search', 'view-graph', 'view-studio', 'studio-new', '-', 'toggle-word-wrap', '-', 'md-preview-toggle', 'md-preview-side', '-', 'toggle-theme', 'desktop-titlebar', '-', 'zoom-in', 'zoom-out', 'zoom-reset'] },
     { label: 'Go', items: ['go-to-file', 'go-to-symbol', 'go-to-symbol-workspace', '-', 'lsp-definition', 'lsp-references', 'lsp-rename', 'lsp-format', '-', 'lsp-outline', 'lsp-problems', 'lsp-servers', 'lsp-restart', '-', 'next-tab', 'previous-tab'] },
     { label: 'Run', items: ['debug-start', 'debug-stop', '-', 'debug-step-over', 'debug-step-into', 'debug-step-out', '-', 'debug-toggle-breakpoint', 'debug-focus', '-', 'run-task', 'run-build-task', 'run-stop', 'tasks-configure'] },
     { label: 'Terminal', items: ['terminal-toggle', '-', 'terminal-new-claude', 'terminal-new', '-', 'terminal-new-codex', 'terminal-new-cursor', 'terminal-new-antigravity', 'terminal-new-grok', 'terminal-new-opencode', 'terminal-new-ollama'] },
@@ -360,7 +358,7 @@ export async function startApp(): Promise<void> {
 
   new MenuBar(q(root, '.cv-menubar'), commands, menus);
   const titleTools = new TitleTools(q(root, '.cv-titlebar'), commands);
-  captionButtons = new CaptionButtons(q(root, '.cv-titlebar'), () => stored(CUSTOM_TITLE_KEY) === '1');
+  captionButtons = new CaptionButtons(q(root, '.cv-titlebar'), ownTitleBar);
   new Tabs(q(root, '.cv-tab-strip'), store, (id) => requestClose(id), q(root, '.cv-tb-doc'));
   const status = new StatusBar(q(root, '.cv-status'), store);
   const pr = loadPrefs();

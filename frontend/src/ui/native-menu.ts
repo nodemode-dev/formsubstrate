@@ -3,11 +3,10 @@ import type { MenuDef, MenuItem as MenuSpec } from './menu';
 import { editorFocused } from './editor/bridge';
 import { t } from './i18n';
 
-export const wantsNativeMenus = (): boolean => '__TAURI_INTERNALS__' in window && /Mac/.test(navigator.platform) && !menusInWindow();
+export const wantsNativeMenus = (): boolean => '__TAURI_INTERNALS__' in window && /Mac/.test(navigator.platform);
 
-export const MENUS_IN_WINDOW_KEY = 'formsubstrate.menusInWindow';
-export function menusInWindow(): boolean {
-  try { return localStorage.getItem(MENUS_IN_WINDOW_KEY) === '1'; } catch { return false; }
+export function markNativeMenus(): void {
+  if (wantsNativeMenus()) document.documentElement.classList.add('has-native-menus');
 }
 
 export function accelerator(combo: string | undefined): string | null {
@@ -89,7 +88,8 @@ export class NativeMenus {
       const menu = await api.Menu.new({ items: top as never[] });
       await menu.setAsAppMenu();
       this.items = items;
-      document.documentElement.classList.add('has-native-menus');
+    } catch (err) {
+      console.error('the macOS menu bar could not be built; the menus stay out of the window on macOS', err);
     } finally {
       this.building = false;
       if (this.again) { this.again = false; void this.build(); }

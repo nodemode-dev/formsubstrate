@@ -198,6 +198,7 @@
   --z-account-panel: 10500;
   --z-overlay: 50000;
   --z-overlay-modal: 60000;
+  --z-frame: 90000;
   --z-debug: 100000;
 
   --cv-titlebar-h: 40px;
