@@ -52,7 +52,7 @@ export class ConsolePane {
 <div class="cn-head">${t('Recent turns with tracked changes')}</div><div class="cn-recent"></div><p class="cn-none cn-recent-none cv-note">${t('Nothing yet. Turns that write files are listed here.')}</p></section>
 <section class="cn-page" id="cn-page-approvals" role="tabpanel" aria-labelledby="cn-tab-approvals" data-page="approvals" hidden><div class="cn-approvals"></div><p class="cn-none cn-approvals-none cv-note">${t('Nothing pending. Gated tools wait here for your decision.')}</p></section>
 <section class="cn-page" id="cn-page-providers" role="tabpanel" aria-labelledby="cn-tab-providers" data-page="providers" hidden>
-<div class="cn-form"><label class="cn-field"><span>${t('Provider')}</span><select class="cn-prov"><option value="${NEW_PROVIDER}">${t('Add your own provider...')}</option></select></label>
+<div class="cn-form"><label class="cn-field"><span>${t('Provider')}</span><select class="cn-prov"><option value="${NEW_PROVIDER}">${t('Custom OpenAI compatible')}</option></select></label>
 <label class="cn-field cn-name-row" hidden><span>${t('Name')}</span><input class="cv-input cn-name" maxlength="80" placeholder="${t('My provider')}"></label>
 <label class="cn-field"><span>${t('Base URL')}</span><input class="cv-input cn-url" placeholder="https://example.com/v1"></label>
 <label class="cn-field"><span>${t('Model')}</span><input class="cv-input cn-model" list="cn-models" autocomplete="off"><datalist id="cn-models"></datalist></label>

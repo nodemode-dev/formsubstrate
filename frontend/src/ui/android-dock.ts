@@ -39,7 +39,7 @@ function build(host: HTMLElement, commands: Commands): void {
   const list = q(pane, '.ft-android-list');
   let last: TermuxAnswer | null = null;
   const label = (): void => {
-    setText(lead, t('Claude Code, Codex, OpenCode and Grok Build run on this device inside Termux. Substrate lists the ones Termux has and starts them there. Ollama is reached by its address, and API agents use your providers.'));
+    setText(lead, t('Claude Code, Codex, OpenCode and Grok Build run inside Termux on this device. Substrate lists the ones Termux has and starts them there.'));
     setText(allowBtn, t('Allow Termux commands'));
     setText(checkBtn, t('Check Termux'));
     for (const b of Array.from(pane.querySelectorAll<HTMLButtonElement>('[data-cmd-run]'))) {
