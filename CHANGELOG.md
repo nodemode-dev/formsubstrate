@@ -4,6 +4,28 @@ Versions follow `v*.*.*` with dots. Dates are US Eastern. The newest version is 
 
 The app was renamed Substrate (family name FormSubstrate, machine name `formsubstrate`) at 0.17.0. The entries below read with the new name throughout; the git history keeps the former one.
 
+## 0.29.0 · 2026-12-15
+
+Substrate for Android, every language model provider in the Console, OpenCode and Ollama in the dock, Substrate's own titlebar on Linux and Windows, and keys that are never kept in plain text.
+
+Added
+
+- Substrate for Android 14 and newer (arm64): the same engine and window inside the app, with the desktop layout on a wide window with a mouse, touch sizes on tablets and one column on phones, and the full menu row on each. The editor, search, previews, the graph and Studio, Cogentics with API agents and the Console work there; terminals, agent sessions, git, tasks and graph runs need a desktop computer and say so. Text and code files open from other apps through View and Send.
+- On Android the dock lists the providers, Ollama at its address, and Claude Code, Codex, OpenCode and Grok Build when Termux has them, each started inside Termux; without Termux set up, it shows the two steps that set it up.
+- Console, Providers offers OpenCode, OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama and LM Studio beside your own OpenAI-compatible entries, each with its own key and its model list. OpenCode's GPT models use its Responses address and its Anthropic models the Messages address. The provider you had set moves over with its key.
+- OpenCode and Ollama in the terminal dock, the Terminal and Agents menus, Install and Preferences, Agents. An Ollama tab runs the Ollama provider's model; when only an Ollama server answers, Use Ollama for API Agents makes it the provider.
+- On Linux and Windows Substrate draws its own titlebar from the first frame, with the menus, minimise, maximise and close, and resize edges on every side. On Linux, Use the Desktop's Titlebar (Preferences and View) puts the menus in a row under the desktop's titlebar instead.
+
+Changed
+
+- Grok is shown as Grok Build.
+- formMCP and formslot are found where FormPortal installed them, in the apps folder chosen in FormPortal, before they are looked for on the PATH.
+- On macOS the menus are only in the system menu bar; Menus in Window and Custom Title Bar are gone.
+
+Fixed
+
+- Where a computer has no keychain, keys were kept in a plain file in the data folder; they are now sealed in a file only you can read, with its key kept apart, and the plain file of earlier versions is sealed and removed at the first start. MCP server headers, plugin secrets and webhook secrets now work on computers without a keychain. A key store that cannot be opened is reported instead of being read as empty.
+
 ## 0.28.0 · 2026-12-12
 
 Open a folder from the launch, so another app can start Substrate on it.
