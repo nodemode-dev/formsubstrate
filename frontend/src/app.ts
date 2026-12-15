@@ -25,6 +25,8 @@ import { systemStatus } from './io/api';
 import { sessionsClient } from './io/sessions';
 import { forgetRecent, readFile, recentWorkspaces, writeFile } from './io/workspace';
 import { CaptionButtons, isLinuxShell, ownTitleBar, setDesktopTitleBar } from './ui/caption-buttons';
+import { onAndroid, takeIncoming } from './io/android';
+import { installAndroidDock } from './ui/android-dock';
 import { CommandPalette } from './ui/command-palette';
 import { comboOf, Commands, type Command } from './ui/commands';
 import { brandMark } from './ui/brand';
@@ -71,6 +73,7 @@ const APP = 'Substrate';
 const FONT_WAIT_MS = 2500;
 const ENGINE_POLL_MS = 15000;
 const TEXT_EDITS = new Set(['undo', 'redo', 'cut', 'copy', 'paste', 'select-all']);
+const DESKTOP_ONLY = /^(terminal-new|agent-|git-|debug-|lsp-|run-|runs-|tasks-|formslot-|clone-repo$|new-form-app$|minimize$|zoom$)/;
 const isTauri = (): boolean => '__TAURI_INTERNALS__' in window;
 
 async function useDesktopTitleBar(on: boolean, done: () => void): Promise<void> {
@@ -198,7 +201,9 @@ export async function startApp(): Promise<void> {
   installStudio(store, commands, views);
   const later = new Set<string>();
   const soon = (cmd: Command): Command => { later.add(cmd.id); return { ...cmd, enabled: () => false }; };
-  commands.blocked = (cmd) => (later.has(cmd.id) ? t('Not available yet') : '');
+  const android = onAndroid();
+  commands.blocked = (cmd) => (later.has(cmd.id) ? t('Not available yet') : android && DESKTOP_ONLY.test(cmd.id) ? t('Not available on Android') : '');
+  installAndroidDock(commands);
   const dock = new TerminalDock(root, commands);
 
   let lastField: HTMLElement | null = null;
@@ -334,6 +339,14 @@ export async function startApp(): Promise<void> {
 
   const home = new Home(stage, store, commands, { recent: recentWorkspaces, openPath: openFolderAt, forget: forgetRecent, openTerminal: (id) => { void dock.reveal(id); } });
   setFileOpener(openInEditor);
+  takeIncoming((paths) => { void (async () => {
+    for (const path of paths) {
+      const folder = path.slice(0, path.lastIndexOf('/'));
+      const ws = store.workspace?.path;
+      if (folder && (!ws || (path !== ws && !path.startsWith(`${ws}/`)))) await openFolderAt(folder);
+      await openInEditor(path);
+    }
+  })().catch((err: unknown) => toast(err instanceof Error ? err.message : String(err), 'error')); });
   new TrustBanner(document.getElementById('overlay-root') ?? stage, store);
   window.addEventListener(TRUST_EVENT, () => { if (commands.get('lsp-restart')) commands.run('lsp-restart'); });
   const syncSessions = (): void => {

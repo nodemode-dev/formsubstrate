@@ -2,6 +2,8 @@ import type { FitAddon } from '@xterm/addon-fit';
 import type { WebglAddon } from '@xterm/addon-webgl';
 import type { Terminal, ITheme } from '@xterm/xterm';
 import { agentTitle, agents, type DockProgram } from '../io/agents';
+import { onAndroid } from '../io/android';
+import { ANDROID_PANE } from './android-dock';
 import type { Gate, GateChoice } from '../io/formslot';
 import { sessionsClient } from '../io/sessions';
 import { createOwnedTerminal, createTerminal, deleteTerminal, listTerminals, setOwnedOpener, terminalSocket, type OwnedCommand, type TerminalInfo, type TerminalKind } from '../io/terminals';
@@ -35,7 +37,7 @@ const DEFAULT_ROWS = 24;
 const OTHER_AGENTS: readonly DockProgram[] = ['codex', 'cursor', 'antigravity', 'grok', 'opencode'];
 const agentItem = (p: DockProgram): string => (agents.found(p) || agents.cached().length === 0 ? `terminal-new-${p}` : `agent-install-${p}`);
 const ollamaItems = (): string[] => (agents.found('ollama') ? ['terminal-new-ollama', 'ollama-provider'] : agents.server('ollama') ? ['ollama-provider'] : [agentItem('ollama')]);
-const newItems = (): string[] => [agentItem('claude'), 'terminal-new', '-', ...OTHER_AGENTS.map(agentItem), ...ollamaItems(), '-', 'providers-open'];
+const newItems = (): string[] => (onAndroid() ? ['android-agents', 'providers-open', 'ollama-provider'] : [agentItem('claude'), 'terminal-new', '-', ...OTHER_AGENTS.map(agentItem), ...ollamaItems(), '-', 'providers-open']);
 let grokHinted = false;
 const firstKind = async (): Promise<TerminalKind> => {
   if (agents.cached().length === 0) { try { await agents.list(); } catch { return 'shell'; } }
@@ -173,7 +175,9 @@ export class TerminalDock {
     document.documentElement.setAttribute('data-ft-dock', on ? 'open' : 'closed');
     this.applyHeight();
     this.paintGate();
-    if (on) {
+    if (on && onAndroid()) {
+      void this.openPane(ANDROID_PANE);
+    } else if (on) {
       void this.boot().then(async () => {
         if (this.open && this.order.length === 0) await this.spawn(await firstKind());
         else this.showActive(true);
