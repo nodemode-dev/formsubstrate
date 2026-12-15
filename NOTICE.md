@@ -139,6 +139,23 @@ The build-time transitive packages (Vite 8, TypeScript 7 and the Tauri CLI, none
 
 No crate in the graph is GPL, AGPL or LGPL-only, and none has a non-commercial or no-derivatives term.
 
+## Android app (since v0.29.0)
+
+The Android APK carries the engine and the built window inside a Kotlin shell. Its own `THIRD-PARTY-NOTICES.txt` is written by `setup/notices_android.py` from what is installed for Android; the texts kept for components that publish none are in `setup/licence_texts/android/`.
+
+| Component | Version | Licence | Use |
+| --- | --- | --- | --- |
+| Chaquopy (Gradle plugin and runtime) | 17.2.0 | MIT | runs the engine's Python inside the app |
+| CPython for Android (from Chaquopy) | 3.13 | PSF-2.0 | the engine's interpreter |
+| OpenSSL, SQLite, bzip2, xz (linked by that interpreter) | 3, 3, 1.0.8, 5.4.6 | Apache-2.0, public domain, bzip2-1.0.6, 0BSD and public domain | as linked by the interpreter |
+| AndroidX AppCompat, Activity, Core, WebKit | 1.7.1, 1.10.1, as resolved, 1.14.0 | Apache-2.0 | the shell |
+| Kotlin standard library | 2.2.21 | Apache-2.0 | the shell |
+| Python packages for Android (`backend/requirements_android.txt`): fastapi, pydantic, pydantic-core (built from source by `setup/android_wheels.py`), uvicorn, h11, wsproto, python-multipart, httpx and their dependencies | as pinned | MIT, BSD-3-Clause, Apache-2.0 (as in the engine rows above) | the engine |
+| cryptography (from Chaquopy's repository) | 42.0.8 | Apache-2.0 OR BSD-3-Clause | sealing keys with the Android Keystore-wrapped data key |
+| `Termux.kt`, `EngineProvider.kt`, `SecretKey.kt` | the sprint's shared copies | GPL-3.0-only (the owner's code, as this app) | the Termux bridge, the engine provider for other Form apps and the Keystore data key |
+
+No program is shipped in `jniLibs`: the Android build runs no separate program.
+
 ## Found on the system, never bundled
 
 The desktop window is drawn by the system webview, which the app uses and does not ship: WebKitGTK and GTK on Linux (LGPL-2.1, dynamically linked and replaceable by the system package; installed with the `.deb` dependencies), and the system libdbus-1 that `libdbus-sys` links dynamically on Linux (AFL-2.1 OR GPL-2.0-or-later, taken under AFL-2.1; not vendored and not shipped), WKWebView on macOS (part of the operating system) and WebView2 on Windows (the Microsoft Edge WebView2 runtime, installed by Windows or the app's installer). Also: git (GPL-2.0), the `claude` command, Node.js and Python for development. ripgrep (`rg`, MIT OR Unlicense) when present, run as a separate program for workspace search; a Python search is used without it. From v0.7.0: formslot (GPL-3.0-only, the owner's), run as a separate program and reached over its 127.0.0.1 service; debugpy (MIT) in the workspace's Python or on PATH, started as `python -m debugpy.adapter` and never imported by the engine; language servers (the TypeScript 7 `tsc --lsp`, typescript-language-server, pyright-langserver, pylsp, each under its own licence) found in the workspace's `node_modules/.bin`, `.venv` or `venv`, or on PATH, and run as separate programs.
