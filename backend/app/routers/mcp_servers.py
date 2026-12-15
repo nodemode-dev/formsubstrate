@@ -6,7 +6,6 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from app.core import workspace_root as ws
-from app.core.binres import find_bin
 from app.core.local_guard import require_window
 from app.routers import tools as tools_router
 from app.services import mcp_tools, secret_store
@@ -42,7 +41,7 @@ def builtin_rows() -> list[dict]:
 
     launcher = config.REPO_DIR / ("formsubstrate.bat" if os.name == "nt" else "formsubstrate")
     rows.append({"name": "formsubstrate launcher", "origin": "builtin", "transport": "stdio", "url": "", "command": redact_command(f"{launcher} mcp") if launcher.is_file() else "", "status": "connected" if launcher.is_file() else "missing", "detail": "written into session mcp.json" if launcher.is_file() else "not next to the engine", "tools": len(mcp_tools.TOOLS), "enabled": True})
-    formmcp = os.environ.get("FORMMCP_BIN") or find_bin("formmcp")
+    formmcp = formslot_service.formmcp_binary()
     rows.append({"name": "formMCP", "origin": "builtin", "transport": "stdio", "url": "", "command": os.path.basename(formmcp) if formmcp and os.path.isfile(formmcp) else "", "status": "connected" if formmcp and os.path.isfile(formmcp) else "missing", "detail": "written into session mcp.json" if formmcp else "not found", "tools": 0, "enabled": True})
     slot = formslot_service.binary()
     rows.append({"name": "formslot", "origin": "builtin", "transport": "stdio", "url": "", "command": redact_command(f"{slot} mcp") if slot else "", "status": "connected" if slot else "missing", "detail": "written into session mcp.json" if slot else "not found", "tools": 0, "enabled": True})

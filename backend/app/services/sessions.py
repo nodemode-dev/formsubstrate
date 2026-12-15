@@ -322,7 +322,7 @@ async def _formslot_has_mcp(path: str) -> bool:
 async def _mcp_config() -> tuple[dict, list[str]]:
     servers: dict[str, dict] = {}
     notes: list[str] = []
-    formmcp = os.environ.get("FORMMCP_BIN") or find_bin("formmcp")
+    formmcp = formslot_service.formmcp_binary()
     if formmcp and os.path.isfile(formmcp):
         servers["formMCP"] = {"command": os.path.abspath(formmcp), "args": []}
     else:

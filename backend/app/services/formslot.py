@@ -10,7 +10,7 @@ from pathlib import Path
 
 import httpx
 
-from app.core import runtime, workspace_root as ws
+from app.core import formportal_paths, runtime, workspace_root as ws
 from app.core.binres import find_bin
 
 SERVICE_FILE = "service.json"
@@ -37,7 +37,14 @@ def binary() -> str | None:
     forced = os.environ.get("FORMSLOT_BIN")
     if forced and os.path.isfile(forced) and os.access(forced, os.X_OK):
         return os.path.abspath(forced)
-    return find_bin("formslot") or find_bin("formslot-cli")
+    return formportal_paths.cli("formslot", ("formslot", "formslot-cli")) or find_bin("formslot") or find_bin("formslot-cli")
+
+
+def formmcp_binary() -> str | None:
+    forced = os.environ.get("FORMMCP_BIN")
+    if forced:
+        return forced if os.path.isfile(forced) else None
+    return formportal_paths.cli("formmcp", ("formmcp", "formMCP")) or find_bin("formmcp")
 
 
 def data_folder() -> Path:
