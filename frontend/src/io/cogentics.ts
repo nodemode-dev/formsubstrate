@@ -54,7 +54,9 @@ export interface Spend { prompt_tokens: number; completion_tokens: number; cost:
 export interface CatalogGroup { vendor: string; models: Array<{ id: string; label: string }> }
 export interface Preset { name: string; label: string; note: string }
 export interface CogStatus { llm_configured: boolean; provider: string; model: string; claude_cli: boolean; simulator: boolean }
-export interface ProviderInfo { provider: string; base_url: string; model: string; configured: boolean; has_key: boolean }
+export interface ProviderRow { id: string; kind: 'preset' | 'custom'; name: string; base_url: string; model: string; has_key: boolean; editable: boolean }
+export interface ProviderInfo { provider: string; name: string; kind: 'preset' | 'custom'; base_url: string; model: string; configured: boolean; has_key: boolean; key_error: string; store: string; list: ProviderRow[] }
+export interface ProviderBody { provider?: string; name?: string; base_url?: string; model?: string; api_key?: string }
 export interface PendingApproval { channel: string; seq: number; author: string; card: Card }
 
 const json = (body: unknown): RequestInit => ({ body: JSON.stringify(body) });
@@ -63,8 +65,11 @@ const base = (name: string): string => `/api/cogentics/channels/${encodeURICompo
 export const cogentics = {
   status: () => request<CogStatus>('/api/cogentics/status'),
   provider: () => request<ProviderInfo>('/api/cogentics/provider'),
-  setProvider: (body: { provider?: string; base_url?: string; model?: string; api_key?: string }) =>
+  setProvider: (body: ProviderBody) =>
     owner<ProviderInfo>('/api/cogentics/provider', { method: 'PUT', ...json(body) }),
+  addProvider: (body: ProviderBody) =>
+    owner<ProviderInfo>('/api/cogentics/provider/custom', { method: 'POST', ...json(body) }),
+  removeProvider: (id: string) => owner<ProviderInfo>(`/api/cogentics/provider/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   forgetKey: () => owner<ProviderInfo>('/api/cogentics/provider/key', { method: 'DELETE' }),
   testProvider: () => owner<{ ok: boolean; detail?: string; models?: string[] }>('/api/cogentics/provider/test', { method: 'POST' }),
   channels: () => request<{ channels: ChannelInfo[] }>('/api/cogentics/channels'),

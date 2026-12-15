@@ -24,6 +24,7 @@ from app.services import ide_link, secret_store
 from app.routers import cogentics as cogentics_router
 from app.routers import insight as insight_router
 from app.services.cogentics.hub import hub as cogentics_hub
+from app.services.cogentics import llm as cogentics_llm
 from app.routers import harness as harness_router
 from app.routers import collections as collections_router
 from app.routers import tools as tools_router
@@ -79,6 +80,8 @@ async def lifespan(_: FastAPI):
         log.info("%s", note)
     try:
         for note in await asyncio.to_thread(secret_store.carry_over):
+            log.info("%s", note)
+        for note in await asyncio.to_thread(cogentics_llm.open_keys):
             log.info("%s", note)
     except secret_store.StoreError as error:
         log.error("the key store cannot be used: %s", error)

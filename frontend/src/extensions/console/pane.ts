@@ -1,6 +1,6 @@
 import { ApiError, systemStatus, type SystemStatus } from '../../io/api';
 import { cogentics, insight, type CogStatus, type PendingApproval, type ProviderInfo, type ScopeInfo, type UsageSummary } from '../../io/cogentics';
-import { el, q, setClass, setDisabled, setHidden, setText, setTitle, setValue } from '../../ui/dom';
+import { el, q, setClass, setDisabled, setHidden, setText, setTitle } from '../../ui/dom';
 import { enhanceSelect } from '../../ui/dropdown';
 import { t, tn } from '../../ui/i18n';
 import { toast } from '../../ui/toast';
@@ -13,12 +13,7 @@ const PAGES: Array<[Page, string]> = [['dashboard', 'Dashboard'], ['approvals', 
 const CARDS = ['engine', 'model', 'workspace', 'usage', 'channels', 'approvals'] as const;
 type Card = (typeof CARDS)[number];
 const CARD_LABEL: Record<Card, string> = { engine: 'Engine', model: 'Model', workspace: 'Workspace', usage: 'Usage', channels: 'Channels', approvals: 'Approvals' };
-const PRESETS = [
-  { name: 'Ollama (local)', provider: 'ollama', base_url: '', model: 'qwen2.5-coder:14b' },
-  { name: 'LM Studio (local)', provider: 'lmstudio', base_url: '', model: 'local-model' },
-  { name: 'OpenRouter', provider: 'openrouter', base_url: '', model: 'openrouter/auto' },
-  { name: 'OpenAI', provider: 'custom', base_url: 'https://api.openai.com/v1', model: 'gpt-4o-mini' },
-];
+const NEW_PROVIDER = '__new';
 
 const failText = (err: unknown): string => (err instanceof ApiError ? err.message : err instanceof Error ? err.message : String(err));
 
@@ -35,6 +30,10 @@ export class ConsolePane {
   private readonly healthRows: HTMLElement;
   private readonly provNote: HTMLElement;
   private readonly provSel: HTMLSelectElement;
+  private readonly provNameRow: HTMLElement;
+  private readonly provName: HTMLInputElement;
+  private readonly provModels: HTMLDataListElement;
+  private readonly provRemove: HTMLButtonElement;
   private readonly provUrl: HTMLInputElement;
   private readonly provModel: HTMLInputElement;
   private readonly provKey: HTMLInputElement;
@@ -51,12 +50,13 @@ export class ConsolePane {
 <section class="cn-page" id="cn-page-dashboard" role="tabpanel" aria-labelledby="cn-tab-dashboard" data-page="dashboard"><div class="cn-cards">${CARDS.map((c) => `<div class="cn-card" data-card="${c}"><div class="cn-card-top"><span>${t(CARD_LABEL[c])}</span><i class="cn-lamp"></i></div><div class="cn-card-value"></div><div class="cn-card-sub"></div></div>`).join('')}</div>
 <div class="cn-head">${t('Recent turns with tracked changes')}</div><div class="cn-recent"></div><p class="cn-none cn-recent-none cv-note">${t('Nothing yet. Turns that write files are listed here.')}</p></section>
 <section class="cn-page" id="cn-page-approvals" role="tabpanel" aria-labelledby="cn-tab-approvals" data-page="approvals" hidden><div class="cn-approvals"></div><p class="cn-none cn-approvals-none cv-note">${t('Nothing pending. Gated tools wait here for your decision.')}</p></section>
-<section class="cn-page" id="cn-page-providers" role="tabpanel" aria-labelledby="cn-tab-providers" data-page="providers" hidden><div class="cn-presets">${PRESETS.map((p, i) => `<button type="button" class="cv-btn" data-preset="${i}">${p.name}</button>`).join('')}</div>
-<div class="cn-form"><label class="cn-field"><span>${t('Provider')}</span><select class="cn-prov"><option value="openrouter">OpenRouter</option><option value="ollama">Ollama</option><option value="lmstudio">LM Studio</option><option value="custom">${t('Custom OpenAI compatible')}</option></select></label>
-<label class="cn-field"><span>${t('Base URL')}</span><input class="cv-input cn-url" placeholder="https://openrouter.ai/api/v1"></label>
-<label class="cn-field"><span>${t('Model')}</span><input class="cv-input cn-model" placeholder="openrouter/auto"></label>
-<label class="cn-field"><span>${t('API key')}</span><input class="cv-input cn-key" type="password" autocomplete="off" placeholder="${t('Stored in the system keyring')}"></label>
-<div class="cn-actions"><button type="button" class="cv-btn cv-btn-primary cn-save">${t('Apply provider')}</button><button type="button" class="cv-btn cn-test">${t('Test connection')}</button><button type="button" class="cv-btn cn-forget">${t('Forget key')}</button></div>
+<section class="cn-page" id="cn-page-providers" role="tabpanel" aria-labelledby="cn-tab-providers" data-page="providers" hidden>
+<div class="cn-form"><label class="cn-field"><span>${t('Provider')}</span><select class="cn-prov"><option value="${NEW_PROVIDER}">${t('Add your own provider...')}</option></select></label>
+<label class="cn-field cn-name-row" hidden><span>${t('Name')}</span><input class="cv-input cn-name" maxlength="80" placeholder="${t('My provider')}"></label>
+<label class="cn-field"><span>${t('Base URL')}</span><input class="cv-input cn-url" placeholder="https://example.com/v1"></label>
+<label class="cn-field"><span>${t('Model')}</span><input class="cv-input cn-model" list="cn-models" autocomplete="off"><datalist id="cn-models"></datalist></label>
+<label class="cn-field"><span>${t('API key')}</span><input class="cv-input cn-key" type="password" autocomplete="off" placeholder="${t('Kept in the system keychain or an encrypted file')}"></label>
+<div class="cn-actions"><button type="button" class="cv-btn cv-btn-primary cn-save">${t('Apply provider')}</button><button type="button" class="cv-btn cn-test">${t('Test connection')}</button><button type="button" class="cv-btn cn-forget">${t('Forget key')}</button><button type="button" class="cv-btn cn-remove" hidden>${t('Remove provider')}</button></div>
 <p class="cn-prov-note cv-note"></p><p class="cn-test-note cv-note"></p></div></section>
 <section class="cn-page" id="cn-page-health" role="tabpanel" aria-labelledby="cn-tab-health" data-page="health" hidden><div class="cn-health"></div></section>
 </div></div>`);
@@ -72,6 +72,10 @@ export class ConsolePane {
     this.healthRows = q(root, '.cn-health');
     this.provNote = q(root, '.cn-prov-note');
     this.provSel = q<HTMLSelectElement>(root, '.cn-prov');
+    this.provNameRow = q(root, '.cn-name-row');
+    this.provName = q<HTMLInputElement>(root, '.cn-name');
+    this.provModels = q<HTMLDataListElement>(root, '#cn-models');
+    this.provRemove = q<HTMLButtonElement>(root, '.cn-remove');
     this.provUrl = q<HTMLInputElement>(root, '.cn-url');
     this.provModel = q<HTMLInputElement>(root, '.cn-model');
     this.provKey = q<HTMLInputElement>(root, '.cn-key');
@@ -101,13 +105,11 @@ export class ConsolePane {
       const btn = target?.closest<HTMLElement>('[data-decide]');
       if (row?.dataset.key && btn) void this.decide(row.dataset.key, btn.dataset.decide === '1');
     });
-    root.querySelector('.cn-presets')?.addEventListener('click', (e) => {
-      const i = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-preset]')?.dataset.preset : undefined;
-      if (i !== undefined) void this.usePreset(PRESETS[Number(i)]);
-    });
+    this.provSel.addEventListener('change', () => this.fillProvider(true));
     q(root, '.cn-save').addEventListener('click', () => { void this.saveProvider(); });
     q(root, '.cn-test').addEventListener('click', () => { void this.testProvider(); });
     q(root, '.cn-forget').addEventListener('click', () => { void this.forgetKey(); });
+    this.provRemove.addEventListener('click', () => { void this.removeProvider(); });
     ctx.store.on('workspace', () => { void this.refresh(); });
     this.paintTabs();
     void this.refresh();
@@ -230,37 +232,69 @@ export class ConsolePane {
     try { this.info = await cogentics.provider(); } catch { this.info = null; }
     const i = this.info;
     if (!i) return;
-    setValue(this.provSel, i.provider);
-    setValue(this.provUrl, i.base_url);
-    setValue(this.provModel, i.model);
-    setText(this.provNote, `${i.configured ? t('Configured') : t('Simulator mode: no key, runs use the built-in simulator')} · ${i.has_key ? t('key stored') : t('no key stored')}`);
+    const present = new Set(i.list.map((r) => r.id));
+    for (const o of Array.from(this.provSel.options)) if (o.value !== NEW_PROVIDER && !present.has(o.value)) o.remove();
+    const last = this.provSel.options[this.provSel.options.length - 1];
+    for (const r of i.list) {
+      let o = Array.from(this.provSel.options).find((x) => x.value === r.id);
+      if (!o) { o = new Option(r.name, r.id); this.provSel.insertBefore(o, last); }
+      else if (o.text !== r.name) o.text = r.name;
+    }
+    this.provSel.value = i.provider;
+    this.fillProvider(false);
+    setText(this.provNote, i.key_error ? `${t('The key store cannot be read')}: ${i.key_error}` : `${i.configured ? `${t('Configured')}: ${i.name}` : t('Simulator mode: no key, runs use the built-in simulator')} · ${i.has_key ? t('key stored') : t('no key stored')}${i.store ? ` · ${i.store}` : ''}`);
   }
 
-  private async usePreset(p: (typeof PRESETS)[number]): Promise<void> {
-    this.provSel.value = p.provider;
-    this.provUrl.value = p.base_url;
-    this.provModel.value = p.model;
-    await this.saveProvider();
+  private fillProvider(clearTest: boolean): void {
+    const id = this.provSel.value;
+    const row = this.info?.list.find((r) => r.id === id) ?? null;
+    const own = !row || row.kind === 'custom';
+    setHidden(this.provNameRow, !own);
+    setHidden(this.provRemove, !row || row.kind !== 'custom');
+    this.provName.value = row?.name ?? '';
+    this.provUrl.value = row?.base_url ?? '';
+    this.provUrl.readOnly = !!row && !row.editable;
+    this.provModel.value = row?.model ?? '';
+    this.provKey.value = '';
+    if (clearTest) { setText(this.provTest, ''); this.provModels.replaceChildren(); }
   }
 
-  private async saveProvider(): Promise<void> {
+  private async saveProvider(quiet = false): Promise<boolean> {
+    const id = this.provSel.value;
+    const body = { name: this.provName.value.trim(), base_url: this.provUrl.readOnly ? '' : this.provUrl.value.trim(), model: this.provModel.value.trim(), api_key: this.provKey.value.trim() };
     try {
-      this.info = await cogentics.setProvider({ provider: this.provSel.value, base_url: this.provSel.value === 'custom' ? this.provUrl.value.trim() : '', model: this.provModel.value.trim(), api_key: this.provKey.value.trim() });
+      this.info = id === NEW_PROVIDER ? await cogentics.addProvider(body) : await cogentics.setProvider({ provider: id, ...body });
       this.provKey.value = '';
-      toast(this.info.configured ? t('Provider applied.') : t('Provider saved. Add an API key to leave simulator mode.'));
+      if (!quiet) toast(this.info.configured ? t('Provider applied.') : t('Provider saved. Add an API key to leave simulator mode.'));
       await this.loadProvider();
+      return true;
     } catch (err) {
       toast(failText(err), 'error');
+      return false;
     }
   }
 
   private async testProvider(): Promise<void> {
+    if (!(await this.saveProvider(true))) return;
     setText(this.provTest, t('Testing'));
     try {
       const r = await cogentics.testProvider();
+      this.provModels.replaceChildren(...(r.models ?? []).map((m) => new Option(m, m)));
       setText(this.provTest, r.ok ? `${t('Reachable')}: ${tn(r.models?.length ?? 0, '{n} model listed', '{n} models listed')}` : `${t('Not reachable')}: ${r.detail ?? ''}`);
     } catch (err) {
       setText(this.provTest, failText(err));
+    }
+  }
+
+  private async removeProvider(): Promise<void> {
+    const id = this.provSel.value;
+    if (id === NEW_PROVIDER) return;
+    try {
+      this.info = await cogentics.removeProvider(id);
+      toast(t('Provider removed.'));
+      await this.loadProvider();
+    } catch (err) {
+      toast(failText(err), 'error');
     }
   }
 
