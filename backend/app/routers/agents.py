@@ -4,7 +4,8 @@ import os
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from app.core.local_guard import require_window
+from app.core import config
+from app.core.local_guard import desktop_only, require_window
 from app.services import agent_lookup, agent_programs, formnet
 
 router = APIRouter()
@@ -29,13 +30,15 @@ class AgentInstall(BaseModel):
 
 @router.get("/agents")
 async def list_agents(fresh: bool = False) -> dict:
+    if config.is_android():
+        return {"agents": []}
     if fresh:
         await asyncio.to_thread(agent_lookup.forget)
     found = await asyncio.gather(*(asyncio.to_thread(agent_programs.describe, program) for program in agent_programs.LISTED))
     return {"agents": list(found)}
 
 
-@router.post("/agents/install", dependencies=OWNER)
+@router.post("/agents/install", dependencies=[Depends(desktop_only), *OWNER])
 async def install_agent(body: AgentInstall) -> dict:
     from app.routers.terminal import launch
 

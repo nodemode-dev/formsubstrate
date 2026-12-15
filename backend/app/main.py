@@ -10,7 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from app.core import binres, config, lsp, runtime, workspace_root
 from app.core import debug as debug_core
 from app.core.engine_addr import remember
-from app.core.local_guard import LocalGuard, token_mode
+from app.core.local_guard import LocalGuard, desktop_only, token_mode
 from app.routers import debug, formslot, git, secrets, sessions, skills, system, terminal, workspace
 from app.routers import lsp as lsp_router
 from app.routers import graph as graph_router
@@ -120,8 +120,8 @@ app.add_middleware(LocalGuard, origins=config.window_origins())
 app.include_router(system.router, prefix="/api")
 app.include_router(workspace.router, prefix="/api")
 app.include_router(secrets.router, prefix="/api")
-app.include_router(terminal.router, prefix="/api")
-app.include_router(sessions.router, prefix="/api", dependencies=[Depends(remember)])
+app.include_router(terminal.router, prefix="/api", dependencies=[Depends(desktop_only)])
+app.include_router(sessions.router, prefix="/api", dependencies=[Depends(desktop_only), Depends(remember)])
 app.include_router(formslot.router, prefix="/api", dependencies=[Depends(remember)])
 app.include_router(skills.router, prefix="/api")
 app.include_router(git.router, prefix="/api")
@@ -140,12 +140,12 @@ app.include_router(plugins_router.router, prefix="/api")
 app.include_router(mcp_servers_router.router, prefix="/api")
 app.include_router(recipes_router.router, prefix="/api")
 app.include_router(triggers_router.router, prefix="/api")
-app.include_router(runs_router.router, prefix="/api")
+app.include_router(runs_router.router, prefix="/api", dependencies=[Depends(desktop_only)])
 app.include_router(cogentics_router.router, prefix="/api")
 app.include_router(insight_router.router, prefix="/api")
 app.include_router(mcp_clients_router.router, prefix="/api")
-app.include_router(ide_router.router, prefix="/api")
-app.include_router(tasks_router.router, prefix="/api")
+app.include_router(ide_router.router, prefix="/api", dependencies=[Depends(desktop_only)])
+app.include_router(tasks_router.router, prefix="/api", dependencies=[Depends(desktop_only)])
 app.include_router(keybindings_router.router, prefix="/api")
 app.include_router(mcp_router.router)
 
