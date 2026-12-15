@@ -5,8 +5,18 @@ import threading
 from pathlib import Path
 
 from app.core import config
+from app.services import agent_lookup
+
+agent_lookup.register("opencode", "OpenCode", ("opencode",), setting="opencodeBin", install="curl -fsSL https://opencode.ai/install | bash",
+                      install_windows="npm install -g opencode-ai", home=(".opencode/bin",), windows=("home:.opencode/bin",))
+agent_lookup.register("ollama", "Ollama", ("ollama",), setting="ollamaBin", install="curl -fsSL https://ollama.com/install.sh | sh",
+                      install_windows="irm https://ollama.com/install.ps1 | iex", windows=("local:Programs/Ollama",), mac_files=("Ollama.app/Contents/Resources/ollama",))
+agent_lookup.PROGRAMS["grok"]["title"] = "Grok Build"
 
 ORDER = ("claude", "codex", "cursor", "antigravity", "grok")
+DOCK_ONLY = ("opencode", "ollama")
+LISTED = ORDER + DOCK_ONLY
+OLLAMA_WAIT = 1.5
 DEFAULT = "claude"
 PATHS_NAME = "agent-paths.json"
 PATH_MAX = 4096
@@ -21,6 +31,8 @@ CAPS = {
     "cursor": {"mcp": False, "gates": False, "modes": ("default", "plan")},
     "antigravity": {"mcp": False, "gates": False, "modes": ("acceptEdits", "plan")},
     "grok": {"mcp": True, "gates": False, "modes": (), "headless": False},
+    "opencode": {"mcp": False, "gates": False, "modes": (), "headless": False},
+    "ollama": {"mcp": False, "gates": False, "modes": (), "headless": False},
 }
 GROK_MCP = ".mcp.json"
 STDIN_PROGRAMS = ("claude", "codex")
@@ -50,6 +62,10 @@ def known(program: object) -> bool:
     return isinstance(program, str) and program in ORDER
 
 
+def listed(program: object) -> bool:
+    return isinstance(program, str) and program in LISTED
+
+
 def of(item: dict) -> str:
     program = item.get("agent")
     return program if known(program) else DEFAULT
@@ -77,7 +93,7 @@ def _load() -> dict[str, str]:
             items = data.get("paths") if isinstance(data, dict) else None
             if isinstance(items, dict):
                 for key, value in items.items():
-                    if known(key) and isinstance(value, str) and value.strip():
+                    if listed(key) and isinstance(value, str) and value.strip():
                         found[key] = value.strip()
             _paths = found
         return dict(_paths)
@@ -91,7 +107,7 @@ def set_path(program: str, path: str) -> str:
     global _paths
     from app.services import agent_lookup
 
-    if not known(program):
+    if not listed(program):
         raise Refused(404, "no such agent program")
     path = (path or "").strip()
     if path:
@@ -152,7 +168,26 @@ def describe(program: str) -> dict:
         "gates": caps["gates"],
         "modes": list(caps["modes"]),
         "headless": headless(program),
+        "server": ollama_server() if program == "ollama" else None,
     }
+
+
+def ollama_row() -> dict:
+    from app.services.cogentics import llm
+
+    return llm.client.snapshot_row("ollama")
+
+
+def ollama_server() -> str | None:
+    import urllib.request
+
+    base = ollama_row()["base_url"].rstrip("/")
+    root = base[:-3] if base.endswith("/v1") else base
+    try:
+        with urllib.request.urlopen(f"{root}/api/version", timeout=OLLAMA_WAIT) as res:
+            return root if res.status == 200 else None
+    except (OSError, ValueError):
+        return None
 
 
 def modes(program: str) -> tuple[str, ...]:
@@ -166,7 +201,7 @@ def headless(program: str) -> bool:
 def install_words(program: str) -> list[str]:
     from app.services import agent_lookup
 
-    if not known(program):
+    if not listed(program):
         raise Refused(404, "no such agent program")
     words = agent_lookup.install_argv(program)
     if not words:

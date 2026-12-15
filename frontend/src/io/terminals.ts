@@ -1,7 +1,7 @@
 import { request } from './api';
 import { forgetWindowToken, owner, windowToken } from './window-token';
 
-export type TerminalKind = 'shell' | 'claude' | 'codex' | 'cursor' | 'antigravity' | 'grok';
+export type TerminalKind = 'shell' | 'claude' | 'codex' | 'cursor' | 'antigravity' | 'grok' | 'opencode' | 'ollama';
 
 export interface TerminalInfo {
   id: string;

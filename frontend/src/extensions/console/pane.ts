@@ -6,6 +6,7 @@ import { t, tn } from '../../ui/i18n';
 import { toast } from '../../ui/toast';
 import { paintDiff, fmtTok, patchFilled } from '../cogentics/rich';
 import type { ExtensionContext } from '../registry';
+import { CONSOLE_PAGE, takeWantedPage } from './page';
 
 const REFRESH_MS = 4000;
 type Page = 'dashboard' | 'approvals' | 'providers' | 'health';
@@ -111,6 +112,9 @@ export class ConsolePane {
     q(root, '.cn-forget').addEventListener('click', () => { void this.forgetKey(); });
     this.provRemove.addEventListener('click', () => { void this.removeProvider(); });
     ctx.store.on('workspace', () => { void this.refresh(); });
+    window.addEventListener(CONSOLE_PAGE, () => { const p = takeWantedPage(); if (PAGES.some(([id]) => id === p)) this.show(p as Page); });
+    const asked = takeWantedPage();
+    if (PAGES.some(([id]) => id === asked)) this.page = asked as Page;
     this.paintTabs();
     void this.refresh();
     this.timer = window.setInterval(() => {

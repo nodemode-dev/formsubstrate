@@ -5,7 +5,7 @@ import { addMcpClient, listMcpClients, removeMcpClient, type McpClient } from '.
 import { customLsp, type CustomPreset, type CustomServer, type CustomServerFields } from '../io/lsp';
 import { debugAdapters, debugSettings, saveDebugSettings } from '../io/debug';
 import { systemStatus } from '../io/api';
-import { AGENT_PROGRAMS, agents, formnet as formnetApi, ideLink, type AgentInfo, type AgentProgram, type FormnetStatus, type IdeLinkStatus } from '../io/agents';
+import { DOCK_PROGRAMS, agents, formnet as formnetApi, ideLink, type AgentInfo, type DockProgram, type FormnetStatus, type IdeLinkStatus } from '../io/agents';
 import { detailOf } from '../io/workspace';
 import { setTrusted } from '../io/trust';
 import type { Commands } from './commands';
@@ -132,7 +132,7 @@ export class SettingsDialog {
   private readonly terminalFont: ReturnType<typeof numberRow>;
   private readonly model: Row<string>;
   private readonly permission: Row<string>;
-  private readonly agentParts = new Map<AgentProgram, { found: HTMLElement; input: HTMLInputElement }>();
+  private readonly agentParts = new Map<DockProgram, { found: HTMLElement; input: HTMLInputElement }>();
   private readonly agentStatus = el('<p class="cv-note cv-prefs-status cv-prefs-agentstatus" role="status"></p>');
   private readonly netToggle: Row<boolean>;
   private readonly netCert = el<HTMLInputElement>('<input class="cv-input" type="text" spellcheck="false" autocomplete="off" maxlength="4096" aria-label="Certificate path">');
@@ -525,7 +525,7 @@ export class SettingsDialog {
 
   private agentsCard(): HTMLElement {
     const blocks: HTMLElement[] = [];
-    for (const [program, title] of AGENT_PROGRAMS) {
+    for (const [program, title] of DOCK_PROGRAMS) {
       const head = el('<div class="cv-note-head" data-no-i18n></div>');
       setText(head, title);
       const found = valueRow('Found at', t('Looking for it'));
@@ -559,7 +559,7 @@ export class SettingsDialog {
     try { this.paintAgents(await agents.list(), true); } catch { this.paintAgents([], true); }
   }
 
-  private async saveAgentPath(program: AgentProgram, path: string): Promise<void> {
+  private async saveAgentPath(program: DockProgram, path: string): Promise<void> {
     try {
       await agents.setPath(program, path);
       setText(this.agentStatus, t(path ? 'The path was saved.' : 'The path was cleared; the program is looked for again.'));

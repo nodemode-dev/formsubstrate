@@ -31,7 +31,7 @@ class AgentInstall(BaseModel):
 async def list_agents(fresh: bool = False) -> dict:
     if fresh:
         await asyncio.to_thread(agent_lookup.forget)
-    found = await asyncio.gather(*(asyncio.to_thread(agent_programs.describe, program) for program in agent_programs.ORDER))
+    found = await asyncio.gather(*(asyncio.to_thread(agent_programs.describe, program) for program in agent_programs.LISTED))
     return {"agents": list(found)}
 
 

@@ -214,6 +214,9 @@ class Client:
         return {"provider": active["id"], "name": active["name"], "kind": active["kind"], "base_url": active["base_url"], "model": active["model"],
                 "configured": self.configured, "has_key": active["key_ref"] in held, "key_error": problem, "store": store, "list": rows}
 
+    def snapshot_row(self, pid: str) -> dict:
+        return dict(self._row(pid))
+
     def address(self, path: str) -> str:
         return providers.address(self._row(), path)
 

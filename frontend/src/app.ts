@@ -103,6 +103,22 @@ function fontsReady(): Promise<unknown> {
   return Promise.race([document.fonts.ready, wait]);
 }
 
+function openProviders(): void {
+  void import('./extensions/console/page').then((m) => m.openConsolePage('providers'));
+}
+
+async function useOllama(): Promise<void> {
+  try {
+    const { cogentics } = await import('./io/cogentics');
+    const row = (await cogentics.provider()).list.find((r) => r.id === 'ollama');
+    await cogentics.setProvider({ provider: 'ollama', base_url: row?.base_url ?? '', model: row?.model ?? '' });
+    toast(t('Ollama is the provider for API agents.'), 'info');
+    openProviders();
+  } catch (err) {
+    toast(err instanceof Error ? err.message : String(err), 'error');
+  }
+}
+
 async function useWindow(run: (w: import('@tauri-apps/api/window').Window) => Promise<unknown>): Promise<void> {
   if (!isTauri()) return;
   try {
@@ -277,12 +293,18 @@ export async function startApp(): Promise<void> {
     { id: 'terminal-new-codex', label: 'New Codex Terminal', run: () => { void dock.create('codex'); } },
     { id: 'terminal-new-cursor', label: 'New Cursor Terminal', run: () => { void dock.create('cursor'); } },
     { id: 'terminal-new-antigravity', label: 'New Antigravity Terminal', run: () => { void dock.create('antigravity'); } },
-    { id: 'terminal-new-grok', label: 'New Grok Terminal', run: () => { void dock.create('grok'); } },
+    { id: 'terminal-new-grok', label: 'New Grok Build Terminal', run: () => { void dock.create('grok'); } },
+    { id: 'terminal-new-opencode', label: 'New OpenCode Terminal', run: () => { void dock.create('opencode'); } },
+    { id: 'terminal-new-ollama', label: 'New Ollama Terminal', run: () => { void dock.create('ollama'); } },
     { id: 'agent-install-claude', label: 'Install Claude Code', run: () => { void dock.install('claude'); } },
     { id: 'agent-install-codex', label: 'Install Codex', run: () => { void dock.install('codex'); } },
     { id: 'agent-install-cursor', label: 'Install Cursor', run: () => { void dock.install('cursor'); } },
     { id: 'agent-install-antigravity', label: 'Install Antigravity', run: () => { void dock.install('antigravity'); } },
-    { id: 'agent-install-grok', label: 'Install Grok', run: () => { void dock.install('grok'); } },
+    { id: 'agent-install-grok', label: 'Install Grok Build', run: () => { void dock.install('grok'); } },
+    { id: 'agent-install-opencode', label: 'Install OpenCode', run: () => { void dock.install('opencode'); } },
+    { id: 'agent-install-ollama', label: 'Install Ollama', run: () => { void dock.install('ollama'); } },
+    { id: 'providers-open', label: 'Providers...', run: () => { openProviders(); } },
+    { id: 'ollama-provider', label: 'Use Ollama for API Agents', run: () => { void useOllama(); } },
     { id: 'minimize', label: 'Minimize', keys: ['Mod+M'], enabled: isTauri, run: () => { void useWindow((w) => w.minimize()); } },
     { id: 'zoom', label: 'Zoom', enabled: isTauri, run: () => { void useWindow((w) => w.toggleMaximize()); } },
     soon({ id: 'help', label: 'Help', keys: ['F1'], run: () => undefined }),
@@ -305,8 +327,8 @@ export async function startApp(): Promise<void> {
     { label: 'View', items: ['home-toggle', 'command-palette', '-', 'toggle-sidebar', 'toggle-right-panel', 'toggle-split', 'focus-files', 'focus-search', 'view-graph', 'view-studio', 'studio-new', '-', 'toggle-word-wrap', '-', 'md-preview-toggle', 'md-preview-side', '-', 'toggle-theme', 'menus-in-window', 'custom-title-bar', '-', 'zoom-in', 'zoom-out', 'zoom-reset'] },
     { label: 'Go', items: ['go-to-file', 'go-to-symbol', 'go-to-symbol-workspace', '-', 'lsp-definition', 'lsp-references', 'lsp-rename', 'lsp-format', '-', 'lsp-outline', 'lsp-problems', 'lsp-servers', 'lsp-restart', '-', 'next-tab', 'previous-tab'] },
     { label: 'Run', items: ['debug-start', 'debug-stop', '-', 'debug-step-over', 'debug-step-into', 'debug-step-out', '-', 'debug-toggle-breakpoint', 'debug-focus', '-', 'run-task', 'run-build-task', 'run-stop', 'tasks-configure'] },
-    { label: 'Terminal', items: ['terminal-toggle', '-', 'terminal-new-claude', 'terminal-new', '-', 'terminal-new-codex', 'terminal-new-cursor', 'terminal-new-antigravity', 'terminal-new-grok'] },
-    { label: 'Agents', items: ['agent-new', 'agent-sessions', '-', 'agent-install-claude', 'agent-install-codex', 'agent-install-cursor', 'agent-install-antigravity', 'agent-install-grok'] },
+    { label: 'Terminal', items: ['terminal-toggle', '-', 'terminal-new-claude', 'terminal-new', '-', 'terminal-new-codex', 'terminal-new-cursor', 'terminal-new-antigravity', 'terminal-new-grok', 'terminal-new-opencode', 'terminal-new-ollama'] },
+    { label: 'Agents', items: ['agent-new', 'agent-sessions', '-', 'providers-open', 'ollama-provider', '-', 'agent-install-claude', 'agent-install-codex', 'agent-install-cursor', 'agent-install-antigravity', 'agent-install-grok', 'agent-install-opencode', 'agent-install-ollama'] },
     { label: 'Git', items: ['git-status', 'git-commit', 'git-commit-all', '-', 'git-snapshot', 'git-review', '-', 'git-push', 'git-sign-push'] },
     { label: 'Window', items: ['minimize', 'zoom'] },
     { label: 'Help', items: ['help', 'welcome', 'system-status', 'about', '-', 'report-issue'] },
