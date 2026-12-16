@@ -13,3 +13,7 @@ View and Send: `Files.bringIn` takes `content:` addresses only, refuses a type o
 Nothing goes into `jniLibs`: Substrate runs no separate program on Android, so `useLegacyPackaging` stays false and `extractNativeLibs` is not set.
 
 `gradlew help` and the APK build were not run in the sprint workspace; formcompiler builds the first APK.
+
+## v0.29.1 · the Chaquopy runtime's second source (Wed Dec 16 2026, Eastern)
+
+The family's Android builds all fetch the same Chaquopy runtime zip at once, and Maven Central answered some of them with 429 Too Many Requests and once with 404, so their wheel step stopped. `setup/android_wheels.py :: target` now tries Maven Central three times, then Google's mirror of Maven Central, which serves the identical file, and refuses any download whose SHA-256 is not `TARGET_SHA256`, the pin for Chaquopy 3.13.16-0.
