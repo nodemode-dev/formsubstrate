@@ -32,11 +32,11 @@ TITLE_RE = re.compile(rb"\x1b\][02];([^\x07\x1b]{0,200})(?:\x07|\x1b\\)")
 OUTPUT_KIND = b"\x01"
 SUB_QUEUE_CAP = 8 * 1024 * 1024
 INPUT_CAP = 1024 * 1024
-AGENT_KINDS = ("codex", "cursor", "antigravity", "grok")
+AGENT_KINDS = ("codex", "cursor", "antigravity", "grok", "opencode", "ollama")
 
 
 class TerminalCreate(BaseModel):
-    kind: Literal["shell", "claude", "codex", "cursor", "antigravity", "grok"] = "shell"
+    kind: Literal["shell", "claude", "codex", "cursor", "antigravity", "grok", "opencode", "ollama"] = "shell"
     cwd: str | None = None
     title: str | None = Field(default=None, max_length=120)
     sessionId: str | None = Field(default=None, max_length=64)
@@ -374,6 +374,13 @@ async def launch(
             if not found:
                 raise HTTPException(404, f"{agent_programs.title(kind)} was not found on this computer; install it or give its path in Preferences, Agents")
             argv = [found]
+            if kind == "ollama":
+                row = await asyncio.to_thread(agent_programs.ollama_row)
+                if not row["model"]:
+                    raise HTTPException(409, "choose a model for the Ollama provider in Console, Providers first")
+                argv += ["run", row["model"]]
+                base = row["base_url"].rstrip("/")
+                env_extra = {**(env_extra or {}), "OLLAMA_HOST": base[:-3] if base.endswith("/v1") else base}
         else:
             argv = shell_argv()
     client = ptyhost_client.get_client()

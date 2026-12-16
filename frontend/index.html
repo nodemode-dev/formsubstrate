@@ -163,6 +163,15 @@
       mo.observe(root, { childList: true });
     }
   }
+  var fp = window.__FORM_PLATFORM__;
+  if (fp && fp.os === 'android') {
+    root.setAttribute('data-os', 'android');
+    root.setAttribute('data-form', fp.form);
+  }
+  if ('__TAURI_INTERNALS__' in window) {
+    if (/Mac/.test(navigator.platform)) root.classList.add('has-native-menus');
+    else if (window.__FORMSUBSTRATE_TITLEBAR !== 'desktop') root.classList.add('has-caption-buttons');
+  }
 })();
   </script>
   <link rel="stylesheet" href="/src/styles/fonts.css">
@@ -189,6 +198,7 @@
   <link rel="stylesheet" href="/src/styles/recipes.css">
   <link rel="stylesheet" href="/src/styles/library.css">
   <link rel="stylesheet" href="/src/styles/runs.css">
+  <link rel="stylesheet" href="/src/styles/android.css">
   <link rel="stylesheet" href="/src/styles/light-mode.css">
   <link rel="stylesheet" href="/src/styles/scrollbars.css">
 </head>

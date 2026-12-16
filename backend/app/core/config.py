@@ -186,12 +186,19 @@ NOTICES_NAME = "THIRD-PARTY-NOTICES.txt"
 
 def notices_path() -> Path:
     """THIRD-PARTY-NOTICES.txt: inside the frozen engine when frozen, else at the repository root."""
+    given = os.environ.get("FORMSUBSTRATE_NOTICES")
+    if given:
+        return Path(given)
     bundled = getattr(sys, "_MEIPASS", "")
     return Path(bundled) / NOTICES_NAME if getattr(sys, "frozen", False) and bundled else REPO_DIR / NOTICES_NAME
 
 
 def is_desktop() -> bool:
     return os.environ.get("FORMSUBSTRATE_DESKTOP") == "1"
+
+
+def is_android() -> bool:
+    return os.environ.get("FORMSUBSTRATE_PLATFORM") == "android"
 
 
 def cors_origins() -> list[str]:

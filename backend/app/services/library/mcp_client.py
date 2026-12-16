@@ -9,16 +9,15 @@ from typing import Any, Optional
 from urllib.parse import urlsplit
 
 import httpx
-import keyring
 
 from app.core import binres, config
 from app.core import workspace_root as ws
+from app.services import secret_store
 from app.services.library import activity
 from app.services.library.paths import atomic_write, clean_name, library_dir
 from app.services.library.registry import Tool, tools
 
 PROTOCOL = "2024-11-05"
-SERVICE = "formsubstrate"
 FILE = "mcp-servers.json"
 ENV_ALLOW = frozenset({"PATH", "HOME", "LANG", "TMPDIR", "USER", "SHELL", "TERM", "SYSTEMROOT", "USERPROFILE", "APPDATA", "TEMP", "TMP",
                        "PATHEXT", "LOCALAPPDATA", "PROGRAMDATA", "PROGRAMFILES", "PROGRAMFILES(X86)", "SYSTEMDRIVE", "COMSPEC", "WINDIR"})
@@ -71,9 +70,9 @@ def _secret_name(server: str) -> str:
 
 def _secret_headers(server: str) -> dict:
     try:
-        raw = keyring.get_password(SERVICE, _secret_name(server))
+        raw = secret_store.get(_secret_name(server))
         data = json.loads(raw) if raw else {}
-    except Exception:
+    except ValueError:
         return {}
     return data if isinstance(data, dict) else {}
 
@@ -218,12 +217,9 @@ class McpClientManager:
         await self.remove(cfg.name, keep_saved=True)
         cfg.header_names = sorted(headers)
         if headers:
-            keyring.set_password(SERVICE, _secret_name(cfg.name), json.dumps(headers))
+            secret_store.put(_secret_name(cfg.name), json.dumps(headers))
         else:
-            try:
-                keyring.delete_password(SERVICE, _secret_name(cfg.name))
-            except Exception:
-                pass
+            secret_store.delete(_secret_name(cfg.name))
         self.servers[cfg.name] = ConnectedServer(config=cfg)
         self.save()
         if cfg.enabled:
@@ -238,10 +234,7 @@ class McpClientManager:
         if srv.stdio:
             await srv.stdio.stop()
         if not keep_saved:
-            try:
-                keyring.delete_password(SERVICE, _secret_name(name))
-            except Exception:
-                pass
+            secret_store.delete(_secret_name(name))
             self.save()
             activity.emit(f"mcp {name}", "exit", "removed", "mcp")
         return True
@@ -266,9 +259,9 @@ class McpClientManager:
         srv = self.servers[name]
         cfg = srv.config
         tools.unregister_source(f"mcp:{name}")
-        headers = _secret_headers(name)
         info = {"name": "formsubstrate", "version": config.VERSION}
         try:
+            headers = _secret_headers(name) if cfg.transport != "stdio" else {}
             if cfg.transport == "stdio":
                 if srv.stdio:
                     await srv.stdio.stop()

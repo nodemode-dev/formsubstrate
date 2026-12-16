@@ -1,0 +1,22 @@
+:root[data-form="tablet"], :root[data-form="phone"] { --ctl-sm: 32px; --ctl-md: 40px; }
+:root[data-os="android"] .cv-menubar { min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+:root[data-os="android"] .cv-menubar::-webkit-scrollbar { display: none; }
+:root[data-form="tablet"] .cv-menu-btn, :root[data-form="phone"] .cv-menu-btn { flex: none; padding: 0 var(--space-3); font-size: var(--fs-13); }
+:root[data-form="phone"] .cv-titlebar { grid-template-columns: minmax(0, 1fr) 0 auto; }
+:root[data-form="phone"] .cv-tb-doc, :root[data-form="phone"] .cv-tb-app { display: none; }
+:root[data-form="phone"] .cv-wb { grid-template-columns: var(--wb-rail-w) 0px minmax(0, 1fr) 0px; }
+:root[data-form="phone"] .cv-wb > .cv-wb-rail { grid-column: 1; grid-row: 1; }
+:root[data-form="phone"] .cv-wb > .cv-wb-editor { grid-column: 3; grid-row: 1; }
+:root[data-form="phone"] .cv-wb > .cv-wb-side { position: absolute; top: 0; bottom: 0; left: var(--wb-rail-w); width: min(var(--wb-side-w), calc(100% - var(--wb-rail-w))); z-index: var(--z-rail); box-shadow: var(--shadow-pop); }
+:root[data-form="phone"] .cv-wb > .cv-wb-right { position: absolute; top: 0; bottom: 0; right: 0; width: min(var(--wb-right-w, 0px), 100%); z-index: var(--z-rail); box-shadow: var(--shadow-pop); }
+:root[data-form="phone"] .cv-wb-grip { display: none; }
+
+.ft-android { position: absolute; inset: 0; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3) var(--space-4); overflow-y: auto; }
+.ft-android-lead { margin: 0; max-width: 72ch; }
+.ft-android-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.ft-android-actions [hidden] { display: none; }
+.ft-android-steps { margin: 0; padding-left: var(--space-5); color: var(--text-secondary); font-size: var(--fs-12); }
+.ft-android-steps:empty { display: none; }
+.ft-android-state { margin: 0; }
+.ft-android-list { display: flex; flex-direction: column; gap: var(--space-1h); }
+.ft-android-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--ctl-md); padding: var(--space-1) var(--space-2h); border: 1px solid var(--line-1); border-radius: var(--radius-md); background: var(--surface-1); }

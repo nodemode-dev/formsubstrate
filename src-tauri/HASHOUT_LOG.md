@@ -456,3 +456,11 @@ The family's fix from FormVis 2.10.1, with this app's names (`FORMSUBSTRATE_BUND
 - logged: v0.27.0 · 2026-12-11
 
 The family's file, unchanged. Run from an AppImage, the shell writes `~/.local/share/applications/ai.nodemode.formsubstrate.desktop` (name Substrate, the bundle's short description, categories `Development;IDE;TextEditor;`) and copies the AppImage's icons, the first time and whenever the AppImage moves; a file `desktop-entry-off` in the config folder turns it off. `sync` runs first in `setup` on Linux, after the Wayland restart in `main()` has happened, and the outcome is kept in the managed `DesktopEntry` for the window. `desktop_entry_status` and `desktop_entry_set(on)` are registered on every system; off Linux they answer `{ outcome: none, appimage: false, enabled: false, path: "" }`. The page is served from the engine's 127.0.0.1 origin, so both commands are in `APP_COMMANDS` and allowed in the capability like the app's other commands. Not run in a real AppImage here.
+
+### src/titlebar.rs; src/main.rs · main window builder (decorations, initialization_script); build.rs · APP_COMMANDS; capabilities/default.json
+
+- refers-to: src-tauri/src/titlebar.rs (whole file); src-tauri/src/main.rs :: main (main window builder, invoke_handler); src-tauri/build.rs :: APP_COMMANDS; src-tauri/capabilities/default.json
+- kind: rationale
+- logged: v0.29.0 · 2026-12-15
+
+Contract C4, FormVis's `titlebar.rs` with this app's global name. On Linux and Windows the main window is built with `decorations(titlebar::decorated(..))`, false unless Linux's choice in `titlebar.json` (the app config folder) says the desktop's titlebar, so the window never starts with the wrong frame and the choice is applied when the window is built, not after load. `initialization_script` tells the page `window.__FORMSUBSTRATE_TITLEBAR` ("own" or "desktop") before any of its scripts run. macOS keeps the overlay titlebar and traffic lights. `titlebar_get` and `titlebar_set` are app commands; `titlebar_set` changes nothing off Linux, and on Linux saves the choice and sets the frame of the running window. `core:window:allow-start-resize-dragging` is added for the resize edges. `cargo check --locked` passed on Linux; the frame was not seen on a real Linux or Windows desktop here.

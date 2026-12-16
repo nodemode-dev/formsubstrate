@@ -306,3 +306,11 @@ Not run on Windows here; the routes were checked on Linux with the platform forc
 - logged: v0.28.0 · 2026-12-12
 
 Another app (FormAT, to open a chat's folder) needs to start Substrate on a folder, and the open route takes only the window's token, which no outside app has. A start-time variable is the smallest door: it acts once, before any client connects, and gives no running route to an outside caller. The launcher's serve and boot routes run uvicorn and do not hand arguments to the engine, so the variable `FORMSUBSTRATE_OPEN` is the interface, and `--open` maps onto it for the desktop engine like `--port`. The folder is set before the window's reopen step runs, which keeps an already open workspace, so the launch folder wins over the last one. Checked by starting the engine with the variable set: `/api/workspace` answered that folder.
+
+### backend/app/core/form_secrets.py; formportal_paths.py; config.py · is_android, notices_path; local_guard.py · desktop_only
+
+- refers-to: backend/app/core/form_secrets.py (whole file); backend/app/core/formportal_paths.py (whole file); backend/app/core/config.py :: is_android, notices_path; backend/app/core/local_guard.py :: ANDROID_REFUSAL, desktop_only; backend/app/main.py (include_router lines); backend/formsubstrate_android.py
+- kind: rationale
+- logged: v0.29.0 · 2026-12-15
+
+`form_secrets.py` is the sprint's shared key store and must stay byte-identical to the family's shared copy; fixes go there first and are copied in whole. `formportal_paths.py` is FormCraft's copy of the family resolution of FormPortal's root and apps folder (contract C1, as FormPortal's `portal.rs`), with `cli()` added to name the program inside an install, a macOS bundle's `Contents/MacOS` included; `formslot.binary()` and `formslot.formmcp_binary()` look there before the PATH, after `FORMSLOT_BIN` and `FORMMCP_BIN`. `is_android()` reads `FORMSUBSTRATE_PLATFORM`, which only the Android entry sets. `desktop_only` is added to the terminal, sessions, runs, tasks and ide routers in `main.py` and to agent installs: those need programs an Android app may not run, so they answer 409 with one sentence instead of failing deeper. `FORMSUBSTRATE_NOTICES` lets the Android entry point the notices route at the APK's own file.

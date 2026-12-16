@@ -22,12 +22,13 @@ The file-by-file map from formvis and substrata paths to formsubstrate paths is 
 | python-multipart | 0.0.32 | Apache-2.0 |
 | httpx | 0.28.1 | BSD-3-Clause |
 | keyring | 25.7.0 | MIT |
+| cryptography (AES-GCM sealing of keys where no keychain answers; a direct requirement on every system since v0.29.0) | 50.0.2 | Apache-2.0 OR BSD-3-Clause (its wheel bundles OpenSSL, Apache-2.0) |
 | ptyprocess (macOS, Linux) | 0.7.0 | ISC |
 | pywinpty (Windows) | 3.0.5 | MIT |
 
 Transitive packages of fastapi and uvicorn[standard] (starlette, pydantic, click, h11, httptools, uvloop, watchfiles, websockets, python-dotenv, PyYAML and others) get rows when the engine is first frozen (Phase F9).
 
-Frozen with PyInstaller, these are the packages the engine folder carries besides the six direct ones above (requirements.txt has seven lines; on any one platform ptyprocess or pywinpty applies, not both) (versions as installed from `requirements.txt` on 2026-10-30):
+Frozen with PyInstaller, these are the packages the engine folder carries besides the seven direct ones above (requirements.txt has eight lines; on any one platform ptyprocess or pywinpty applies, not both) (versions as installed from `requirements.txt` on 2026-10-30):
 
 | Package | Version | Licence |
 | --- | --- | --- |
@@ -41,7 +42,6 @@ Frozen with PyInstaller, these are the packages the engine folder carries beside
 | httptools, uvloop, watchfiles | 0.9.0, 0.23.0, 1.3.0 | MIT |
 | websockets, python-dotenv, PyYAML | 17.3, 1.2.4, 6.0.3 | BSD-3-Clause, BSD-3-Clause, MIT |
 | SecretStorage (Linux keyring backend), jeepney | 3.5.0, 0.9.0 | BSD-3-Clause, MIT |
-| cryptography (via SecretStorage) | 50.0.2 | Apache-2.0 OR BSD-3-Clause |
 | cffi, pycparser | 2.1.1, 3.12 | MIT-0, BSD-3-Clause |
 | jaraco.classes, jaraco.context, jaraco.functools, more-itertools | 3.4.0, 6.1.2, 4.6.0, 11.2.1 | MIT |
 
@@ -138,6 +138,23 @@ The build-time transitive packages (Vite 8, TypeScript 7 and the Tauri CLI, none
 | LGPL-2.1-or-later | r-efi as MIT OR Apache-2.0 OR LGPL-2.1-or-later | only an OR option, never taken: r-efi is used under MIT or Apache-2.0 (it is a UEFI target crate and is not in the Linux, macOS or Windows build) |
 
 No crate in the graph is GPL, AGPL or LGPL-only, and none has a non-commercial or no-derivatives term.
+
+## Android app (since v0.29.0)
+
+The Android APK carries the engine and the built window inside a Kotlin shell. Its own `THIRD-PARTY-NOTICES.txt` is written by `setup/notices_android.py` from what is installed for Android; the texts kept for components that publish none are in `setup/licence_texts/android/`.
+
+| Component | Version | Licence | Use |
+| --- | --- | --- | --- |
+| Chaquopy (Gradle plugin and runtime) | 17.2.0 | MIT | runs the engine's Python inside the app |
+| CPython for Android (from Chaquopy) | 3.13 | PSF-2.0 | the engine's interpreter |
+| OpenSSL, SQLite, bzip2, xz (linked by that interpreter) | 3, 3, 1.0.8, 5.4.6 | Apache-2.0, public domain, bzip2-1.0.6, 0BSD and public domain | as linked by the interpreter |
+| AndroidX AppCompat, Activity, Core, WebKit | 1.7.1, 1.10.1, as resolved, 1.14.0 | Apache-2.0 | the shell |
+| Kotlin standard library | 2.2.21 | Apache-2.0 | the shell |
+| Python packages for Android (`backend/requirements_android.txt`): fastapi, pydantic, pydantic-core (built from source by `setup/android_wheels.py`), uvicorn, h11, wsproto, python-multipart, httpx and their dependencies | as pinned | MIT, BSD-3-Clause, Apache-2.0 (as in the engine rows above) | the engine |
+| cryptography (from Chaquopy's repository) | 42.0.8 | Apache-2.0 OR BSD-3-Clause | sealing keys with the Android Keystore-wrapped data key |
+| `Termux.kt`, `EngineProvider.kt`, `SecretKey.kt` | the sprint's shared copies | GPL-3.0-only (the owner's code, as this app) | the Termux bridge, the engine provider for other Form apps and the Keystore data key |
+
+No program is shipped in `jniLibs`: the Android build runs no separate program.
 
 ## Found on the system, never bundled
 

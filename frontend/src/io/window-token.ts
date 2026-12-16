@@ -12,6 +12,8 @@ function shellInvoke(): Invoke | null {
 }
 
 async function fetchToken(): Promise<string> {
+  const given = (window as unknown as { __FORMSUBSTRATE_WINDOW_KEY?: string }).__FORMSUBSTRATE_WINDOW_KEY;
+  if (typeof given === 'string' && given) return given;
   const invoke = shellInvoke();
   if (invoke) {
     const given = await invoke('window_token').catch(() => null);

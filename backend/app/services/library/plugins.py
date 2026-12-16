@@ -6,16 +6,13 @@ import traceback
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-import keyring
-from keyring.errors import KeyringError
-
 from app.core import workspace_root as ws
+from app.services import secret_store
 from app.services.library import activity, state
 from app.services.library.paths import atomic_write, workspace_dir
 from app.services.library.registry import Host, tools
 
 BUNDLED = Path(__file__).resolve().parent / "bundled"
-SERVICE = "formsubstrate"
 DISABLED_KEY = "plugins_disabled"
 SETTINGS_NAME = "plugin_settings.json"
 VALUE_MAX = 4096
@@ -59,9 +56,9 @@ def _file_values() -> dict:
 
 def _secret_get(plugin: str, setting: str) -> str:
     try:
-        return keyring.get_password(SERVICE, _secret_name(plugin, setting)) or ""
-    except Exception:
-        return ""
+        return secret_store.get(_secret_name(plugin, setting)) or ""
+    except secret_store.StoreError as err:
+        raise ws.Refused(503, f"the key store cannot be read: {err}")
 
 
 def settings_view(plugin: str) -> dict:
@@ -98,9 +95,9 @@ def save_settings(plugin: str, incoming: dict) -> dict:
             if not raw:
                 continue
             try:
-                keyring.set_password(SERVICE, _secret_name(plugin, name), raw)
-            except (KeyringError, RuntimeError) as err:
-                raise ws.Refused(503, f"no system keyring: {err.__class__.__name__}")
+                secret_store.put(_secret_name(plugin, name), raw)
+            except secret_store.StoreError as err:
+                raise ws.Refused(503, f"the key store refused: {err}")
         else:
             mine[name] = raw
     everything[plugin] = mine

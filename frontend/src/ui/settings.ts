@@ -5,7 +5,7 @@ import { addMcpClient, listMcpClients, removeMcpClient, type McpClient } from '.
 import { customLsp, type CustomPreset, type CustomServer, type CustomServerFields } from '../io/lsp';
 import { debugAdapters, debugSettings, saveDebugSettings } from '../io/debug';
 import { systemStatus } from '../io/api';
-import { AGENT_PROGRAMS, agents, formnet as formnetApi, ideLink, type AgentInfo, type AgentProgram, type FormnetStatus, type IdeLinkStatus } from '../io/agents';
+import { DOCK_PROGRAMS, agents, formnet as formnetApi, ideLink, type AgentInfo, type DockProgram, type FormnetStatus, type IdeLinkStatus } from '../io/agents';
 import { detailOf } from '../io/workspace';
 import { setTrusted } from '../io/trust';
 import type { Commands } from './commands';
@@ -113,7 +113,6 @@ export class SettingsDialog {
   private readonly themeLight: Row<string>;
   private readonly themeDark: Row<string>;
   private readonly titleBar: Row<boolean>;
-  private readonly menusRow: Row<boolean>;
   private readonly menuEntry: Row<boolean>;
   private readonly windowGroup: HTMLElement;
   private readonly reopen: Row<boolean>;
@@ -132,7 +131,7 @@ export class SettingsDialog {
   private readonly terminalFont: ReturnType<typeof numberRow>;
   private readonly model: Row<string>;
   private readonly permission: Row<string>;
-  private readonly agentParts = new Map<AgentProgram, { found: HTMLElement; input: HTMLInputElement }>();
+  private readonly agentParts = new Map<DockProgram, { found: HTMLElement; input: HTMLInputElement }>();
   private readonly agentStatus = el('<p class="cv-note cv-prefs-status cv-prefs-agentstatus" role="status"></p>');
   private readonly netToggle: Row<boolean>;
   private readonly netCert = el<HTMLInputElement>('<input class="cv-input" type="text" spellcheck="false" autocomplete="off" maxlength="4096" aria-label="Certificate path">');
@@ -245,8 +244,7 @@ export class SettingsDialog {
     const pair = (light: boolean): Array<[string, string]> => Object.entries(THEMES).filter(([id, th]) => !!th.light === light && (!th.hidden || id === loadPrefs().themeDark)).map(([id, th]) => [id, th.label]);
     this.themeLight = selectRow('Light theme', pair(true), (v) => pick({ themeLight: v }));
     this.themeDark = selectRow('Dark theme', pair(false), (v) => pick({ themeDark: v }));
-    this.titleBar = toggleRow('Custom title bar', () => { ctx.commands.run('custom-title-bar'); this.sync(); });
-    this.menusRow = toggleRow('Menus in window', () => { ctx.commands.run('menus-in-window'); this.sync(); });
+    this.titleBar = toggleRow("Use the desktop's titlebar", () => { ctx.commands.run('desktop-titlebar'); window.setTimeout(() => this.sync(), 300); });
     this.reopen = toggleRow('Reopen the last workspace at start', (v) => pick({ reopenLastWorkspace: v }));
     this.typedPaths = toggleRow('Allow typing absolute paths', (v) => pick({ allowTypedPaths: v }));
     setText(this.trustNone, t('No workspace is trusted.'));
@@ -293,7 +291,7 @@ export class SettingsDialog {
     this.intensity = sliderRow('Accent intensity', 0, 1.5, 0.05, (v) => setIntensity(v), { def: 1 });
     this.menuEntry = toggleRow('Add to the applications menu (AppImage)', (v) => { void setDesktopEntry(v).then(() => this.paintMenuEntry()); });
     setHidden(this.menuEntry.el, true);
-    this.windowGroup = grp('Window', this.titleBar.el, this.menusRow.el, this.menuEntry.el, nt('The custom title bar and the menus in the window change from the next start where they apply.'));
+    this.windowGroup = grp('Window', this.titleBar.el, this.menuEntry.el, nt("On Linux the menus sit in Substrate's own titlebar; with the desktop's titlebar they move to a row under it."));
 
     this.hidden.addEventListener('change', () => pick({ hiddenFolders: this.hidden.value.split(/[\n,]/).map((s) => s.trim()).filter(Boolean) }));
 
@@ -525,7 +523,7 @@ export class SettingsDialog {
 
   private agentsCard(): HTMLElement {
     const blocks: HTMLElement[] = [];
-    for (const [program, title] of AGENT_PROGRAMS) {
+    for (const [program, title] of DOCK_PROGRAMS) {
       const head = el('<div class="cv-note-head" data-no-i18n></div>');
       setText(head, title);
       const found = valueRow('Found at', t('Looking for it'));
@@ -559,7 +557,7 @@ export class SettingsDialog {
     try { this.paintAgents(await agents.list(), true); } catch { this.paintAgents([], true); }
   }
 
-  private async saveAgentPath(program: AgentProgram, path: string): Promise<void> {
+  private async saveAgentPath(program: DockProgram, path: string): Promise<void> {
     try {
       await agents.setPath(program, path);
       setText(this.agentStatus, t(path ? 'The path was saved.' : 'The path was cleared; the program is looked for again.'));
@@ -784,13 +782,11 @@ export class SettingsDialog {
       if (b.dataset.border !== border) { b.dataset.border = border; b.style.borderColor = border; }
     }
 
-    const tb = this.ctx.commands.get('custom-title-bar'), mw = this.ctx.commands.get('menus-in-window');
-    const tbOn = !!tb && this.ctx.commands.enabled(tb), mwOn = !!mw && this.ctx.commands.enabled(mw);
+    const tb = this.ctx.commands.get('desktop-titlebar');
+    const tbOn = !!tb && this.ctx.commands.enabled(tb);
     setHidden(this.titleBar.el, !tbOn);
-    setHidden(this.menusRow.el, !mwOn);
-    setHidden(this.windowGroup, !tbOn && !mwOn && this.menuEntry.el.hidden === true);
+    setHidden(this.windowGroup, !tbOn && this.menuEntry.el.hidden === true);
     this.titleBar.set(!!tb?.checked?.());
-    this.menusRow.set(!!mw?.checked?.());
 
     this.keysPage?.sync();
     this.paintKey();

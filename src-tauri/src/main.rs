@@ -16,6 +16,7 @@ mod reveal;
 #[cfg(target_os = "linux")]
 mod system_wayland;
 mod text_edit;
+mod titlebar;
 mod traffic_lights;
 mod ui_scale;
 mod window_state;
@@ -186,7 +187,9 @@ fn main() {
             desktop_entry_status,
             desktop_entry_set,
             ui_scale::ui_scale_get,
-            ui_scale::ui_scale_set
+            ui_scale::ui_scale_set,
+            titlebar::titlebar_get,
+            titlebar::titlebar_set
         ])
         .on_page_load(|webview, _payload| {
             if webview.label() != "splash" {
@@ -284,6 +287,10 @@ fn main() {
                         let builder = builder
                             .title_bar_style(tauri::TitleBarStyle::Overlay)
                             .hidden_title(true);
+                        #[cfg(not(target_os = "macos"))]
+                        let builder = builder
+                            .decorations(titlebar::decorated(&handle))
+                            .initialization_script(titlebar::script(&handle));
                         let builder = builder.on_page_load(|window, payload| {
                             if matches!(payload.event(), tauri::webview::PageLoadEvent::Finished) {
                                 traffic_lights::place(&window.as_ref().window());

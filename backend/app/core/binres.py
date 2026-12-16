@@ -15,6 +15,8 @@ AGENT_OVERRIDES = {
     "cursor": ("FORMSUBSTRATE_CURSOR_BIN",),
     "antigravity": ("FORMSUBSTRATE_ANTIGRAVITY_BIN",),
     "grok": ("FORMSUBSTRATE_GROK_BIN",),
+    "opencode": ("FORMSUBSTRATE_OPENCODE_BIN",),
+    "ollama": ("FORMSUBSTRATE_OLLAMA_BIN",),
 }
 
 

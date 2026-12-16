@@ -1,7 +1,9 @@
 import type { FitAddon } from '@xterm/addon-fit';
 import type { WebglAddon } from '@xterm/addon-webgl';
 import type { Terminal, ITheme } from '@xterm/xterm';
-import { agentTitle, agents, type AgentProgram } from '../io/agents';
+import { agentTitle, agents, type DockProgram } from '../io/agents';
+import { onAndroid } from '../io/android';
+import { ANDROID_PANE } from './android-dock';
 import type { Gate, GateChoice } from '../io/formslot';
 import { sessionsClient } from '../io/sessions';
 import { createOwnedTerminal, createTerminal, deleteTerminal, listTerminals, setOwnedOpener, terminalSocket, type OwnedCommand, type TerminalInfo, type TerminalKind } from '../io/terminals';
@@ -32,9 +34,10 @@ const safeStart = (chunk: Uint8Array): number => {
 };
 const DEFAULT_COLS = 80;
 const DEFAULT_ROWS = 24;
-const OTHER_AGENTS: readonly AgentProgram[] = ['codex', 'cursor', 'antigravity', 'grok'];
-const agentItem = (p: AgentProgram): string => (agents.found(p) || agents.cached().length === 0 ? `terminal-new-${p}` : `agent-install-${p}`);
-const newItems = (): string[] => [agentItem('claude'), 'terminal-new', '-', ...OTHER_AGENTS.map(agentItem)];
+const OTHER_AGENTS: readonly DockProgram[] = ['codex', 'cursor', 'antigravity', 'grok', 'opencode'];
+const agentItem = (p: DockProgram): string => (agents.found(p) || agents.cached().length === 0 ? `terminal-new-${p}` : `agent-install-${p}`);
+const ollamaItems = (): string[] => (agents.found('ollama') ? ['terminal-new-ollama', 'ollama-provider'] : agents.server('ollama') ? ['ollama-provider'] : [agentItem('ollama')]);
+const newItems = (): string[] => (onAndroid() ? ['android-agents', 'providers-open', 'ollama-provider'] : [agentItem('claude'), 'terminal-new', '-', ...OTHER_AGENTS.map(agentItem), ...ollamaItems(), '-', 'providers-open']);
 let grokHinted = false;
 const firstKind = async (): Promise<TerminalKind> => {
   if (agents.cached().length === 0) { try { await agents.list(); } catch { return 'shell'; } }
@@ -107,7 +110,7 @@ export class TerminalDock {
   private readonly menu: PopupMenu;
   private readonly tabs = new Map<string, Tab>();
   private order: string[] = [];
-  private readonly installs = new Map<string, AgentProgram>();
+  private readonly installs = new Map<string, DockProgram>();
   private active: string | null = null;
   private open = false;
   private maxed = false;
@@ -172,7 +175,9 @@ export class TerminalDock {
     document.documentElement.setAttribute('data-ft-dock', on ? 'open' : 'closed');
     this.applyHeight();
     this.paintGate();
-    if (on) {
+    if (on && onAndroid()) {
+      void this.openPane(ANDROID_PANE);
+    } else if (on) {
       void this.boot().then(async () => {
         if (this.open && this.order.length === 0) await this.spawn(await firstKind());
         else this.showActive(true);
@@ -190,7 +195,7 @@ export class TerminalDock {
     return this.spawn(kind, command);
   }
 
-  async install(kind: AgentProgram): Promise<void> {
+  async install(kind: DockProgram): Promise<void> {
     await this.ready();
     const cur = this.active ? this.tabs.get(this.active)?.view : null;
     const cols = cur?.term.cols ?? DEFAULT_COLS, rows = cur?.term.rows ?? DEFAULT_ROWS;
@@ -218,7 +223,7 @@ export class TerminalDock {
     }
   }
 
-  private async afterInstall(kind: AgentProgram): Promise<void> {
+  private async afterInstall(kind: DockProgram): Promise<void> {
     let found = false;
     try { found = !!(await agents.list(true)).find((a) => a.program === kind)?.path; } catch { found = false; }
     if (found) { await this.spawn(kind); return; }

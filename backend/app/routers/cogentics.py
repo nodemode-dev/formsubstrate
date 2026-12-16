@@ -11,7 +11,8 @@ from app.core import binres, workspace_root as ws
 from app.core.local_guard import require_window
 from app.services.cogentics import catalog, usage
 from app.services.cogentics.hub import hub
-from app.services.cogentics.llm import PROVIDER_BASES, client as llm
+from app.services import secret_store
+from app.services.cogentics.llm import ProviderRefused, client as llm
 from app.services.cogentics.paths import root as ws_root
 
 
@@ -64,6 +65,7 @@ class ConfigPatch(BaseModel):
 
 class ProviderBody(BaseModel):
     provider: str = ""
+    name: str = ""
     base_url: str = ""
     model: str = ""
     api_key: str = ""
@@ -88,21 +90,36 @@ async def provider() -> dict:
     return llm.snapshot()
 
 
-@router.put("/provider", dependencies=owner)
-async def set_provider(req: ProviderBody) -> dict:
-    if req.provider and req.provider not in (*PROVIDER_BASES, "custom"):
-        raise HTTPException(400, "provider must be openrouter, ollama, lmstudio or custom")
+def _provider_change(change) -> dict:
     try:
-        llm.apply(provider=req.provider, base_url=req.base_url, model=req.model, api_key=req.api_key)
-    except Exception as e:
+        change()
+    except ProviderRefused as e:
+        raise HTTPException(e.status, e.detail)
+    except secret_store.StoreError as e:
+        raise HTTPException(503, f"the key store refused: {e}")
+    except OSError as e:
         raise HTTPException(503, f"could not save the provider: {e.__class__.__name__}")
     return llm.snapshot()
 
 
+@router.put("/provider", dependencies=owner)
+async def set_provider(req: ProviderBody) -> dict:
+    return _provider_change(lambda: llm.apply(provider=req.provider, base_url=req.base_url, model=req.model, api_key=req.api_key, name=req.name))
+
+
+@router.post("/provider/custom", dependencies=owner)
+async def add_provider(req: ProviderBody) -> dict:
+    return _provider_change(lambda: llm.add_custom(name=req.name, base_url=req.base_url, model=req.model, api_key=req.api_key))
+
+
 @router.delete("/provider/key", dependencies=owner)
 async def forget_key() -> dict:
-    llm.forget_key()
-    return llm.snapshot()
+    return _provider_change(llm.forget_key)
+
+
+@router.delete("/provider/{pid}", dependencies=owner)
+async def remove_provider(pid: str) -> dict:
+    return _provider_change(lambda: llm.remove(pid))
 
 
 @router.post("/provider/test", dependencies=owner)

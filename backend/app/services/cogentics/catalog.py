@@ -4,6 +4,7 @@ import time
 import httpx
 
 from app.core import config
+from app.services import secret_store
 
 CATALOG_DATE = "2026-07-19"
 LIVE_TTL = 3600.0
@@ -130,15 +131,15 @@ async def refresh_live(llm) -> dict:
     now = time.time()
     if now - _live["ts"] < LIVE_TTL and _live["pricing"]:
         return _live
-    if not llm.configured or llm.provider == "custom":
+    if not llm.configured or llm.kind == "custom":
         _load_disk()
         return _live
     try:
         async with httpx.AsyncClient(timeout=10) as client:
-            res = await client.get(f"{llm.base_url}/models", headers=llm.headers())
+            res = await client.get(llm.address("/models"), headers=llm.headers("/models"))
         res.raise_for_status()
         data = res.json().get("data", [])
-    except (httpx.HTTPError, ValueError):
+    except (httpx.HTTPError, ValueError, secret_store.StoreError):
         _load_disk()
         return _live
     known = {m["id"] for g in MODEL_CATALOG for m in g["models"]}

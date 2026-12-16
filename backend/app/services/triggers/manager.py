@@ -257,7 +257,11 @@ class Triggers:
         self._anchor.pop(tid, None)
         self._scans.pop(tid, None)
         if trig["kind"] == "webhook":
-            hooks.forget(tid)
+            try:
+                hooks.forget(tid)
+            except hooks.NoKeyring as err:
+                self._table[tid] = trig
+                raise TriggerError(503, str(err)) from None
         self._save()
 
     def webhook(self, tid: str) -> dict:
@@ -265,9 +269,12 @@ class Triggers:
         trig = self._table.get(tid)
         if trig is None or trig["kind"] != "webhook":
             raise TriggerError(404, "unknown webhook")
-        secret = hooks.reveal(tid)
+        try:
+            secret = hooks.reveal(tid)
+        except hooks.NoKeyring as err:
+            raise TriggerError(503, str(err)) from None
         if secret is None:
-            raise TriggerError(503, "the webhook secret is not in the keyring")
+            raise TriggerError(503, "the webhook secret is not in the key store")
         return {"path": f"/api/hooks/{tid}", "header": hooks.HEADER, "timestamp_header": hooks.TS_HEADER, "nonce_header": hooks.NONCE_HEADER, "secret": secret, "signed": "sha256=HMAC(secret, timestamp + '.' + nonce + '.' + body)", "window": hooks.WINDOW}
 
     async def _act(self, trig: dict, payload: dict) -> dict:

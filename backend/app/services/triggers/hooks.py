@@ -4,10 +4,8 @@ import re
 import secrets
 import time
 
-import keyring
-from keyring.errors import KeyringError, PasswordDeleteError
+from app.services import secret_store
 
-SERVICE = "formsubstrate.triggers"
 HEADER = "X-FormSubstrate-Signature"
 TS_HEADER = "X-FormSubstrate-Timestamp"
 NONCE_HEADER = "X-FormSubstrate-Nonce"
@@ -38,25 +36,25 @@ def create(tid: str, given: str = "") -> str:
     if len(value) < MIN_TYPED:
         raise WeakSecret(f"a typed webhook secret needs at least {MIN_TYPED} characters; leave it empty to generate one")
     try:
-        keyring.set_password(SERVICE, _name(tid), value)
-    except KeyringError as err:
-        raise NoKeyring("no system keyring to keep the webhook secret in") from err
+        secret_store.put(_name(tid), value)
+    except secret_store.StoreError as err:
+        raise NoKeyring(f"the key store cannot keep the webhook secret: {err}") from None
     return value
 
 
 def reveal(tid: str) -> str | None:
     try:
-        return keyring.get_password(SERVICE, _name(tid))
-    except KeyringError:
-        return None
+        return secret_store.get(_name(tid)) or secret_store.old_trigger_secret(_name(tid))
+    except secret_store.StoreError as err:
+        raise NoKeyring(f"the key store cannot be read: {err}") from None
 
 
 def forget(tid: str) -> None:
     forget_nonces(tid)
     try:
-        keyring.delete_password(SERVICE, _name(tid))
-    except (PasswordDeleteError, KeyringError):
-        return
+        secret_store.delete(_name(tid))
+    except secret_store.StoreError as err:
+        raise NoKeyring(f"the key store cannot remove the webhook secret: {err}") from None
 
 
 def sign(secret: str, ts: str, nonce: str, raw: bytes) -> str:
@@ -81,7 +79,10 @@ def forget_nonces(tid: str) -> None:
 
 
 def verify(tid: str, raw: bytes, given: str, ts: str, nonce: str, now: float | None = None) -> str:
-    secret = reveal(tid)
+    try:
+        secret = reveal(tid)
+    except NoKeyring:
+        return "the webhook secret cannot be read on this computer"
     if not secret:
         return "bad signature"
     if not ts.isdigit() or len(ts) > 12 or not NONCE.match(nonce or ""):

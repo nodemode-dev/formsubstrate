@@ -97,6 +97,16 @@ def hand_out_token(request: Request) -> str:
     return WINDOW_TOKEN
 
 
+ANDROID_REFUSAL = "not available on Android: terminals, agent programs, agent sessions, tasks and graph runs need a desktop computer"
+
+
+def desktop_only() -> None:
+    from app.core import config
+
+    if config.is_android():
+        raise HTTPException(status_code=409, detail=ANDROID_REFUSAL)
+
+
 def require_window(token: str | None = Header(default=None, alias=WINDOW_HEADER)) -> None:
     if not token or not secrets.compare_digest(token.encode("utf-8"), WINDOW_TOKEN.encode("utf-8")):
         raise HTTPException(status_code=403, detail="this action is for the app window only")

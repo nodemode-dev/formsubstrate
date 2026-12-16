@@ -10,7 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from app.core import binres, config, lsp, runtime, workspace_root
 from app.core import debug as debug_core
 from app.core.engine_addr import remember
-from app.core.local_guard import LocalGuard, token_mode
+from app.core.local_guard import LocalGuard, desktop_only, token_mode
 from app.routers import debug, formslot, git, secrets, sessions, skills, system, terminal, workspace
 from app.routers import lsp as lsp_router
 from app.routers import graph as graph_router
@@ -20,10 +20,11 @@ from app.routers import create as create_router
 from app.routers import mcp as mcp_router
 from app.routers import mcp_clients as mcp_clients_router
 from app.routers import ide as ide_router
-from app.services import ide_link
+from app.services import ide_link, secret_store
 from app.routers import cogentics as cogentics_router
 from app.routers import insight as insight_router
 from app.services.cogentics.hub import hub as cogentics_hub
+from app.services.cogentics import llm as cogentics_llm
 from app.routers import harness as harness_router
 from app.routers import collections as collections_router
 from app.routers import tools as tools_router
@@ -77,6 +78,13 @@ async def lifespan(_: FastAPI):
         log.info("%s", note)
     for note in await asyncio.to_thread(secrets.migrate_keyring):
         log.info("%s", note)
+    try:
+        for note in await asyncio.to_thread(secret_store.carry_over):
+            log.info("%s", note)
+        for note in await asyncio.to_thread(cogentics_llm.open_keys):
+            log.info("%s", note)
+    except secret_store.StoreError as error:
+        log.error("the key store cannot be used: %s", error)
     saved = _end_streams_on_signal()
     binres.warm()
     opened = workspace_root.open_from_launch()
@@ -112,8 +120,8 @@ app.add_middleware(LocalGuard, origins=config.window_origins())
 app.include_router(system.router, prefix="/api")
 app.include_router(workspace.router, prefix="/api")
 app.include_router(secrets.router, prefix="/api")
-app.include_router(terminal.router, prefix="/api")
-app.include_router(sessions.router, prefix="/api", dependencies=[Depends(remember)])
+app.include_router(terminal.router, prefix="/api", dependencies=[Depends(desktop_only)])
+app.include_router(sessions.router, prefix="/api", dependencies=[Depends(desktop_only), Depends(remember)])
 app.include_router(formslot.router, prefix="/api", dependencies=[Depends(remember)])
 app.include_router(skills.router, prefix="/api")
 app.include_router(git.router, prefix="/api")
@@ -132,12 +140,12 @@ app.include_router(plugins_router.router, prefix="/api")
 app.include_router(mcp_servers_router.router, prefix="/api")
 app.include_router(recipes_router.router, prefix="/api")
 app.include_router(triggers_router.router, prefix="/api")
-app.include_router(runs_router.router, prefix="/api")
+app.include_router(runs_router.router, prefix="/api", dependencies=[Depends(desktop_only)])
 app.include_router(cogentics_router.router, prefix="/api")
 app.include_router(insight_router.router, prefix="/api")
 app.include_router(mcp_clients_router.router, prefix="/api")
-app.include_router(ide_router.router, prefix="/api")
-app.include_router(tasks_router.router, prefix="/api")
+app.include_router(ide_router.router, prefix="/api", dependencies=[Depends(desktop_only)])
+app.include_router(tasks_router.router, prefix="/api", dependencies=[Depends(desktop_only)])
 app.include_router(keybindings_router.router, prefix="/api")
 app.include_router(mcp_router.router)
 

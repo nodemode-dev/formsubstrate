@@ -1,0 +1,9 @@
+fastapi==0.141.1
+pydantic==2.14.4
+pydantic-core==2.50.5
+uvicorn==0.53.0
+h11==0.16.0
+wsproto==1.2.0
+python-multipart==0.0.32
+httpx==0.28.1
+cryptography==42.0.8

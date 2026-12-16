@@ -11,12 +11,12 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.28.0" src="https://img.shields.io/badge/version-0.28.0-eef0f4?style=flat-square">
+  <img alt="version 0.29.0" src="https://img.shields.io/badge/version-0.29.0-eef0f4?style=flat-square">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-7-3178c6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-engine-009688?style=flat-square">
   <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-2f7bf5?style=flat-square">
   <img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-3a3a3a?style=flat-square">
-  <img alt="Status: Live - v0.28.0" src="https://img.shields.io/badge/status-Live%20--%20v0.28.0-2ea043?style=flat-square">
+  <img alt="Status: Live - v0.29.0" src="https://img.shields.io/badge/status-Live%20--%20v0.29.0-2ea043?style=flat-square">
 </p>
 
 <p align="center">
@@ -126,19 +126,32 @@ The HTTP endpoint is `POST /mcp`, behind a local guard and a bearer token. It wo
 - **Engine:** FastAPI on `127.0.0.1` behind a local guard; owner-only changes need the window token.
 - **Window:** TypeScript and Vite 8 with CodeMirror 6, wrapped by a Tauri 2 desktop shell.
 - **Terminals:** a detached pty-host keeps shells, tasks and agent programs running through an engine restart.
+- **Keys:** provider keys, MCP headers, plugin and webhook secrets go to the system keychain; where there is none, to an AES-GCM sealed file readable only by you, with its key kept apart in your config folder.
+- **Menus and titlebar:** on Linux and Windows Substrate draws its own titlebar with the menus in it (Linux can use the desktop's titlebar instead, in Preferences or View); on macOS the menus are in the system menu bar only.
+
+## Android
+
+Substrate also builds for Android 14 and newer (arm64), as `formsubstrate-[version]-android-arm64.apk`, built by FormCompiler with `setup/build_android`. The same engine runs inside the app and the same window shows in it: the desktop layout on a wide window with a mouse, touch sizes on a tablet, one column on a phone, and the full menu row on each, scrolling sideways when narrow.
+
+- **Works on Android:** the editor, the file tree, search, previews, the graph and Studio, Cogentics with API agents and every provider, the Console, and text and code files opened from other apps (View and Send).
+- **Agents:** the dock lists the providers, Ollama by its address, and Claude Code, Codex, OpenCode and Grok Build when Termux has them, started inside Termux. Without Termux, or before you allow it, the dock shows the two steps that set it up.
+- **Not on Android:** terminals, agent sessions in worktrees, git, tasks, graph runs, language servers, the debugger and the Claude Code connection need a desktop computer; Substrate says so where they would appear.
+- **Keys** are sealed with a key the Android Keystore protects. Substrate's only GPU use is the terminal's WebGL renderer, and Android has no terminals, so nothing runs slower there for want of WebGPU or WebGL2.
+
+See [`android/README.md`](android/README.md).
 
 ## What Substrate sends over the network
 
 Nothing leaves your computer unless you use a feature that needs it. Substrate collects no usage data: there is no telemetry, no crash reporting and no update check. The engine and the window talk to each other on `127.0.0.1` only.
 
-- **The model provider you configure** (Cogentics). Chats, Test connection and the model price list go to the provider's address: OpenRouter by default, Ollama or LM Studio on this computer, or a custom address you enter. The price list is fetched only when a provider is configured. Requests to OpenRouter name Substrate in two headers.
+- **The model provider you configure** (Cogentics, Console, Providers). Chats, Test connection and the model list go to the chosen provider's address only: OpenCode, OpenCode Go, Anthropic, OpenAI, xAI, Google, OpenRouter, Ollama or LM Studio (at any address you give), or your own OpenAI-compatible entry. The price list is fetched only when a provider is configured. Requests to OpenRouter name Substrate in two headers. Each provider's key goes to that provider only.
 - **The web search plugin.** When an agent or recipe runs it, the search words go to DuckDuckGo (`html.duckduckgo.com`).
 - **The HTTP connector plugin.** Requests go to the address its settings name, only when it runs.
 - **MCP servers you add.** An HTTP server gets requests at the address you gave, with the headers you saved. A command server runs on your computer and does whatever that program does.
 - **git.** Clone repo fetches the address you enter (https and ssh only). Push runs `git push` to the remote you pick; Sign and Push runs `git fetch` and then `git push`. Fetch, Pull and pushing a tag in Source Control reach the remotes your repository already names, when you click them. Nothing is fetched or pushed in the background.
 - **Claude Code.** Sessions run the `claude` command found on your computer. Its traffic to Anthropic is Claude Code's own, under its own settings; Substrate does not see or relay it.
-- **Codex, Cursor, Antigravity and Grok.** A session with one of these runs that program as found on your computer. Its traffic to its maker is its own, like Claude Code's.
-- **Install buttons.** Install Claude Code, Codex, Cursor, Antigravity or Grok runs that maker's own install line in a terminal tab, printed first, only when you click it; the installer downloads from its maker.
+- **Codex, Cursor, Antigravity and Grok Build.** A session with one of these runs that program as found on your computer. Its traffic to its maker is its own, like Claude Code's. OpenCode and Ollama tabs in the terminal dock are the same: OpenCode's traffic is its own, and an Ollama tab talks to the Ollama address you set.
+- **Install buttons.** Install Claude Code, Codex, Cursor, Antigravity, Grok Build, OpenCode or Ollama runs that maker's own install line in a terminal tab, printed first, only when you click it; the installer downloads from its maker.
 - **Route through FormNET.** Off by default. With it on, new terminals and agent sessions send their traffic through FormNET's proxy on this computer (`127.0.0.1:8761`). The engine, language servers and git actions are not routed.
 - **Claude Code in the editor.** Off by default. With it on, Substrate listens on `127.0.0.1` only for Claude Code on this computer, and a connection needs a token from a file only your user can read.
 - **Tasks** run the commands in your task file or `package.json` as your programs; what they reach is up to them.

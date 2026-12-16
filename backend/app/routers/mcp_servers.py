@@ -6,10 +6,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from app.core import workspace_root as ws
-from app.core.binres import find_bin
 from app.core.local_guard import require_window
 from app.routers import tools as tools_router
-from app.services import mcp_tools
+from app.services import mcp_tools, secret_store
 from app.services import formslot as formslot_service
 from app.services.library.mcp_client import McpServerConfig, mcp_clients, redact_command, valid_name
 
@@ -42,7 +41,7 @@ def builtin_rows() -> list[dict]:
 
     launcher = config.REPO_DIR / ("formsubstrate.bat" if os.name == "nt" else "formsubstrate")
     rows.append({"name": "formsubstrate launcher", "origin": "builtin", "transport": "stdio", "url": "", "command": redact_command(f"{launcher} mcp") if launcher.is_file() else "", "status": "connected" if launcher.is_file() else "missing", "detail": "written into session mcp.json" if launcher.is_file() else "not next to the engine", "tools": len(mcp_tools.TOOLS), "enabled": True})
-    formmcp = os.environ.get("FORMMCP_BIN") or find_bin("formmcp")
+    formmcp = formslot_service.formmcp_binary()
     rows.append({"name": "formMCP", "origin": "builtin", "transport": "stdio", "url": "", "command": os.path.basename(formmcp) if formmcp and os.path.isfile(formmcp) else "", "status": "connected" if formmcp and os.path.isfile(formmcp) else "missing", "detail": "written into session mcp.json" if formmcp else "not found", "tools": 0, "enabled": True})
     slot = formslot_service.binary()
     rows.append({"name": "formslot", "origin": "builtin", "transport": "stdio", "url": "", "command": redact_command(f"{slot} mcp") if slot else "", "status": "connected" if slot else "missing", "detail": "written into session mcp.json" if slot else "not found", "tools": 0, "enabled": True})
@@ -76,7 +75,7 @@ async def add_server(body: ServerBody) -> dict:
     try:
         srv = await mcp_clients.add(cfg, body.headers)
     except Exception as error:
-        raise HTTPException(503, f"could not store the headers: {error.__class__.__name__}")
+        raise HTTPException(503, f"could not store the headers: {error}")
     return {"status": srv.status, "detail": srv.detail, "servers": mcp_clients.summary()}
 
 
@@ -101,6 +100,10 @@ async def enabled(name: str, body: EnabledBody) -> dict:
 @router.delete("/{name}", dependencies=[Depends(require_window)])
 async def remove(name: str) -> dict:
     await tools_router.ensure()
-    if not await mcp_clients.remove(name):
+    try:
+        gone = await mcp_clients.remove(name)
+    except secret_store.StoreError as error:
+        raise HTTPException(503, f"could not remove the stored headers: {error}")
+    if not gone:
         raise HTTPException(404, "no such server")
     return {"removed": name, "servers": mcp_clients.summary()}
