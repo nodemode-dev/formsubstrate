@@ -4,6 +4,15 @@ Versions follow `v*.*.*` with dots. Dates are US Eastern. The newest version is 
 
 The app was renamed Substrate (family name FormSubstrate, machine name `formsubstrate`) at 0.17.0. The entries below read with the new name throughout; the git history keeps the former one.
 
+## 0.29.1 · 2026-12-16
+
+A small fix release.
+
+### Fixed
+
+- The Android app builds again: the build fetches Python's Android runtime from Google's mirror when Maven Central turns it away, and checks it against a pinned fingerprint.
+- The Android build installs what its notices step needs instead of relying on pip's own copy.
+
 ## 0.29.0 · 2026-12-15
 
 Substrate for Android, every language model provider in the Console, OpenCode and Ollama in the dock, Substrate's own titlebar on Linux and Windows, and keys that are never kept in plain text.
