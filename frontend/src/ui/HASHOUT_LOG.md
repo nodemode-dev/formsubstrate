@@ -403,3 +403,10 @@ The Providers page keeps its form and gains the list: the select's options are k
 - logged: v0.30.0 · 2026-12-21
 
 Home's side panel had a fixed 232 px. It now has the family's edge: drag from 180 to 420, under 120 it hides, a tab brings it back, a double-click or Enter resets it, the arrow keys move it, and both width and state are kept. The theme picker offers the family's 26 first and in the family's order, five of them new and nine that were held back before, then Substrate's 14 own looks under More looks; `hidden` left the theme table with that. The gear is the last title bar button, every opener carries `data-prefs-open` so `aria-expanded` follows the window, Mod+comma closes Preferences too, the tabs take the arrow keys, and under 900 px they are icons. The agent dock has no tour, so nothing was added for one.
+
+### frontend/src/ui/menu.ts · PopupMenu.setItems, separators
+- refers-to: frontend/src/ui/menu.ts :: PopupMenu.setItems
+- kind: fix
+- logged: v0.30.0 · 2026-12-21
+
+A command that is not registered yet leaves its row out, so the View menu drew two lines on top of each other where the Markdown preview rows were missing. A separator is now left out when the menu is empty so far or ends in one.
