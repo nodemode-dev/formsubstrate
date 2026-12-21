@@ -1102,3 +1102,10 @@ Contract C2. `providers.py` is FormPath's helper with Substrate's user agent: th
 - logged: v0.29.0 · 2026-12-15
 
 Contract C3 without touching the hash-locked `agent_lookup.py`: OpenCode and Ollama are added to its table at import with `register`, with the same install lines FormCraft uses, and Grok's title becomes Grok Build in the table only. They are dock programs (`LISTED`): Preferences, Agents shows their path rows, Install runs their install line, and the terminal dock opens them as tabs; sessions still take the five programs in `ORDER`, since neither has the worktree flags a session needs. An Ollama tab runs `ollama run [model]` with the Ollama provider's model and `OLLAMA_HOST` set from its address (the `/v1` suffix taken off), and refuses with 409 until a model is chosen. `describe` adds `server` for Ollama: the address answering `GET /api/version` within 1.5 seconds. On Android `GET /api/agents` answers an empty list and install is refused.
+
+### backend/app/services/key_index.py · adopt, names, get, put, delete; secret_store.py
+- refers-to: backend/app/services/key_index.py; backend/app/services/secret_store.py :: names, status, get, put, delete, carry_over; backend/app/services/cogentics/llm.py :: snapshot
+- kind: decision
+- logged: v0.30.0 · 2026-12-21
+
+Listing the saved keys read an entry in the system keychain each time, which on a Mac can ask for a password when Preferences or the Console opens. `keys.json` in the data folder (0600) now holds the names and the last four characters, never a key. `adopt()` lists the names once per install and marks the file with `.adopted`; it goes by the marker and not by whether the file exists, because using one key first also writes the file and the others would show as missing. When the keychain refuses, nothing is marked and the next look asks again. A value that is a JSON object (an MCP server's headers) gets no last four. `form_secrets.py` is unchanged and no saved key moves.

@@ -6,7 +6,7 @@ from typing import Any, Awaitable, Callable, Optional
 import httpx
 
 from app.core import config
-from app.services import providers, secret_store
+from app.services import key_index, providers, secret_store
 
 LEGACY_KEY = "cogentics-api-key"
 LEGACY_DEFAULT = {"provider": "openrouter", "model": "openrouter/auto"}
@@ -212,7 +212,7 @@ class Client:
         for row in self._load()["providers"]["list"]:
             rows.append({k: row[k] for k in ("id", "kind", "name", "base_url", "model")} | {"has_key": row["key_ref"] in held, "editable": providers.editable(row)})
         return {"provider": active["id"], "name": active["name"], "kind": active["kind"], "base_url": active["base_url"], "model": active["model"],
-                "configured": self.configured, "has_key": active["key_ref"] in held, "key_error": problem, "store": store, "list": rows}
+                "last4": key_index.last4(active["key_ref"]) if active["key_ref"] in held else "", "configured": self.configured, "has_key": active["key_ref"] in held, "key_error": problem, "store": store, "list": rows}
 
     def snapshot_row(self, pid: str) -> dict:
         return dict(self._row(pid))
