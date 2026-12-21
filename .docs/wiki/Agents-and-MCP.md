@@ -22,7 +22,7 @@ Substrate meets agents in three ways: it runs agent programs (in sessions and in
 ## Transports and tokens
 
 - **HTTP:** `POST /mcp` on the engine, behind `LocalGuard`, Streamable HTTP with JSON responses; MCP 2025-11-25 and 2025-06-18 (2025-03-26 accepted).
-- **stdio:** `./formsubstrate mcp` (`formsubstrate.bat mcp`) forwards each line to the running engine and starts nothing. It finds the engine from `FORMSUBSTRATE_ENGINE`, `FORMSUBSTRATE_PORT`, `engine.port` in the data folder, or 5655.
+- **stdio:** `./formsubstrate run mcp` (`formsubstrate.bat run mcp`, or `formsubstrate-engine run mcp` in the built app) forwards each line to the running engine, and lists the tools by itself when none runs. `run mcp --check` prints its name, version and number of tools; `agents/manifest.json` carries the same line for FormPortal and FormMCP. It finds the engine from `FORMSUBSTRATE_ENGINE`, `FORMSUBSTRATE_PORT`, `engine.port` in the data folder, or 5655.
 - **Tokens:** a session's gate token sees only that session; the window token sees every session; a client token belongs to an outside client the person added in Preferences, Agents, MCP clients (shown once), and may read the open workspace, the session list and each session's status, but cannot write, comment, answer gates or read terminals.
 
 ## Connecting agent programs

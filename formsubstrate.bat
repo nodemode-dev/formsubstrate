@@ -12,8 +12,10 @@ if /i "%CMD%"=="frontend" ( call setup\boot_frontend.bat & exit /b )
 if /i "%CMD%"=="serve" ( call setup\serve.bat & exit /b )
 if /i "%CMD%"=="doctor" ( call setup\doctor.bat & exit /b )
 if /i "%CMD%"=="i18n" ( call setup\i18n_check.bat & exit /b )
+if /i "%CMD%"=="run" if /i "%ARG%"=="mcp" ( set "CMD=mcp" & set "ARG=%~3" )
+if /i "%CMD%"=="--mcp" set "CMD=mcp"
 if /i "%CMD%"=="mcp" (
-  if exist "backend\venv\Scripts\python.exe" ( "backend\venv\Scripts\python.exe" backend\formsubstrate_mcp.py ) else ( python backend\formsubstrate_mcp.py )
+  if exist "backend\venv\Scripts\python.exe" ( "backend\venv\Scripts\python.exe" backend\formsubstrate_engine.py run mcp %ARG% ) else ( python backend\formsubstrate_engine.py run mcp %ARG% )
   exit /b
 )
 if /i "%CMD%"=="agents" ( call setup\agents.bat %2 %3 %4 %5 & exit /b )

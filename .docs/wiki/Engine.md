@@ -8,7 +8,7 @@ The engine is the Python and FastAPI program in `backend/`. It owns the open wor
 | --- | --- |
 | `backend/formsubstrate_engine.py` | entry: serve, `--selfcheck`, `--ptyhost`, `--mcp` |
 | `backend/formsubstrate_ptyhost.py` | the pty-host: owns terminal processes, a 2 MB ring of scrollback each, flow control, read-only tails |
-| `backend/formsubstrate_mcp.py` | the stdio MCP bridge behind `./formsubstrate mcp`; forwards to the running engine and starts nothing |
+| `backend/formsubstrate_mcp.py` | the stdio MCP bridge behind `./formsubstrate run mcp`; forwards to the running engine and lists the tools itself without one |
 | `backend/formsubstrate_android.py` | the Android entry under Chaquopy |
 | `backend/app/main.py` | the app: every router included here, startup and shutdown of LSP, debug, triggers, runs, tasks and Cogentics |
 | `backend/app/__init__.py` | `__version__` (a version site; the dispatcher reads it) |

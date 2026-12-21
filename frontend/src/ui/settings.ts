@@ -981,9 +981,9 @@ export class SettingsDialog {
   private mcpConfig(): string {
     const token = this.mcpShown || '<token>';
     const desktop = !!(window as unknown as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__;
-    const [command, arg] = desktop ? ['formsubstrate-engine', '--mcp'] : ['./formsubstrate', 'mcp'];
-    if (this.mcpFormatPick.value === 'toml') return `[mcp_servers.formsubstrate]\ncommand = "${command}"\nargs = ["${arg}"]\nenv = { FORMSUBSTRATE_MCP_TOKEN = "${token}" }`;
-    return `{"mcpServers": {"formsubstrate": {\n  "command": "${command}",\n  "args": ["${arg}"],\n  "env": {"FORMSUBSTRATE_MCP_TOKEN": "${token}"}\n}}}`;
+    const command = desktop ? 'formsubstrate-engine' : './formsubstrate';
+    if (this.mcpFormatPick.value === 'toml') return `[mcp_servers.formsubstrate]\ncommand = "${command}"\nargs = ["run", "mcp"]\nenv = { FORMSUBSTRATE_MCP_TOKEN = "${token}" }`;
+    return `{"mcpServers": {"formsubstrate": {\n  "command": "${command}",\n  "args": ["run", "mcp"],\n  "env": {"FORMSUBSTRATE_MCP_TOKEN": "${token}"}\n}}}`;
   }
 
   private paintMcp(): void {

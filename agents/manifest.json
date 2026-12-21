@@ -1,0 +1,94 @@
+{
+  "format": "form-agent-manifest",
+  "version": 1,
+  "app": "formsubstrate",
+  "mcp": {
+    "tools": [
+      "workspace_info",
+      "workspace_search",
+      "file_read",
+      "session_list",
+      "session_status",
+      "review_list",
+      "review_comment",
+      "terminal_list",
+      "terminal_tail",
+      "run_list",
+      "run_status",
+      "gate_notes",
+      "formslot_slot",
+      "problems"
+    ],
+    "read_only": [
+      "workspace_info",
+      "workspace_search",
+      "file_read",
+      "session_list",
+      "session_status",
+      "review_list",
+      "terminal_list",
+      "terminal_tail",
+      "run_list",
+      "run_status",
+      "gate_notes",
+      "formslot_slot",
+      "problems"
+    ],
+    "approval_gated": [],
+    "transports": [
+      "stdio",
+      "http"
+    ],
+    "launch": {
+      "binary": "formsubstrate-engine",
+      "args": [
+        "run",
+        "mcp"
+      ]
+    }
+  },
+  "skills": [
+    {
+      "name": "formsubstrate-harness",
+      "sub_skills": [
+        "android-providers-menus",
+        "engine-route",
+        "formslot-bridge",
+        "lsp-and-debug",
+        "rules-and-logs",
+        "run-and-verify",
+        "sessions-and-git",
+        "window-extension"
+      ]
+    },
+    {
+      "name": "formsubstrate-use",
+      "sub_skills": [
+        "connect-mcp-client",
+        "gate-cards",
+        "graph-runs",
+        "read-with-mcp",
+        "review-and-commit",
+        "sessions-and-worktrees",
+        "workspace-and-trust"
+      ]
+    }
+  ],
+  "dock": {
+    "present": true,
+    "positions": [
+      "bottom"
+    ],
+    "tabs": [
+      "shell",
+      "claude",
+      "codex",
+      "cursor",
+      "antigravity",
+      "grok",
+      "opencode",
+      "ollama"
+    ]
+  },
+  "extensions": null
+}

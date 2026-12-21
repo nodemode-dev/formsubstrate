@@ -14,6 +14,8 @@ import logging
 import threading
 import time
 
+import engine_start
+
 PORT_NAME = "engine.port"
 
 
@@ -139,6 +141,7 @@ def announce_port(server, data) -> None:
 
 
 def main() -> int:
+    engine_start.prepare(["--mcp"])
     if (len(sys.argv) > 1 and sys.argv[1] == "selfcheck") or "--selfcheck" in sys.argv:
         return selfcheck()
     if "--ptyhost" in sys.argv:
@@ -166,6 +169,7 @@ def main() -> int:
         return 5
     startup.keep_errors(log_file.parent)
     log = logging.getLogger("formsubstrate")
+    starting = engine_start.watch_start("formsubstrate")
     print(f"[formsubstrate] engine log: {log_file}", file=sys.stderr, flush=True)
     if startup.alone():
         beside = startup.app_beside(Path(sys.executable))
@@ -195,6 +199,7 @@ def main() -> int:
     server = uvicorn.Server(uvicorn.Config(fastapi_app, host="127.0.0.1", port=port, log_level="info"))
     data = config.data_dir()
     announce_port(server, data)
+    starting.set()
     try:
         server.run()
     finally:

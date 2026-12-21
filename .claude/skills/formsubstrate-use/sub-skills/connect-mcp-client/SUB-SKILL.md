@@ -20,17 +20,17 @@ Inside a Substrate session none of this is needed: the session already has its o
 
 ## Configure the client
 
-The snippet names the server `formsubstrate`, a command, one argument and the token in `FORMSUBSTRATE_MCP_TOKEN`:
+The snippet names the server `formsubstrate`, a command, the arguments `run mcp` and the token in `FORMSUBSTRATE_MCP_TOKEN` (`run mcp --check` prints the server's name, version and number of tools; an older entry with `mcp` or `--mcp` keeps working):
 
-- From a source checkout: command `./formsubstrate`, argument `mcp` (Windows: `formsubstrate.bat mcp`). Use the checkout's full path when the client starts elsewhere.
-- In the built app: the `formsubstrate-engine` program inside the installed app, by its full path, with `--mcp`.
+- From a source checkout: command `./formsubstrate` (Windows: `formsubstrate.bat`). Use the checkout's full path when the client starts elsewhere.
+- In the built app: the `formsubstrate-engine` program inside the installed app, by its full path.
 
 JSON form (Claude Code, Cursor):
 
 ```json
 {"mcpServers": {"formsubstrate": {
   "command": "[full path to formsubstrate or formsubstrate-engine]",
-  "args": ["[mcp or --mcp]"],
+  "args": ["run", "mcp"],
   "env": {"FORMSUBSTRATE_MCP_TOKEN": "[token]"}
 }}}
 ```
@@ -40,7 +40,7 @@ TOML form (Codex):
 ```toml
 [mcp_servers.formsubstrate]
 command = "[full path to formsubstrate or formsubstrate-engine]"
-args = ["[mcp or --mcp]"]
+args = ["run", "mcp"]
 env = { FORMSUBSTRATE_MCP_TOKEN = "[token]" }
 ```
 

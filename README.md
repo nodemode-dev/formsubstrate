@@ -115,7 +115,7 @@
 Substrate's engine is an MCP server with 14 tools, 13 of them read-only. Only `review_comment` changes state, and no tool writes files, commits or answers a gate.
 
 ```sh
-./formsubstrate mcp        # MCP server on stdio for Claude Code, Codex and Cursor
+./formsubstrate run mcp    # MCP server on stdio for Claude Code, Codex and Cursor; run mcp --check says what it offers
 ./formsubstrate doctor     # toolchain, installs and ports
 ```
 
