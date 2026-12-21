@@ -87,4 +87,6 @@ export const vi: Record<string, string> = {
   'The key store cannot be read': 'Không đọc được kho khóa',
   'This app may not run commands in Termux yet.': 'Ứng dụng này chưa được phép chạy lệnh trong Termux.',
   'Use Ollama for API Agents': 'Dùng Ollama cho tác tử API',
+  'Graphite': 'Than chì', 'Dusk': 'Hoàng hôn', 'Fjord': 'Vịnh hẹp', 'Aurora': 'Cực quang', 'Cocoa': 'Ca cao', 'More looks': 'Giao diện khác',
+  'Hide the side panel': 'Ẩn bảng bên', 'Show the side panel': 'Hiện bảng bên', 'Drag to resize, double-click to reset': 'Kéo để đổi kích thước, nhấp đúp để đặt lại',
 };

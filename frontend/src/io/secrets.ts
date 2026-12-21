@@ -15,6 +15,7 @@ export interface SecretStatus {
   present: boolean | null;
   state: SecretState;
   store: SecretStore | null;
+  last4?: string;
 }
 
 export function secretStatus(name: string): Promise<SecretStatus> {

@@ -6,6 +6,7 @@ import { HomeFormslot } from './home-formslot';
 import { t } from './i18n';
 import { icon } from './icons';
 import { loadPrefs } from './prefs';
+import { mountSidePanel, sideSeam } from './side-panel';
 import { toast } from './toast';
 import type { WorkspaceStore } from './workspace-store';
 
@@ -101,6 +102,7 @@ export class Home {
       ${this.cmd('open-folder', 'folderOpen', 'Open folder')}${this.cmd('open-file', 'file', 'Open file')}${this.cmd('clone-repo', 'clone', 'Clone repo')}${this.cmd('new-form-app', 'newFile', 'New Form app')}${this.cmd('agent-new', 'agent', 'New Claude session')}
       <div class="cv-home-nav-foot"><button class="cv-home-nav-item cv-home-back" type="button" data-cmd="home-back" hidden>${icon('chevronLeft', 16)}<span>${t('Back')}</span></button>${this.cmd('settings', 'settings', 'Preferences')}${this.cmd('help', 'info', 'Help')}</div>
     </nav>
+    ${sideSeam()}
     <div class="cv-home-main">
       <div class="cv-home-narrow">${this.nav('start', 'home', 'Start')}${this.nav('recent', 'history', 'Recent')}${this.nav('workspaces', 'pfWorkspace', 'Workspaces')}${this.nav('sessions', 'agentChat', 'Sessions')}</div>
       <div class="cv-home-page" data-page="start">
@@ -179,6 +181,7 @@ export class Home {
       if (v) this.go(v);
     });
     this.wireDrop();
+    mountSidePanel(this.el);
     this.typed.addEventListener('submit', (e) => {
       e.preventDefault();
       const v = this.typedInput.value.trim();
@@ -205,7 +208,7 @@ export class Home {
   }
 
   private cmd(id: string, ic: string, label: string): string {
-    return `<button class="cv-home-nav-item" type="button" data-cmd="${id}">${icon(ic, 16)}<span>${t(label)}</span></button>`;
+    return `<button class="cv-home-nav-item" type="button" data-cmd="${id}"${id === 'settings' ? ' data-prefs-open aria-haspopup="dialog" aria-expanded="false"' : ''}>${icon(ic, 16)}<span>${t(label)}</span></button>`;
   }
 
   private message(e: unknown): string {

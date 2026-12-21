@@ -87,4 +87,6 @@ export const id: Record<string, string> = {
   'The key store cannot be read': 'Penyimpanan kunci tidak dapat dibaca',
   'This app may not run commands in Termux yet.': 'Aplikasi ini belum boleh menjalankan perintah di Termux.',
   'Use Ollama for API Agents': 'Gunakan Ollama untuk Agen API',
+  'Graphite': 'Grafit', 'Dusk': 'Senja', 'Fjord': 'Fjord', 'Aurora': 'Aurora', 'Cocoa': 'Kakao', 'More looks': 'Tampilan lainnya',
+  'Hide the side panel': 'Sembunyikan panel samping', 'Show the side panel': 'Tampilkan panel samping', 'Drag to resize, double-click to reset': 'Seret untuk mengubah ukuran, klik dua kali untuk mengatur ulang',
 };

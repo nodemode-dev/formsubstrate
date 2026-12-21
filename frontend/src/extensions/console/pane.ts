@@ -246,7 +246,7 @@ export class ConsolePane {
     }
     this.provSel.value = i.provider;
     this.fillProvider(false);
-    setText(this.provNote, i.key_error ? `${t('The key store cannot be read')}: ${i.key_error}` : `${i.configured ? `${t('Configured')}: ${i.name}` : t('Simulator mode: no key, runs use the built-in simulator')} · ${i.has_key ? t('key stored') : t('no key stored')}${i.store ? ` · ${i.store}` : ''}`);
+    setText(this.provNote, i.key_error ? `${t('The key store cannot be read')}: ${i.key_error}` : `${i.configured ? `${t('Configured')}: ${i.name}` : t('Simulator mode: no key, runs use the built-in simulator')} · ${i.has_key ? `${t('key stored')}${i.last4 ? ` (...${i.last4})` : ''}` : t('no key stored')}${i.store ? ` · ${i.store}` : ''}`);
   }
 
   private fillProvider(clearTest: boolean): void {

@@ -93,7 +93,7 @@ const SHELL = `<div class="cv-app">
 <div class="cv-tb-doc"></div>
 <div class="cv-tb-app">${APP} 2026</div>
 <div class="cv-zoom">
-<button class="cv-tt-btn" type="button" data-cmd="settings">${icon('settings', 16)}</button>
+<button class="cv-tt-btn" type="button" data-cmd="settings" data-prefs-open aria-haspopup="dialog" aria-expanded="false">${icon('settings', 16)}</button>
 </div>
 </header>
 <div class="cv-main">

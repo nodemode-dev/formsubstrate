@@ -87,4 +87,6 @@ export const ko: Record<string, string> = {
   'The key store cannot be read': '키 저장소를 읽을 수 없습니다',
   'This app may not run commands in Termux yet.': '이 앱은 아직 Termux에서 명령을 실행할 수 없습니다.',
   'Use Ollama for API Agents': 'API 에이전트에 Ollama 사용',
+  'Graphite': '그래파이트', 'Dusk': '황혼', 'Fjord': '피오르', 'Aurora': '오로라', 'Cocoa': '코코아', 'More looks': '다른 모양',
+  'Hide the side panel': '사이드 패널 숨기기', 'Show the side panel': '사이드 패널 표시', 'Drag to resize, double-click to reset': '끌어서 크기를 조정하고 두 번 클릭하여 초기화',
 };

@@ -87,4 +87,6 @@ export const nb: Record<string, string> = {
   'The key store cannot be read': 'Nøkkellageret kan ikke leses',
   'This app may not run commands in Termux yet.': 'Denne appen får ennå ikke kjøre kommandoer i Termux.',
   'Use Ollama for API Agents': 'Bruk Ollama for API-agenter',
+  'Graphite': 'Grafitt', 'Dusk': 'Skumring', 'Fjord': 'Fjord', 'Aurora': 'Nordlys', 'Cocoa': 'Kakao', 'More looks': 'Flere utseender',
+  'Hide the side panel': 'Skjul sidepanelet', 'Show the side panel': 'Vis sidepanelet', 'Drag to resize, double-click to reset': 'Dra for å endre størrelsen, dobbeltklikk for å tilbakestille',
 };

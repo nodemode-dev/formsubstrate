@@ -87,4 +87,6 @@ export const uk: Record<string, string> = {
   'The key store cannot be read': 'Не вдається прочитати сховище ключів',
   'This app may not run commands in Termux yet.': 'Цьому застосунку поки не можна виконувати команди в Termux.',
   'Use Ollama for API Agents': 'Використовувати Ollama для API-агентів',
+  'Graphite': 'Графіт', 'Dusk': 'Сутінки', 'Fjord': 'Фіорд', 'Aurora': 'Полярне сяйво', 'Cocoa': 'Какао', 'More looks': 'Інші теми',
+  'Hide the side panel': 'Сховати бічну панель', 'Show the side panel': 'Показати бічну панель', 'Drag to resize, double-click to reset': 'Перетягніть, щоб змінити розмір, двічі клацніть, щоб скинути',
 };

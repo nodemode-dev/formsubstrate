@@ -55,7 +55,7 @@ export interface CatalogGroup { vendor: string; models: Array<{ id: string; labe
 export interface Preset { name: string; label: string; note: string }
 export interface CogStatus { llm_configured: boolean; provider: string; model: string; claude_cli: boolean; simulator: boolean }
 export interface ProviderRow { id: string; kind: 'preset' | 'custom'; name: string; base_url: string; model: string; has_key: boolean; editable: boolean }
-export interface ProviderInfo { provider: string; name: string; kind: 'preset' | 'custom'; base_url: string; model: string; configured: boolean; has_key: boolean; key_error: string; store: string; list: ProviderRow[] }
+export interface ProviderInfo { provider: string; name: string; kind: 'preset' | 'custom'; base_url: string; model: string; configured: boolean; has_key: boolean; last4?: string; key_error: string; store: string; list: ProviderRow[] }
 export interface ProviderBody { provider?: string; name?: string; base_url?: string; model?: string; api_key?: string }
 export interface PendingApproval { channel: string; seq: number; author: string; card: Card }
 

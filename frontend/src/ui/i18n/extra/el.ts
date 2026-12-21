@@ -87,4 +87,6 @@ export const el: Record<string, string> = {
   'The key store cannot be read': 'Δεν είναι δυνατή η ανάγνωση της αποθήκης κλειδιών',
   'This app may not run commands in Termux yet.': 'Αυτή η εφαρμογή δεν επιτρέπεται ακόμη να εκτελεί εντολές στο Termux.',
   'Use Ollama for API Agents': 'Χρήση του Ollama για πράκτορες API',
+  'Graphite': 'Γραφίτης', 'Dusk': 'Σούρουπο', 'Fjord': 'Φιόρδ', 'Aurora': 'Σέλας', 'Cocoa': 'Κακάο', 'More looks': 'Περισσότερες εμφανίσεις',
+  'Hide the side panel': 'Απόκρυψη του πλαϊνού πίνακα', 'Show the side panel': 'Εμφάνιση του πλαϊνού πίνακα', 'Drag to resize, double-click to reset': 'Σύρετε για αλλαγή μεγέθους, διπλό κλικ για επαναφορά',
 };

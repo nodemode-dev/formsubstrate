@@ -87,4 +87,6 @@ export const cs: Record<string, string> = {
   'The key store cannot be read': 'Úložiště klíčů nelze přečíst',
   'This app may not run commands in Termux yet.': 'Tato aplikace zatím nesmí spouštět příkazy v Termuxu.',
   'Use Ollama for API Agents': 'Použít Ollama pro agenty API',
+  'Graphite': 'Grafit', 'Dusk': 'Soumrak', 'Fjord': 'Fjord', 'Aurora': 'Polární záře', 'Cocoa': 'Kakao', 'More looks': 'Další vzhledy',
+  'Hide the side panel': 'Skrýt boční panel', 'Show the side panel': 'Zobrazit boční panel', 'Drag to resize, double-click to reset': 'Tažením změníte velikost, dvojklikem ji obnovíte',
 };
