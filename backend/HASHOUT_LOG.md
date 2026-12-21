@@ -656,3 +656,10 @@ A client that started the launcher with Substrate closed got `-32000` for `initi
 - logged: v0.30.0 · 2026-12-21
 
 FormPortal and FormMCP read this file to start an app's tools, and Substrate had none. It is written from `TOOLS`, the freeze script's program name and the entry file, and `agents sync --check`, which CI already ran, fails when it is out of step.
+
+### backend/engine_mcp.py · beside, image
+- refers-to: backend/engine_mcp.py :: beside (the family's file)
+- kind: fix
+- logged: v0.30.0 · 2026-12-21
+
+Inside an AppImage the engine runs from a mount that goes away when it ends, and a window opened from that mount loses its files with it. When `APPIMAGE` and `APPDIR` say the engine is inside the mount, the AppImage itself is opened in place of the program beside the engine.
