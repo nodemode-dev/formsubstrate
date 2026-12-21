@@ -464,3 +464,10 @@ The family's file, unchanged. Run from an AppImage, the shell writes `~/.local/s
 - logged: v0.29.0 · 2026-12-15
 
 Contract C4, FormVis's `titlebar.rs` with this app's global name. On Linux and Windows the main window is built with `decorations(titlebar::decorated(..))`, false unless Linux's choice in `titlebar.json` (the app config folder) says the desktop's titlebar, so the window never starts with the wrong frame and the choice is applied when the window is built, not after load. `initialization_script` tells the page `window.__FORMSUBSTRATE_TITLEBAR` ("own" or "desktop") before any of its scripts run. macOS keeps the overlay titlebar and traffic lights. `titlebar_get` and `titlebar_set` are app commands; `titlebar_set` changes nothing off Linux, and on Linux saves the choice and sets the frame of the running window. `core:window:allow-start-resize-dragging` is added for the resize edges. `cargo check --locked` passed on Linux; the frame was not seen on a real Linux or Windows desktop here.
+
+### src-tauri/src/window_store.rs · script, window_store_set; frontend/public/splash.html
+- refers-to: src-tauri/src/window_store.rs (from FormPath); src-tauri/src/main.rs :: main window; src-tauri/build.rs; src-tauri/capabilities/default.json; frontend/public/splash.html
+- kind: fix
+- logged: v0.30.0 · 2026-12-21
+
+The page's localStorage belongs to its port and the engine takes a new one at each start, so the theme, Home's panel width and the place of a moved dialog were lost. The script puts the saved entries back before any page script and copies every later change to `window-store.json` in the config folder. No secret is in localStorage. The splash has the family's greys, and its bar takes the mark's colours in place of one flat accent with a glow.
