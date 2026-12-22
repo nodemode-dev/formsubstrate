@@ -641,6 +641,8 @@ Checked here: the feeder in a real pseudo terminal passed a message with `-p`, `
 - kind: fix
 - logged: v0.30.0 · 2026-12-21
 
+**The pipe from the window (2026-12-21).** `own_stdin()`, called by `prepare()`, moves stdin to a private descriptor and gives 0 the null device before anything loads. On Windows the C runtime locks descriptor 0 while a read waits; NumPy's OpenBLAS (its Fortran runtime looks at stdin as it loads), or a program that inherits the pipe, then waits for ever. This, not WMI, is what stopped FormWav 2.48.5: no report has shown the WMI hang described below, so that part is a precaution. GFORTRAN_STDIN_UNIT=-1 is set with `os.putenv`, so programs given a copy of `os.environ` do not get it. Checked on Linux with a shim that adds Windows' lock; not run on Windows.
+
 On Windows, Python 3.12's `platform` module asks WMI with no time limit; where WMI never answers the engine hung and the window never opened (FormWav 2.48.5). `prepare()` turns the question off before anything of the app is imported, and turns `run mcp`, `mcp` and `--mcp` into the `--mcp` this entry already reads, so switches such as `--user-data-dir` still work after it. `watch_start` logs the main thread's place when the start passes 30 seconds.
 
 ### backend/formsubstrate_mcp.py, engine_mcp.py · the launcher answers the lists itself
