@@ -396,3 +396,17 @@ Contract C5 in the window. The form factor comes from `window.__FORM_PLATFORM__`
 - logged: v0.29.0 · 2026-12-15
 
 The Providers page keeps its form and gains the list: the select's options are kept in place by id (added before the last option, renamed, removed), the last option is Custom OpenAI compatible, which shows the Name row and adds a row on Apply. The address is read-only for presets that are not local. Test connection saves first, then fills the model field's datalist with the answer. `page.ts` carries a wanted page across the lazy import of the pane, so Providers... can open the Console on that page. The dock's plus menu adds OpenCode, Ollama (a tab when the program is found, Use Ollama for API Agents when only a server answers, Install otherwise) and Providers...; the five session programs stay as they were, and AGENT_PROGRAMS names Grok as Grok Build.
+
+### frontend/src/ui/side-panel.ts · sideSeam, mountSidePanel; themes.ts · OFFERED_THEMES; settings.ts · pressOpeners; titlebar-tools.ts
+- refers-to: frontend/src/ui/side-panel.ts; frontend/src/ui/home.ts :: Home; frontend/src/styles/home.css; frontend/src/ui/themes.ts :: FAMILY_THEMES, OWN_THEMES, OFFERED_THEMES; frontend/index.html :: PROFILES; frontend/src/ui/settings.ts :: Settings; frontend/src/styles/dialogs.css; frontend/src/ui/i18n/extra
+- kind: feat
+- logged: v0.30.0 · 2026-12-21
+
+Home's side panel had a fixed 232 px. It now has the family's edge: drag from 180 to 420, under 120 it hides, a tab brings it back, a double-click or Enter resets it, the arrow keys move it, and both width and state are kept. The theme picker offers the family's 26 first and in the family's order, five of them new and nine that were held back before, then Substrate's 14 own looks under More looks; `hidden` left the theme table with that. The gear is the last title bar button, every opener carries `data-prefs-open` so `aria-expanded` follows the window, Mod+comma closes Preferences too, the tabs take the arrow keys, and under 900 px they are icons. The agent dock has no tour, so nothing was added for one.
+
+### frontend/src/ui/menu.ts · PopupMenu.setItems, separators
+- refers-to: frontend/src/ui/menu.ts :: PopupMenu.setItems
+- kind: fix
+- logged: v0.30.0 · 2026-12-21
+
+A command that is not registered yet leaves its row out, so the View menu drew two lines on top of each other where the Markdown preview rows were missing. A separator is now left out when the menu is empty so far or ends in one.

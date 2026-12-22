@@ -635,3 +635,33 @@ Headless runs live in the pty-host, so they outlive an engine restart, and a pro
 Claude Code reads the prompt from standard input when `-p` has no prompt word. Codex reads it with `-` in the prompt's place (`codex exec [resume <id>] -`, its non-interactive page). Cursor's and Antigravity's pages name no way to read the prompt from standard input, so for them the text goes in a private file in the worktree (`.formsubstrate/prompts/<id>.md`, 0600, kept out of git by the `info/exclude` entry the session already has) and the prompt word is a fixed sentence naming that file (`pointer`), which both pages show as the way to hand a file to the agent; the files are removed when the run ends. `_word` is gone: no word of the person's text is passed. On Windows a headless Claude Code start also has the relative-path fallback of the interactive one.
 
 Checked here: the feeder in a real pseudo terminal passed a message with `-p`, `&`, `|`, quotes and a newline to a stand-in program through standard input, with no words on its command line, and left no file behind.
+
+### backend/engine_start.py, formsubstrate_engine.py · main (no WMI question, run mcp, a start that says where it hangs)
+- refers-to: backend/engine_start.py (the family's file, the same in every Form app); backend/formsubstrate_engine.py :: main (`engine_start.prepare(["--mcp"])`, `starting`)
+- kind: fix
+- logged: v0.30.0 · 2026-12-21
+
+**The pipe from the window (2026-12-21).** `own_stdin()`, called by `prepare()`, moves stdin to a private descriptor and gives 0 the null device before anything loads. On Windows the C runtime locks descriptor 0 while a read waits; NumPy's OpenBLAS (its Fortran runtime looks at stdin as it loads), or a program that inherits the pipe, then waits for ever. This, not WMI, is what stopped FormWav 2.48.5: no report has shown the WMI hang described below, so that part is a precaution. GFORTRAN_STDIN_UNIT=-1 is set with `os.putenv`, so programs given a copy of `os.environ` do not get it. Checked on Linux with a shim that adds Windows' lock; not run on Windows.
+
+On Windows, Python 3.12's `platform` module asks WMI with no time limit; where WMI never answers the engine hung and the window never opened (FormWav 2.48.5). `prepare()` turns the question off before anything of the app is imported, and turns `run mcp`, `mcp` and `--mcp` into the `--mcp` this entry already reads, so switches such as `--user-data-dir` still work after it. `watch_start` logs the main thread's place when the start passes 30 seconds.
+
+### backend/formsubstrate_mcp.py, engine_mcp.py · the launcher answers the lists itself
+- refers-to: backend/engine_mcp.py (the family's file); backend/formsubstrate_mcp.py :: Substrate, main
+- kind: feat
+- logged: v0.30.0 · 2026-12-21
+
+A client that started the launcher with Substrate closed got `-32000` for `initialize` and gave up for the session. The family's session now asks the running engine first and answers `initialize`, `ping` and `tools/list` from `mcp_tools.handle` when there is none. Substrate differs from the family's session in five ways, all in the subclass: the engine has no `/api/health`, so `running` reads the 405 that `GET /mcp` gives; the server keeps no session, so `join` sends nothing; a refused token (401, 403 or `-32001`, whose answer has a null id a client would wait on) lets the lists be answered here and gives a tool call the sentence about MCP clients; a batch is split and joined again, as the engine takes them for 2025-03-26; and the proxy settings of the machine are left out, as before, so the token never goes to a proxy. A tool call opens the app only when no `FORMSUBSTRATE_ENGINE` names another engine.
+
+### agents/manifest.json · setup/agents.py sync_manifest, launch_line
+- refers-to: setup/agents.py :: MANIFEST, DOCK, launch_line, skill_entries, manifest, sync_manifest; .github/workflows/ci.yml :: engine
+- kind: feat
+- logged: v0.30.0 · 2026-12-21
+
+FormPortal and FormMCP read this file to start an app's tools, and Substrate had none. It is written from `TOOLS`, the freeze script's program name and the entry file, and `agents sync --check`, which CI already ran, fails when it is out of step.
+
+### backend/engine_mcp.py · beside, image
+- refers-to: backend/engine_mcp.py :: beside (the family's file)
+- kind: fix
+- logged: v0.30.0 · 2026-12-21
+
+Inside an AppImage the engine runs from a mount that goes away when it ends, and a window opened from that mount loses its files with it. When `APPIMAGE` and `APPDIR` say the engine is inside the mount, the AppImage itself is opened in place of the program beside the engine.

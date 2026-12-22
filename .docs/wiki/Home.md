@@ -2,7 +2,7 @@
 
 Substrate is the Form family's code and text editor, GPL-3.0, with Claude Code agents built in. The application is called Substrate (`Substrate.app`); the family name is FormSubstrate and the machine name `formsubstrate`. It edits any text file with CodeMirror 6 and the language servers on your computer, debugs Python and Node.js, runs tasks and does the routine git work. Around that it runs several agent sessions at once (Claude Code, Codex, Cursor, Antigravity or Grok Build), each in its own git worktree, and you review their changes hunk by hunk before committing under your own identity. When a Claude Code session is about to write code that formslot already knows, a gate pauses it until you choose Use, Adapt or Write new anyway. A Studio canvas builds agent graphs, recipes and triggers run them, and an MCP server with 14 tools lets agents read the workbench.
 
-**Current version:** v0.29.1 · **Stack:** TypeScript and Vite with CodeMirror 6 (window), Python and FastAPI (engine, MCP server, pty-host), Tauri 2 (desktop shell), Kotlin and Chaquopy (Android shell) · **Platforms:** macOS, Windows, Linux, Android (14 or later, arm64, without terminals, sessions or git), web (the window in a browser against a local engine, for development)
+**Current version:** v0.30.0 · **Stack:** TypeScript and Vite with CodeMirror 6 (window), Python and FastAPI (engine, MCP server, pty-host), Tauri 2 (desktop shell), Kotlin and Chaquopy (Android shell) · **Platforms:** macOS, Windows, Linux, Android (14 or later, arm64, without terminals, sessions or git), web (the window in a browser against a local engine, for development)
 
 ## Status at a glance
 

@@ -4,10 +4,11 @@ import sys
 import urllib.error
 import urllib.request
 
-OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+import engine_mcp
+
 DEFAULT_PORT = 5655
-TIMEOUT = 60
-NOT_RUNNING = "Substrate is not running: open Substrate, then try again"
+BATCH_MAX = 20
+OUTSIDE = {"kind": "client", "session": None}
 NOT_ADMITTED = "Substrate did not accept this client: in Substrate open Preferences, Agents, MCP clients, add a client, and set FORMSUBSTRATE_MCP_TOKEN to the token it shows"
 
 
@@ -36,70 +37,74 @@ def engine_base() -> str:
     return f"http://127.0.0.1:{found or DEFAULT_PORT}"
 
 
-def say(obj) -> None:
-    sys.stdout.write(json.dumps(obj, separators=(",", ":")) + "\n")
-    sys.stdout.flush()
+def token_headers() -> dict:
+    token = os.environ.get("FORMSUBSTRATE_GATE_TOKEN", "").strip() or os.environ.get("FORMSUBSTRATE_MCP_TOKEN", "").strip()
+    return {"Authorization": "Bearer " + token} if token else {}
 
 
-def failure(ident, code: int, message: str) -> dict:
-    return {"jsonrpc": "2.0", "id": ident, "error": {"code": code, "message": message}}
-
-
-def ids_of(parsed) -> list:
-    items = parsed if isinstance(parsed, list) else [parsed]
-    return [m.get("id") for m in items if isinstance(m, dict) and "method" in m and "id" in m]
-
-
-def forward(base: str, token: str, line: str) -> None:
+def answer_of(body: str) -> dict | None:
     try:
-        parsed = json.loads(line)
+        found = json.loads(body)
     except ValueError:
-        parsed = None
-    wants = ids_of(parsed) if parsed is not None else [None]
-    headers = {"Content-Type": "application/json", "Accept": "application/json"}
-    if token:
-        headers["Authorization"] = "Bearer " + token
-    request = urllib.request.Request(base + "/mcp", data=line.encode("utf-8"), method="POST", headers=headers)
-    try:
-        with OPENER.open(request, timeout=TIMEOUT) as reply:
-            body = reply.read().decode("utf-8")
-            status = reply.status
-    except urllib.error.HTTPError as err:
-        if err.code in (401, 403):
-            for ident in wants:
-                say(failure(ident, -32001, NOT_ADMITTED))
-            print(f"formsubstrate mcp: {NOT_ADMITTED}", file=sys.stderr)
-            return
-        text = err.read().decode("utf-8", "replace")
+        return None
+    return found if isinstance(found, dict) and found.get("jsonrpc") == "2.0" else None
+
+
+class Substrate(engine_mcp.Session):
+    def running(self) -> str:
+        url = self.url()
         try:
-            say(json.loads(text))
-            return
+            urllib.request.urlopen(url, timeout=engine_mcp.LOOK_LIMIT).close()
+        except urllib.error.HTTPError as answer:
+            return url if answer.code in (401, 403, 405) else ""
+        except (OSError, ValueError):
+            return ""
+        return ""
+
+    def join(self, url: str) -> None:
+        self.joined = url
+
+    def post(self, url: str, line: str, session: str | None) -> tuple[str, str | None]:
+        body, found = super().post(url, line, session)
+        answer = answer_of(body)
+        refused = body.strip() and (answer is None or (answer.get("error") or {}).get("code") == -32001)
+        if not refused:
+            return body, found
+        message = json.loads(line)
+        if message.get("method") != "tools/call":
+            raise OSError(NOT_ADMITTED)
+        engine_mcp.say(f"formsubstrate mcp: {NOT_ADMITTED}")
+        result = {"content": [{"type": "text", "text": NOT_ADMITTED}], "isError": True}
+        return json.dumps({"jsonrpc": "2.0", "id": message.get("id"), "result": result}), found
+
+    def ask_inside(self, line: str) -> str:
+        from app.services import mcp_tools
+
+        answer, _ = self.loop.run_until_complete(mcp_tools.handle(json.loads(line), OUTSIDE))
+        return json.dumps(answer, separators=(",", ":")) if answer else ""
+
+    def reply(self, line: str) -> str | None:
+        try:
+            batch = json.loads(line)
         except ValueError:
-            for ident in wants:
-                say(failure(ident, -32000, f"Substrate answered {err.code}"))
-            return
-    except (urllib.error.URLError, OSError):
-        for ident in wants:
-            say(failure(ident, -32000, NOT_RUNNING))
-        return
-    if status == 202 or not body.strip():
-        return
-    try:
-        say(json.loads(body))
-    except ValueError:
-        for ident in wants:
-            say(failure(ident, -32603, "Substrate sent an answer that is not JSON"))
+            batch = None
+        if not isinstance(batch, list) or not batch:
+            return super().reply(line)
+        answers = []
+        for message in batch[:BATCH_MAX]:
+            answer = super().reply(json.dumps(message))
+            if answer:
+                answers.append(answer)
+        return "[" + ",".join(answers) + "]" if answers else None
 
 
 def main() -> int:
-    base = engine_base()
-    token = os.environ.get("FORMSUBSTRATE_GATE_TOKEN", "").strip() or os.environ.get("FORMSUBSTRATE_MCP_TOKEN", "").strip()
-    print(f"formsubstrate mcp: forwarding to {base}", file=sys.stderr)
-    for line in sys.stdin:
-        line = line.strip()
-        if line:
-            forward(base, token, line)
-    return 0
+    from app.core import startup
+
+    urllib.request.install_opener(urllib.request.build_opener(urllib.request.ProxyHandler({})))
+    engine_mcp.Session = Substrate
+    own_app = None if os.environ.get("FORMSUBSTRATE_ENGINE", "").strip() else startup
+    return engine_mcp.serve("Substrate", None, own_app, url=lambda: engine_base() + "/mcp", headers=token_headers)
 
 
 if __name__ == "__main__":

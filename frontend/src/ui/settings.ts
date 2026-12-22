@@ -13,13 +13,13 @@ import { KeysPage } from './keys-page';
 import { noticesBlock } from './notices';
 import { desktopEntryStatus, setDesktopEntry } from './desktop-entry';
 import { confirmAction, Dialog } from './dialogs';
-import { el, patchList, q, setChecked, setClass, setHidden, setText, setTitle, setValue } from './dom';
+import { el, isMac, patchList, q, setChecked, setClass, setHidden, setText, setTitle, setValue } from './dom';
 import { icon } from './icons';
 import { languages, onLanguage, setLanguage, t } from './i18n';
 import { colorRow, numberRow, selectRow, sliderRow, toggleRow, type Row } from './panels/controls';
 import { pickPath } from './path-picker';
 import { AUTO_SAVE_DELAYS, EDITOR_PREFS_EVENT, FORMSLOT_PATH_EVENT, HIDDEN_FOLDERS_EVENT, PERMISSION_MODES, loadPrefs, savePrefs, UI_FONT_SIZES, type AgentPermissionMode, type Prefs, type UiFontSize } from './prefs';
-import { readChoice, setAccent, setIntensity, setTheme, THEMES, themeSwatchesHtml } from './themes';
+import { OFFERED_THEMES, readChoice, setAccent, setIntensity, setTheme, THEMES, themeSwatchesHtml } from './themes';
 import { readScale, setScale, UI_SCALE_EVENT, UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_PRESETS } from './ui-scale';
 import { toast } from './toast';
 
@@ -71,6 +71,7 @@ const valueRow = (label: string, text: string): { el: HTMLElement; value: HTMLEl
   return { el: row, value };
 };
 
+const pressOpeners = (on: boolean): void => { for (const b of Array.from(document.querySelectorAll('[data-prefs-open]'))) if (b.getAttribute('aria-expanded') !== String(on)) b.setAttribute('aria-expanded', String(on)); };
 const optionLabel = (row: Row<string>, value: string, label: string): void => {
   const option = row.el.querySelector<HTMLOptionElement>(`option[value="${value}"]`);
   if (!option) return;
@@ -241,7 +242,7 @@ export class SettingsDialog {
     this.animations = toggleRow('Animations', (v) => pick({ animations: v }));
     this.largeTabs = toggleRow('Large tabs', (v) => pick({ largeTabs: v }));
     this.themeAuto = toggleRow('Follow system appearance', (v) => pick({ themeAuto: v }));
-    const pair = (light: boolean): Array<[string, string]> => Object.entries(THEMES).filter(([id, th]) => !!th.light === light && (!th.hidden || id === loadPrefs().themeDark)).map(([id, th]) => [id, th.label]);
+    const pair = (light: boolean): Array<[string, string]> => OFFERED_THEMES.filter(([, th]) => !!th.light === light).map(([id, th]) => [id, th.label]);
     this.themeLight = selectRow('Light theme', pair(true), (v) => pick({ themeLight: v }));
     this.themeDark = selectRow('Dark theme', pair(false), (v) => pick({ themeDark: v }));
     this.titleBar = toggleRow("Use the desktop's titlebar", () => { ctx.commands.run('desktop-titlebar'); window.setTimeout(() => this.sync(), 300); });
@@ -298,6 +299,9 @@ export class SettingsDialog {
     const swatches = document.createElement('template');
     swatches.innerHTML = themeSwatchesHtml();
     this.grid.append(swatches.content);
+    const more = q(this.grid, '.nm-theme-more');
+    setText(more, t('More looks'));
+    onLanguage(() => setText(more, t('More looks')));
     this.grid.addEventListener('click', (e) => {
       const b = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-theme-id]') : null;
       if (!b?.dataset.themeId) return;
@@ -407,6 +411,19 @@ export class SettingsDialog {
     this.line = q<SVGPathElement>(wire, '.cv-prefs-wire-line');
     this.frame.append(this.rail, wire, this.port);
 
+    this.nav.addEventListener('keydown', (e) => {
+      const tabs = Array.from(this.nav.querySelectorAll<HTMLElement>('.cv-prefs-railtab')), at = tabs.indexOf(document.activeElement as HTMLElement);
+      const to = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : e.key === 'ArrowDown' ? (at + 1) % tabs.length : e.key === 'ArrowUp' ? (at - 1 + tabs.length) % tabs.length : -1;
+      if (at < 0 || to < 0) return;
+      e.preventDefault();
+      tabs[to].focus();
+    });
+    this.dlg.scrim.addEventListener('keydown', (e) => {
+      if (e.defaultPrevented || e.key !== ',' || e.altKey || e.shiftKey || !(isMac ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey)) return;
+      e.preventDefault();
+      this.dlg.close();
+    });
+    this.dlg.onClose = () => pressOpeners(false);
     this.pages.addEventListener('scroll', () => this.queueSpy(), { passive: true });
     new ResizeObserver(() => this.queueWire()).observe(this.frame);
     window.addEventListener('resize', () => this.queueWire());
@@ -426,6 +443,7 @@ export class SettingsDialog {
     this.markSection(name);
     const tab = this.nav.querySelector<HTMLElement>(`[data-section="${name}"]`);
     this.dlg.open(tab);
+    pressOpeners(true);
     this.scrollToSection(name, 'auto');
     this.queueWire();
     void this.refreshRemote();
@@ -894,7 +912,7 @@ export class SettingsDialog {
     const typed = this.keyInput.value.length > 0;
     const s = this.keyState;
     const unknownNote = s?.state === 'unknown' ? `. ${t('Save the key again or remove it to settle this.')}` : '';
-    setText(this.keyStatus, this.keyNote ? t(this.keyNote) : s === null ? '' : `${t(secretStatusText(s))}${unknownNote}`);
+    setText(this.keyStatus, this.keyNote ? t(this.keyNote) : s === null ? '' : `${t(secretStatusText(s))}${s.last4 ? ` (...${s.last4})` : ''}${unknownNote}`);
     const save = this.keySave, remove = this.keyRemove;
     const off = (b: HTMLButtonElement, v: boolean): void => { if (b.disabled !== v) b.disabled = v; };
     off(save, !typed || this.keyBusy || s === null && !!this.keyNote);
@@ -981,9 +999,9 @@ export class SettingsDialog {
   private mcpConfig(): string {
     const token = this.mcpShown || '<token>';
     const desktop = !!(window as unknown as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__;
-    const [command, arg] = desktop ? ['formsubstrate-engine', '--mcp'] : ['./formsubstrate', 'mcp'];
-    if (this.mcpFormatPick.value === 'toml') return `[mcp_servers.formsubstrate]\ncommand = "${command}"\nargs = ["${arg}"]\nenv = { FORMSUBSTRATE_MCP_TOKEN = "${token}" }`;
-    return `{"mcpServers": {"formsubstrate": {\n  "command": "${command}",\n  "args": ["${arg}"],\n  "env": {"FORMSUBSTRATE_MCP_TOKEN": "${token}"}\n}}}`;
+    const command = desktop ? 'formsubstrate-engine' : './formsubstrate';
+    if (this.mcpFormatPick.value === 'toml') return `[mcp_servers.formsubstrate]\ncommand = "${command}"\nargs = ["run", "mcp"]\nenv = { FORMSUBSTRATE_MCP_TOKEN = "${token}" }`;
+    return `{"mcpServers": {"formsubstrate": {\n  "command": "${command}",\n  "args": ["run", "mcp"],\n  "env": {"FORMSUBSTRATE_MCP_TOKEN": "${token}"}\n}}}`;
   }
 
   private paintMcp(): void {

@@ -87,4 +87,6 @@ export const zhCN: Record<string, string> = {
   'The key store cannot be read': '无法读取密钥存储',
   'This app may not run commands in Termux yet.': '此应用尚不能在 Termux 中运行命令。',
   'Use Ollama for API Agents': '为 API 智能体使用 Ollama',
+  'Graphite': '石墨', 'Dusk': '黄昏', 'Fjord': '峡湾', 'Aurora': '极光', 'Cocoa': '可可', 'More looks': '更多外观',
+  'Hide the side panel': '隐藏侧边栏', 'Show the side panel': '显示侧边栏', 'Drag to resize, double-click to reset': '拖动可调整大小，双击可重置',
 };

@@ -87,4 +87,6 @@ export const hu: Record<string, string> = {
   'The key store cannot be read': 'A kulcstároló nem olvasható',
   'This app may not run commands in Termux yet.': 'Ez az alkalmazás még nem futtathat parancsokat a Termuxban.',
   'Use Ollama for API Agents': 'Ollama használata az API-ügynökökhöz',
+  'Graphite': 'Grafit', 'Dusk': 'Alkonyat', 'Fjord': 'Fjord', 'Aurora': 'Sarki fény', 'Cocoa': 'Kakaó', 'More looks': 'További megjelenések',
+  'Hide the side panel': 'Oldalsó panel elrejtése', 'Show the side panel': 'Oldalsó panel megjelenítése', 'Drag to resize, double-click to reset': 'Húzással átméretezhető, dupla kattintással visszaállítható',
 };

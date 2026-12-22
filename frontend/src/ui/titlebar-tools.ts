@@ -52,7 +52,7 @@ export class TitleTools {
     });
     document.addEventListener('pointerdown', (e) => { if (!this.pop.hidden && !this.pop.contains(e.target as Node) && !search.contains(e.target as Node)) this.close(); });
     document.addEventListener('nm:ui-settings-changed', () => this.syncTheme());
-    this.root.append(this.theme, search, this.agent, this.terminal, this.rightPanel, this.workspaceSelect, this.pop);
+    this.root.append(this.theme, search, this.agent, this.terminal, this.rightPanel, this.workspaceSelect, q(host, '[data-prefs-open]'), this.pop);
     host.appendChild(this.root);
     this.syncTheme();
     this.sync();

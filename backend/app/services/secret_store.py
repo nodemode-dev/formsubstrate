@@ -5,6 +5,7 @@ import threading
 from typing import Optional
 
 from app.core import config, form_secrets
+from app.services import key_index
 
 APP_ID = "formsubstrate"
 LEGACY_INDEX = "secrets-index.json"
@@ -70,8 +71,8 @@ def where() -> dict:
 
 def names() -> list[str]:
     try:
-        return _store().names()
-    except form_secrets.SecretsError as error:
+        return key_index.names(_store())
+    except (form_secrets.SecretsError, OSError) as error:
         raise StoreError(str(error)) from None
 
 
@@ -79,12 +80,13 @@ def status(name: str) -> dict:
     saved = name in names()
     mode = _store().mode()
     return {"present": saved, "state": "saved" if saved else "absent",
-            "store": ("keychain" if mode == "keychain" else "file") if saved else None}
+            "store": ("keychain" if mode == "keychain" else "file") if saved else None,
+            "last4": key_index.last4(name) if saved else ""}
 
 
 def get(name: str) -> Optional[str]:
     try:
-        return _store().get(name)
+        return key_index.get(_store(), name)
     except form_secrets.SecretsError as error:
         raise StoreError(str(error)) from None
 
@@ -92,7 +94,7 @@ def get(name: str) -> Optional[str]:
 def put(name: str, value: str) -> str:
     try:
         store = _store()
-        store.set(name, value)
+        key_index.put(store, name, value)
         return "keychain" if store.mode() == "keychain" else "file"
     except form_secrets.SecretsError as error:
         raise StoreError(str(error)) from None
@@ -100,7 +102,7 @@ def put(name: str, value: str) -> str:
 
 def delete(name: str) -> None:
     try:
-        _store().delete(name)
+        key_index.delete(_store(), name)
     except form_secrets.SecretsError as error:
         raise StoreError(str(error)) from None
 
@@ -140,7 +142,7 @@ def carry_over() -> list[str]:
         if not isinstance(name, str) or not isinstance(value, str) or not value:
             continue
         try:
-            store.migrate_plain(name, value)
+            key_index.note(name, store.migrate_plain(name, value) or value)
         except form_secrets.SecretsError as error:
             left[name] = value
             notes.append(f"the plain key {name!r} could not be sealed and stays where it was: {error}")
@@ -162,7 +164,7 @@ def carry_over() -> list[str]:
             try:
                 value = store.get(name)
                 if value is not None:
-                    store.set(name, value)
+                    key_index.put(store, name, value)
             except form_secrets.SecretsError as error:
                 notes.append(f"the keychain entry {name!r} could not be listed: {error}")
     if left:

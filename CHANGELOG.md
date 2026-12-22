@@ -4,6 +4,29 @@ Versions follow `v*.*.*` with dots. Dates are US Eastern. The newest version is 
 
 The app was renamed Substrate (family name FormSubstrate, machine name `formsubstrate`) at 0.17.0. The entries below read with the new name throughout; the git history keeps the former one.
 
+## 0.30.0 · 2026-12-21
+
+Home's side panel resizes and hides, all 26 Form themes are offered, and every Form app now starts its MCP server with the same words.
+
+### Added
+
+- The edge of Home's side panel: drag it to resize the panel, drag it far left or press its tab to hide the panel, double-click to put it back. The arrow keys work on it, and the width is kept.
+- Five more themes: Graphite, Dusk, Fjord, Aurora and Cocoa. Forest, Ember, Violet Haze, Slate, Mono Ink, Deep Ocean, Rose Noir, Terminal Green and High Contrast can be chosen again, and Substrate's own looks follow under More looks.
+- `run mcp`: `./formsubstrate run mcp`, and `formsubstrate-engine run mcp` in an installed app, start the MCP server. `mcp` alone still works, and `run mcp --check` prints the server's name, version and number of tools.
+- A saved key shows its last four characters in Preferences and in the Console.
+
+### Changed
+
+- An agent can list Substrate's tools while Substrate is closed. A tool that needs the window then says that Substrate is not open.
+- The settings button is the last one in the title bar. Ctrl or Cmd with comma closes Preferences as well as opens it, its tabs take the arrow keys, and in a narrow window they shrink to icons.
+- Looking at which keys are saved no longer opens the system keychain. A key is read only when it is used.
+- The start screen has the family's colours.
+
+### Fixed
+
+- The theme, the panel sizes and moved dialogs are kept between starts of the desktop app.
+- On Windows, two ways a start could hang are closed. The engine no longer asks a Windows service (WMI) that may never answer, and nothing it loads or starts can wait on the pipe to its window, which stopped FormWav on one PC. Neither was reported for Substrate. The engine's log says where a slow start hangs.
+
 ## 0.29.1 · 2026-12-16
 
 A small fix release.

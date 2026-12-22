@@ -15,8 +15,9 @@ usage: ./formsubstrate [command] [options]
   serve               serve the built frontend from the backend on 127.0.0.1:5655
   doctor              check the toolchain, installs and ports
   i18n                check the interface language tables
-  mcp                 the stdio MCP server for agents (forwards to the running engine)
-  agents sync [--check]  write the MCP tool reference for agents from the engine's tools (--check: fail if it differs)
+  run mcp             the stdio MCP server for agents (mcp alone works too); it forwards to the running engine and lists its tools without one
+  run mcp --check     print the MCP server's name, version and number of tools, then stop
+  agents sync [--check]  write the MCP tool reference and agents/manifest.json from the engine's tools (--check: fail if they differ)
   clean [--all]       remove build output (--all also venv and node_modules)
   version             the version and build (also --version)
   help                this text
@@ -24,6 +25,7 @@ EOF
 }
 cmd="${1:-boot}"
 [ $# -gt 0 ] && shift
+if [ "$cmd" = run ] && [ "${1:-}" = mcp ]; then cmd=mcp; shift; fi
 case "$cmd" in
   boot|dev) exec setup/boot_all "$@" ;;
   install) exec setup/install_all "$@" ;;
@@ -32,10 +34,10 @@ case "$cmd" in
   serve) exec setup/serve "$@" ;;
   doctor) exec setup/doctor "$@" ;;
   i18n) exec setup/i18n_check "$@" ;;
-  mcp)
+  mcp|--mcp)
     py=backend/venv/bin/python
     [ -x "$py" ] || py="$(command -v python3 || command -v python)"
-    exec "$py" backend/formsubstrate_mcp.py "$@" ;;
+    exec "$py" backend/formsubstrate_engine.py run mcp "$@" ;;
   agents) exec setup/agents "$@" ;;
   clean) exec setup/clean "$@" ;;
   version|--version|-V)

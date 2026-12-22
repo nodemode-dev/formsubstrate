@@ -9,7 +9,7 @@ File, Preferences... (Ctrl+,). Pages: General, Interface, Workspace, Editor, Ter
 | Page | What it holds |
 | --- | --- |
 | **General** | general behaviour and resetting every preference (your files are kept) |
-| **Interface** | theme (26, 13 of them light), accent and intensity, Interface size (75 to 150 percent presets, or 50 to 200 custom; View, Zoom In, Zoom Out and Actual Size too), text size, animations; on Linux, Use the Desktop's Titlebar and, for the AppImage, Add to the applications menu |
+| **Interface** | theme (the family's 26, then 14 more looks), accent and intensity, Interface size (75 to 150 percent presets, or 50 to 200 custom; View, Zoom In, Zoom Out and Actual Size too), text size, animations; on Linux, Use the Desktop's Titlebar and, for the AppImage, Add to the applications menu |
 | **Workspace** | reopen what you had, the typed path field for Open Folder, Trusted workspaces (Revoke), folder names hidden from the file tree |
 | **Editor** | font size, tab size, word wrap, bracket pair colours, auto save and its delay (500 ms to 10 s), format on save |
 | **Terminal** | font size; Route through FormNET (off by default) with the certificate path and whether the proxy answers |

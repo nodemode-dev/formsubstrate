@@ -11,12 +11,12 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.29.1" src="https://img.shields.io/badge/version-0.29.1-eef0f4?style=flat-square">
+  <img alt="version 0.30.0" src="https://img.shields.io/badge/version-0.30.0-eef0f4?style=flat-square">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-7-3178c6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-engine-009688?style=flat-square">
   <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-2f7bf5?style=flat-square">
   <img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-3a3a3a?style=flat-square">
-  <img alt="Status: Live - v0.29.1" src="https://img.shields.io/badge/status-Live%20--%20v0.29.1-2ea043?style=flat-square">
+  <img alt="Status: Live - v0.30.0" src="https://img.shields.io/badge/status-Live%20--%20v0.30.0-2ea043?style=flat-square">
 </p>
 
 <p align="center">
@@ -115,7 +115,7 @@
 Substrate's engine is an MCP server with 14 tools, 13 of them read-only. Only `review_comment` changes state, and no tool writes files, commits or answers a gate.
 
 ```sh
-./formsubstrate mcp        # MCP server on stdio for Claude Code, Codex and Cursor
+./formsubstrate run mcp    # MCP server on stdio for Claude Code, Codex and Cursor; run mcp --check says what it offers
 ./formsubstrate doctor     # toolchain, installs and ports
 ```
 

@@ -62,7 +62,7 @@ export class PopupMenu {
     this.rows = [];
     this.subs = [];
     for (const item of items) {
-      if (item === '-') { this.list.appendChild(el<HTMLElement>('<div class="cv-menu-sep"></div>')); continue; }
+      if (item === '-') { if (this.list.lastElementChild && !this.list.lastElementChild.classList.contains('cv-menu-sep')) this.list.appendChild(el<HTMLElement>('<div class="cv-menu-sep"></div>')); continue; }
       if (isSub(item)) {
         const node = el<HTMLButtonElement>(`<button class="cv-menu-item cv-menu-sub" role="menuitem" aria-haspopup="menu" type="button"><span class="cv-menu-check"></span><span class="cv-menu-label"></span><span class="cv-menu-keys">${icon('chevronRight', 12)}</span></button>`);
         setText(q(node, '.cv-menu-label'), t(item.label));

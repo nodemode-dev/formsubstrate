@@ -87,4 +87,6 @@ export const tr: Record<string, string> = {
   'The key store cannot be read': 'Anahtar deposu okunamıyor',
   'This app may not run commands in Termux yet.': 'Bu uygulama henüz Termux’ta komut çalıştıramaz.',
   'Use Ollama for API Agents': 'API Ajanları için Ollama’yı Kullan',
+  'Graphite': 'Grafit', 'Dusk': 'Alacakaranlık', 'Fjord': 'Fiyort', 'Aurora': 'Kutup Işığı', 'Cocoa': 'Kakao', 'More looks': 'Diğer görünümler',
+  'Hide the side panel': 'Yan paneli gizle', 'Show the side panel': 'Yan paneli göster', 'Drag to resize, double-click to reset': 'Boyutlandırmak için sürükleyin, sıfırlamak için çift tıklayın',
 };

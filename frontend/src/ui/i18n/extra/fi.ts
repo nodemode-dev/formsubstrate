@@ -87,4 +87,6 @@ export const fi: Record<string, string> = {
   'The key store cannot be read': 'Avainvarastoa ei voi lukea',
   'This app may not run commands in Termux yet.': 'Tämä sovellus ei vielä saa suorittaa komentoja Termuxissa.',
   'Use Ollama for API Agents': 'Käytä Ollamaa API-agenteille',
+  'Graphite': 'Grafiitti', 'Dusk': 'Hämärä', 'Fjord': 'Vuono', 'Aurora': 'Revontulet', 'Cocoa': 'Kaakao', 'More looks': 'Lisää ulkoasuja',
+  'Hide the side panel': 'Piilota sivupaneeli', 'Show the side panel': 'Näytä sivupaneeli', 'Drag to resize, double-click to reset': 'Muuta kokoa vetämällä, palauta kaksoisnapsauttamalla',
 };

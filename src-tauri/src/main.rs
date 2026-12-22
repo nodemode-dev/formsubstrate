@@ -20,6 +20,7 @@ mod titlebar;
 mod traffic_lights;
 mod ui_scale;
 mod window_state;
+mod window_store;
 mod window_token;
 
 struct Backend(Mutex<Option<CommandChild>>);
@@ -189,7 +190,8 @@ fn main() {
             ui_scale::ui_scale_get,
             ui_scale::ui_scale_set,
             titlebar::titlebar_get,
-            titlebar::titlebar_set
+            titlebar::titlebar_set,
+            window_store::window_store_set
         ])
         .on_page_load(|webview, _payload| {
             if webview.label() != "splash" {
@@ -274,6 +276,7 @@ fn main() {
                         };
                         let builder = WebviewWindowBuilder::new(&handle, "main", WebviewUrl::External(url.parse().unwrap()))
                             .title("Substrate")
+                            .initialization_script(window_store::script(&handle, &url))
                             .visible(reveal::BUILD_VISIBLE)
                             .background_color(reveal::BACKGROUND)
                             .inner_size(width, height)
