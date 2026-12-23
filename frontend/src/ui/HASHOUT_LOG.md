@@ -410,3 +410,10 @@ Home's side panel had a fixed 232 px. It now has the family's edge: drag from 18
 - logged: v0.30.0 · 2026-12-21
 
 A command that is not registered yet leaves its row out, so the View menu drew two lines on top of each other where the Markdown preview rows were missing. A separator is now left out when the menu is empty so far or ends in one.
+
+### frontend/src/ui/browser-menu.ts; frontend/src/main.ts; preview/media-tab.ts · MediaTab.build; public/splash.html
+- refers-to: frontend/src/ui/browser-menu.ts (whole file); frontend/src/main.ts :: hideBrowserMenu; frontend/src/ui/preview/media-tab.ts :: MediaTab.build; frontend/public/splash.html :: contextmenu listener
+- kind: fix
+- logged: v0.30.1 · 2026-12-23
+
+The window is a web page, so a right-click opened the browser's menu (Back, Refresh, Save as, Print) wherever no menu of ours answered. `browser-menu.ts` is the family's shared file, the same in every app. It listens on `document` in the bubble phase, so Substrate's own menus run first. The browser's menu stays only where text is typed: `closest("input")` alone would also keep it on sliders, checkboxes and colour swatches, so those input types are left out by name. The terminal is kept because xterm moves its text box under the pointer, so the menu there is Cut, Copy, Paste. Android is skipped: a long press selects text there and no browser menu exists. A frame is a page of its own, so the PDF preview's frame gets the same listener on every load; the web view's own PDF viewer inside that frame cannot be reached from the window and keeps its menu. The splash has no module of ours and carries one line of its own.
