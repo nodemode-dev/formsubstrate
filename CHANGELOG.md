@@ -4,6 +4,14 @@ Versions follow `v*.*.*` with dots. Dates are US Eastern. The newest version is 
 
 The app was renamed Substrate (family name FormSubstrate, machine name `formsubstrate`) at 0.17.0. The entries below read with the new name throughout; the git history keeps the former one.
 
+## 0.30.1 · 2026-12-23
+
+A small fix release.
+
+### Fixed
+
+- Right-clicking the window no longer opens the browser's menu (Back, Refresh, Save as, Print). Text fields and the terminal keep Cut, Copy and Paste, and Substrate's own right-click menus work as before. The pages of a PDF preview keep the menu of the built-in PDF viewer.
+
 ## 0.30.0 · 2026-12-21
 
 Home's side panel resizes and hides, all 26 Form themes are offered, and every Form app now starts its MCP server with the same words.
