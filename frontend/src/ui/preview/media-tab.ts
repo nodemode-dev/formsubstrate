@@ -1,3 +1,4 @@
+import { hideBrowserMenu } from '../browser-menu';
 import { el, q, setClass, setHidden, setText, setTitle } from '../dom';
 import { t } from '../i18n';
 import { icon } from '../icons';
@@ -131,6 +132,7 @@ export class MediaTab implements ViewDoc {
       const f = document.createElement('iframe');
       f.className = 'cv-media-pdf';
       f.title = this.path;
+      f.addEventListener('load', () => { const page = f.contentDocument; if (page) hideBrowserMenu(page); });
       this.stage.append(f);
       this.media = f;
     }

@@ -38,6 +38,7 @@ frontend/
       dropdown.ts         native select shown as the glass menu
       number-fields.ts    arithmetic, scrub and pop-up slider for number fields
       brand.ts            the three-bar mark and wordmark
+      browser-menu.ts     keeps the browser's right-click menu to text fields and the terminal (log: src/ui/HASHOUT_LOG.md)
       commands.ts         command registry and key bindings
       menu.ts             in-window menu bar and popup menus
       native-menu.ts      macOS menu bar in the desktop app
