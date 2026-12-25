@@ -1197,3 +1197,13 @@ Looking at a diff or the log starts no fetch of objects that the repository lack
 A headless run that ends with denied permissions stays in `needs-input`, which counted as live, so a comment was only stored and resume, rewind and stash were refused although no process was left. Its exit now clears `terminalId`, and `running()` is the one test for a live session: `working`, or `needs-input` with a terminal. A graph run's item has no terminal of its own, so for it the state alone decides. Use `running()`, not the state, wherever a process matters.
 
 `made: headless` is set on the record when a headless session is resumed, because its `mode` then becomes interactive. `kept_mode` gives such a session the permission mode it was made with: `--permission-mode` for Claude Code and the words `headless_argv` uses for the others (`--sandbox` is a global option of Codex and goes before `resume`; `--mode` is a global option of Cursor and a mode option of Antigravity, on the pages named above). A session made interactive stores a mode too, but nobody chose it, so it is not passed on.
+
+### backend/app/services/gates.py · _mint, restore, holder, verify, _adopt_notes; gate_hook.py · answers, engine_base, keep_note; backend/formsubstrate_mcp.py · answers, engine_base
+
+- refers-to: backend/app/services/gates.py :: _hashes, _mint, restore, holder, verify, close_session, _adopt_notes, drop_kept_notes; backend/app/services/gate_hook.py :: answers, engine_base, flush_notes, keep_note; backend/formsubstrate_mcp.py :: answers, engine_base; backend/app/services/sessions.py :: reconcile; backend/app/services/mcp_tools.py :: principal
+- kind: rationale
+- logged: v0.31.1 · 2026-12-25
+
+Agent programs outlive the engine, but their token was only in the old engine's memory and their address was its port, so after a restart every write went ungated and even the note saying so had nowhere to go. The record now holds the SHA-256 of the token (`gateHash`, never sent to the window), and `reconcile` takes it up only for a session whose terminal is still there. `_tokens` keeps the plain tokens of this engine's own launches, for redaction only. The hook and the MCP launcher ask the address they were given first, without the token, and read `engine.port` when it does not answer as Substrate. A session that was waiting at a gate when Substrate closed goes back to working, since no gate survives a restart.
+
+A note that cannot be delivered is appended to `hooks/notes/<session>.jsonl` and read into `_notes` by `live_notes`. The agent could write that file, so it may only ever add "skipped" marks; never let anything in it pass a gate. Notes already in memory are still lost at a restart.

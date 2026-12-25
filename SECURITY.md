@@ -76,7 +76,7 @@ Routes that change something only the person at the window may change depend on 
 
 ### Session tokens: one worktree each
 
-Each agent session gets its own token, in its environment only (`FORMSUBSTRATE_GATE_TOKEN`). With it the session can ask the permission gate about its own writes and read through the MCP server: its own worktree, its own entry in the session list and its own terminals. It cannot name another session and it cannot answer a gate; only the window can. The token is dropped when the session is closed.
+Each agent session gets its own token, in its environment only (`FORMSUBSTRATE_GATE_TOKEN`). With it the session can ask the permission gate about its own writes and read through the MCP server: its own worktree, its own entry in the session list and its own terminals. It cannot name another session and it cannot answer a gate; only the window can. The engine keeps only the token's SHA-256 with the session's record, so that a session that goes on while Substrate is closed is known again, and still gated, at the next start. The token is dropped when the session is closed.
 
 Only Claude Code sessions pass the permission gate. A session run by Codex, Cursor, Antigravity or Grok gets its own worktree and token, but its writes are not gated, and the window says so.
 

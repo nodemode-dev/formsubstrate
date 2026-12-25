@@ -1124,12 +1124,14 @@ async def delete(session_id: str, remove_worktree: bool, force: bool) -> list[st
     with _lock:
         _sessions.pop(session_id, None)
     _save()
+    gates.drop_kept_notes(session_id)
     _publish("removed", {"id": session_id})
     return kept
 
 
 async def reconcile() -> None:
     _load()
+    from app.services import gates
     from app.services.runs import worktree
 
     worktree.start_sweeper()
@@ -1154,6 +1156,9 @@ async def reconcile() -> None:
                 _streams[terminal_id] = _fresh_stream(item["id"])
             try:
                 await _watch(terminal_id, item["id"], 0 if headless else None)
+                gates.restore(item)
+                if not headless and item["state"] == "needs-input":
+                    _set_state(item, "working", "Working", notice=False)
                 continue
             except Exception:
                 _forget(terminal_id)

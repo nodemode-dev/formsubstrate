@@ -22,18 +22,30 @@ def data_dir() -> str:
     return str(config.data_dir())
 
 
+def answers(base: str) -> bool:
+    try:
+        urllib.request.urlopen(base + "/mcp", timeout=engine_mcp.LOOK_LIMIT).close()
+    except urllib.error.HTTPError as answer:
+        return answer.code in (401, 403, 405)
+    except (OSError, ValueError):
+        return False
+    return False
+
+
 def engine_base() -> str:
     base = os.environ.get("FORMSUBSTRATE_ENGINE", "").strip().rstrip("/")
-    if base:
+    if base and answers(base):
         return base
     port = os.environ.get("FORMSUBSTRATE_PORT", "")
-    if port.isdigit() and int(port) > 0:
+    if not base and port.isdigit() and int(port) > 0:
         return f"http://127.0.0.1:{int(port)}"
     try:
         with open(os.path.join(data_dir(), "engine.port"), encoding="utf-8") as handle:
             found = int(json.load(handle).get("port") or 0)
     except (OSError, ValueError, AttributeError, TypeError):
         found = 0
+    if base and not found:
+        return base
     return f"http://127.0.0.1:{found or DEFAULT_PORT}"
 
 
@@ -52,14 +64,8 @@ def answer_of(body: str) -> dict | None:
 
 class Substrate(engine_mcp.Session):
     def running(self) -> str:
-        url = self.url()
-        try:
-            urllib.request.urlopen(url, timeout=engine_mcp.LOOK_LIMIT).close()
-        except urllib.error.HTTPError as answer:
-            return url if answer.code in (401, 403, 405) else ""
-        except (OSError, ValueError):
-            return ""
-        return ""
+        base = engine_base()
+        return base + "/mcp" if answers(base) else ""
 
     def join(self, url: str) -> None:
         self.joined = url
