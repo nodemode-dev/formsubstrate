@@ -70,7 +70,24 @@ class StoreMixin:
         known = {f.name for f in dataclasses.fields(Member)}
         ch.members = [Member(**{k: v for k, v in m.items() if k in known})
                       for m in raw.get("members", [])]
+        self._settle_lost(ch)
         return ch
+
+    def _settle_lost(self, ch: Channel) -> None:
+        for m in ch.messages:
+            if m.get("kind") == "approval" and m.get("status") == "open":
+                m["status"] = "answered"
+                m["answer"] = {"approved": False, "by": "restart", "ts": time.time()}
+            if m.get("kind") != "run" or m.get("status") != "running":
+                continue
+            m.update(status="final", body="", error="Substrate was closed before this turn ended")
+            g = self._group(ch, m.get("group") or "")
+            if not g or g["status"] != "open" or m.get("round") != g["round"] or m["author"] not in g["participants"]:
+                continue
+            g["results"][m["author"]] = {"handle": m["author"], "status": "failed", "seq": None,
+                                         "text": "[No final response. The run failed.]", "mentions": []}
+            if len(g["results"]) >= len(g["participants"]):
+                g["status"] = "closed"
 
     def list_channels(self) -> list[dict]:
         out = []
