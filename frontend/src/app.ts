@@ -1,7 +1,7 @@
 import { activateAll, idleLoad, settleVisible, startIdle } from './extensions/registry';
 import { PATHS_CHANGED, type PathsChanged } from './extensions/files';
 import { FILES_WRITTEN, type FilesWritten } from './extensions/search';
-import './extensions/git';
+import { GIT_CHANGED } from './extensions/git';
 import './extensions/lsp';
 import './extensions/debug';
 import './extensions/formslot';
@@ -36,6 +36,7 @@ import { el, mountOnce, q, revealApp, setClass, setDisabled, setHidden, setText,
 import { enhanceAllSelects } from './ui/dropdown';
 import { editorFocused, editorWasFocused, trackEditorFocus } from './ui/editor/bridge';
 import { EditorHost } from './ui/editor/editor';
+import { followDisk } from './ui/editor/follow-disk';
 import { preloadPacks } from './ui/editor/languages';
 import { lsp } from './ui/editor/lsp';
 import { Home } from './ui/home';
@@ -409,6 +410,10 @@ export async function startApp(): Promise<void> {
   window.addEventListener(FILES_WRITTEN, (e) => {
     const written = new Set((e as CustomEvent<FilesWritten>).detail.paths);
     for (const d of store.docs) if (written.has(d.path) && !d.modified) void editor?.reload(d.path);
+  });
+  const compareWithDisk = followDisk({ clean: () => editor?.cleanFiles() ?? [], reload: (path) => editor?.reload(path) ?? Promise.resolve(false) });
+  window.addEventListener(GIT_CHANGED, (e) => {
+    if (!(e as CustomEvent<{ session?: string | null } | null>).detail?.session) compareWithDisk();
   });
   let shownRoot = store.workspace?.path ?? '';
   store.on('workspace', (ws) => {

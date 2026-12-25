@@ -383,6 +383,10 @@ export class EditorHost {
     return [...this.docs.values()].filter((d) => d.dirty).map((d) => d.path);
   }
 
+  cleanFiles(): Array<{ path: string; mtime: number }> {
+    return [...this.docs.values()].flatMap((d) => (d.dirty || d.mtime === null ? [] : [{ path: d.path, mtime: d.mtime }]));
+  }
+
   save(path?: string, auto = false): Promise<boolean> {
     const d = path === undefined ? this.current : this.docs.get(path);
     if (!d) return Promise.resolve(false);

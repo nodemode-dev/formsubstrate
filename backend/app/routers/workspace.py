@@ -485,7 +485,7 @@ async def delete(request: Request) -> dict:
     try:
         if os.path.isdir(real) and not os.path.islink(real):
             if os.listdir(real):
-                raise HTTPException(status_code=409, detail="folder is not empty")
+                raise HTTPException(status_code=409, detail="the folder is not empty, so it was not deleted; delete what is in it first")
             os.rmdir(real)
         else:
             os.unlink(real)

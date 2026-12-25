@@ -379,7 +379,7 @@ class FilesTree {
 
   private async remove(target: { path: string; kind: 'file' | 'dir' | 'root' }): Promise<void> {
     if (target.kind === 'root') return;
-    const what = target.kind === 'dir' ? t('the folder and everything in it') : t('the file');
+    const what = target.kind === 'dir' ? t('the folder, if it is empty') : t('the file');
     if (!(await confirmAction(t('Delete'), `${baseOf(target.path)}: ${what}?`, t('Delete'), true))) return;
     try {
       await deletePath(target.path);

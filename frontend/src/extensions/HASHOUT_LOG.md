@@ -373,3 +373,15 @@ Checked in headless Chrome, CPU 4x, against an engine on port 5656 with a /tmp d
 - logged: v0.24.0 · 2026-11-22
 
 The Format Document shortcut was registered as 'Shift+Alt+F', but `comboOf` in frontend/src/ui/commands.ts builds combinations as Alt, then Shift, then Mod, and the key map is looked up by exact string, so the shortcut never fired. It is now 'Alt+Shift+F', the order every other command uses. Removed: `keys: ['Shift+Alt+F']`.
+
+### frontend/src/extensions/git/index.ts · run, attempt, askTrust; ui/snapshot-note.ts · leftOut; extensions/files/index.ts · remove
+
+- refers-to: frontend/src/extensions/git/index.ts :: GitPanel.run, attempt, askTrust, discard, takeSide, snapshot, rewind, push; frontend/src/extensions/git/refs.ts :: GitRefs.pushTagTo; frontend/src/io/git.ts :: needsTrust, GitRefusal.trust; frontend/src/ui/snapshot-note.ts :: leftOut; frontend/src/ui/review/review-pane.ts :: ReviewPane.apply, fix; frontend/src/extensions/files/index.ts :: FilesTree.remove; backend/app/routers/workspace.py :: delete
+- kind: decision
+- logged: v0.31.1 · 2026-12-25
+
+A refusal with `trust: true` asks to trust the workspace and runs the same job once more after a yes. When the window trusts the folder already and only the engine's record is empty, the record is sent again without a question. A job that catches its own errors has to let `needsTrust` through. After a Sign and Push that failed, the text with the state of the branch comes in `output`, because the client keeps only `check` and `output` of such an answer.
+
+Snapshot answers name the folders that were left out (`skipped`), and every place that takes a snapshot adds them to what it says.
+
+Owner decision for deleting a folder in the file tree: the question no longer promises to delete what is in it. It says "the folder, if it is empty", which is what the engine does, and the engine's refusal says what to do. Moving a folder to the system's trash needs a different call on each of the three systems and is left for later.

@@ -2,7 +2,7 @@ import { ApiError, request } from './api';
 import { owner } from './window-token';
 
 export interface GitFile { path: string; oldPath: string | null; index: string; worktree: string; staged: boolean; unstaged: boolean; kind: 'modified' | 'added' | 'deleted' | 'renamed' | 'untracked' | 'conflicted' }
-export interface GitStatus { root: string; session: string | null; branch: string | null; head: string | null; upstream: string | null; ahead: number; behind: number; files: GitFile[]; conflicted: boolean; merging?: boolean }
+export interface GitStatus { root: string; session: string | null; branch: string | null; head: string | null; upstream: string | null; ahead: number; behind: number; files: GitFile[]; conflicted: boolean; merging?: boolean; skipped?: string[] }
 export interface HunkLine { t: ' ' | '+' | '-'; text: string }
 export interface Hunk { id: string; header: string; oldStart: number; oldLines: number; newStart: number; newLines: number; lines: HunkLine[] }
 export interface FileDiff { path: string; oldPath: string | null; binary: boolean; staged: boolean; original: string; modified: string; hunks: Hunk[]; tooLarge: boolean; lossy: boolean; mtime: number | null }
@@ -15,7 +15,7 @@ export interface FileCommit extends Commit { status: 'A' | 'M' | 'D' | 'R' | 'C'
 export interface FileLog { commits: FileCommit[]; path: string; folder: boolean; more: boolean }
 export interface CommitDiff extends FileDiff { commit: string; short: string; subject: string; parent: string | null; status: string }
 export interface Identity { name: string; email: string; sign: boolean; signingKey: string; source: 'formsubstrate' | 'git' | 'none' }
-export interface Snapshot { n: number; ref: string; commit: string; label: string; created: string; files: number }
+export interface Snapshot { n: number; ref: string; commit: string; label: string; created: string; files: number; skipped?: string[] }
 export interface ReviewComment { id: string; path: string; line: number | null; hunk: string | null; text: string; created: string }
 
 export interface Branch { name: string; sha: string; upstream: string | null; ahead: number; behind: number; gone: boolean; current: boolean; date: string; subject: string; session: string | null; worktree: string | null }
@@ -23,7 +23,7 @@ export interface RemoteBranch { name: string; remote: string; sha: string; date:
 export interface Branches { root: string; session: string | null; current: string | null; detached: boolean; head: string | null; local: Branch[]; remote: RemoteBranch[]; remotes: string[] }
 export interface Stash { index: number; ref: string; sha: string; message: string; branch: string | null; created: string }
 export interface Tag { name: string; annotated: boolean; target: string; date: string; message: string }
-export interface GitRefusal { overwrite?: boolean; files?: string[]; unmerged?: boolean; diverged?: boolean; ahead?: number; behind?: number; markers?: boolean; path?: string; line?: number }
+export interface GitRefusal { overwrite?: boolean; files?: string[]; unmerged?: boolean; diverged?: boolean; ahead?: number; behind?: number; markers?: boolean; path?: string; line?: number; trust?: boolean }
 
 export class GitError extends Error {
   constructor(message: string, readonly status: number, readonly extra: GitRefusal = {}) {
@@ -31,6 +31,8 @@ export class GitError extends Error {
     this.name = 'GitError';
   }
 }
+
+export const needsTrust = (err: unknown): err is GitError => err instanceof GitError && err.extra.trust === true;
 
 const PREFIX = /^(\d{3}) ([\s\S]*)$/;
 
@@ -95,13 +97,13 @@ export const git = {
   review(session?: string | null): Promise<Review> {
     return call<Review>(`/api/git/review${query({ session })}`);
   },
-  hunks(path: string, hunks: string[], action: 'accept' | 'reject', session?: string | null): Promise<{ ok: boolean; applied: number; review: FileReview | null }> {
+  hunks(path: string, hunks: string[], action: 'accept' | 'reject', session?: string | null): Promise<{ ok: boolean; applied: number; review: FileReview | null; skipped?: string[] }> {
     return held('/api/git/hunks', post(withSession({ path, hunks, action }, session)));
   },
   stage(paths: string[], session?: string | null, force = false): Promise<GitStatus> {
     return held<GitStatus>('/api/git/stage', post(withSession(force ? { paths, force } : { paths }, session)));
   },
-  takeSide(path: string, side: 'ours' | 'theirs', session?: string | null): Promise<{ path: string; side: 'ours' | 'theirs'; snapshot: number; status: GitStatus }> {
+  takeSide(path: string, side: 'ours' | 'theirs', session?: string | null): Promise<{ path: string; side: 'ours' | 'theirs'; snapshot: number; skipped?: string[]; status: GitStatus }> {
     return held('/api/git/conflicts/take', post(withSession({ path, side }, session)));
   },
   unstage(paths: string[], session?: string | null): Promise<GitStatus> {

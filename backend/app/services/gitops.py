@@ -1485,11 +1485,13 @@ async def sign_and_push(t: Target, remote: object, branch: object) -> dict:
         other += 1
         check += "  Rewritten commits do not match the originals"
     if unsigned or other or trailers:
-        raise Refused(409, await restore() + check, {"ok": False, "check": check, "output": ""})
+        state = await restore()
+        raise Refused(409, state + check, {"ok": False, "check": check, "output": state.removesuffix(": ")})
     args, push_configs = _push_args(remote, name)
     code, out, err = await run(t.root, args, configs=push_configs)
     if code != 0:
-        raise Refused(409, await restore() + _clip(_pub(err) or _pub(out) or "git push failed"), {"ok": False, "check": check, "output": ""})
+        why = await restore() + _clip(_pub(err) or _pub(out) or "git push failed")
+        raise Refused(409, why, {"ok": False, "check": check, "output": why})
     return {"ok": True, "check": check, "output": _combined(out, err)}
 
 
