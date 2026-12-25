@@ -714,7 +714,7 @@ async def hunks_action(t: Target, path: str, ids: list, action: str) -> dict:
         code, _ = await _apply(t, patch, ["-R"], True)
         if code != 0:
             raise Refused(409, STALE)
-    await snapshot_create(t, f"before reject {path}")
+    skipped = (await snapshot_create(t, f"before reject {path}"))["skipped"]
     if whole_only or whole:
         if kind == "untracked":
             _remove_file(t.root, path)
@@ -727,14 +727,14 @@ async def hunks_action(t: Target, path: str, ids: list, action: str) -> dict:
             await must(t.root, ["restore", "--source=HEAD", "--staged", "--worktree", "--", entry["oldPath"] or path])
         else:
             await must(t.root, ["restore", "--source=HEAD", "--staged", "--worktree", "--", path])
-        return await _after(t, path, len(chosen) or 1)
+        return {**await _after(t, path, len(chosen) or 1), "skipped": skipped}
     code, _ = await _apply(t, patch, ["-R"], False)
     if code != 0:
         raise Refused(409, STALE)
     back, _ = await _apply(t, patch, ["--cached", "-R"], True)
     if back == 0:
         await _apply(t, patch, ["--cached", "-R"], False)
-    return await _after(t, path, len(chosen))
+    return {**await _after(t, path, len(chosen)), "skipped": skipped}
 
 
 def _remove_file(root: str, path: str) -> None:
@@ -835,7 +835,7 @@ async def take_side(t: Target, path: object, side: object) -> dict:
     snap = await snapshot_create(t, f"before taking the {label} side of {rel}")
     await must(t.root, ["checkout", f"--{side}", "--", rel])
     await must(t.root, ["add", "--", rel])
-    return {"path": rel, "side": side, "snapshot": snap["n"], "status": await status(t)}
+    return {"path": rel, "side": side, "snapshot": snap["n"], "skipped": snap["skipped"], "status": await status(t)}
 
 
 async def unstage(t: Target, paths: object) -> dict:
@@ -850,7 +850,7 @@ async def discard(t: Target, paths: object, untracked: bool) -> dict:
     cleaned = _paths(t, paths)
     st = await status(t)
     chosen = _under(st["files"], cleaned)
-    tracked = [e for e in chosen if e["kind"] not in ("untracked", "conflicted")]
+    tracked = [e for e in chosen if e["unstaged"] and e["kind"] not in ("untracked", "conflicted")]
     loose = [e for e in chosen if e["kind"] == "untracked"] if untracked else []
     if not tracked and not loose:
         return st
@@ -858,17 +858,13 @@ async def discard(t: Target, paths: object, untracked: bool) -> dict:
         full = os.path.join(t.root, *entry["path"].rstrip("/").split("/"))
         if os.path.isdir(full) and not os.path.islink(full) and os.path.lexists(os.path.join(full, ".git")):
             raise Refused(409, f"{entry['path']} is a separate git repository; remove it yourself if you mean to")
-    await snapshot_create(t, "before discard")
+    skipped = (await snapshot_create(t, "before discard"))["skipped"]
     if tracked:
-        names = []
-        for entry in tracked:
-            names.append(entry["path"])
-            if entry["oldPath"]:
-                names.append(entry["oldPath"])
+        names = [entry["path"] for entry in tracked] + [entry["oldPath"] for entry in tracked if entry["worktree"] == "R"]
         await must(t.root, ["restore", "--worktree", "--", *names])
     for entry in loose:
         _remove_file(t.root, entry["path"])
-    return await status(t)
+    return {**await status(t), "skipped": skipped}
 
 
 def clean_message(message: object) -> str:
@@ -1212,7 +1208,39 @@ async def snapshot_list(t: Target) -> list[dict]:
     return found
 
 
-async def snapshot_create(t: Target, label: object = None) -> dict:
+def _on_disk(root: str, name: str, folders: bool = False) -> bool:
+    parts = name.split("/")
+    parent = os.path.join(root, *parts[:-1])
+    if os.path.normcase(os.path.realpath(parent)) != os.path.normcase(parent):
+        return False
+    try:
+        mode = os.lstat(os.path.join(parent, parts[-1])).st_mode
+    except OSError:
+        return False
+    return folders or not stat.S_ISDIR(mode)
+
+
+async def _names(root: str, args: list[str], env: dict | None = None) -> set[str]:
+    return {name for name in (await must(root, args, env=env)).split("\0") if name}
+
+
+async def _fill_index(t: Target, env: dict, also: set[str]) -> list[str]:
+    nested = sorted(name for name in await _names(t.root, ["ls-files", "-z", "--others", "--exclude-standard"], env) if name.endswith("/"))
+    skipped = [name.rstrip("/") for name in nested if not await _has_head(os.path.join(t.root, *name.rstrip("/").split("/")))]
+    if skipped:
+        await must(t.root, ["--no-literal-pathspecs", "add", "-A", "--", ".", *(f":(exclude,literal){name}" for name in skipped)], env=env)
+    else:
+        await must(t.root, ["add", "-A"], env=env)
+    kept = await _names(t.root, ["ls-files", "-z", "--cached", "--ignored", "--exclude-standard"])
+    if kept or also:
+        held = await _names(t.root, ["ls-files", "-z"], env)
+        more = [name for name in sorted((kept | also) - held) if await asyncio.to_thread(_on_disk, t.root, name, name in also)]
+        if more:
+            await must(t.root, ["--literal-pathspecs", "add", "-f", "--pathspec-from-file=-", "--pathspec-file-nul"], env=env, stdin="\0".join(more).encode("utf-8", "surrogateescape"))
+    return [_pub(name) for name in skipped]
+
+
+async def snapshot_create(t: Target, label: object = None, also: set[str] = frozenset()) -> dict:
     text = " ".join(str(label or "").split())[:200] or "snapshot"
     has_head = await _has_head(t.root)
     folder = tempfile.mkdtemp(prefix="sfsnap-")
@@ -1220,7 +1248,7 @@ async def snapshot_create(t: Target, label: object = None) -> dict:
         env = {"GIT_INDEX_FILE": os.path.join(folder, "index")}
         if has_head:
             await must(t.root, ["read-tree", "HEAD"], env=env)
-        await must(t.root, ["add", "-A"], env=env)
+        skipped = await _fill_index(t, env, set(also))
         tree = (await must(t.root, ["write-tree"], env=env)).strip()
         changed = 0
         if has_head:
@@ -1252,7 +1280,7 @@ async def snapshot_create(t: Target, label: object = None) -> dict:
     kept = listing[:SNAP_MAX]
     _note_count(t.key, len(kept))
     mine = next((s for s in kept if s["n"] == number), None)
-    return mine or {"n": number, "ref": ref, "commit": sha, "label": text, "created": datetime.now(timezone.utc).isoformat(timespec="seconds"), "files": changed}
+    return {**(mine or {"n": number, "ref": ref, "commit": sha, "label": text, "created": datetime.now(timezone.utc).isoformat(timespec="seconds"), "files": changed}), "skipped": skipped}
 
 
 async def snapshot_for_item(item: dict, label: str) -> dict:
@@ -1271,16 +1299,21 @@ async def rewind(t: Target, n: object) -> dict:
     target = next((s for s in snaps if s["n"] == n), None)
     if target is None:
         raise Refused(404, "no such snapshot")
-    safety = await snapshot_create(t, f"before rewind to {n}")
+    entries = [entry.partition("\t") for entry in await _names(t.root, ["ls-tree", "-r", "-z", target["commit"]])]
+    wanted = {name for _, _, name in entries}
+    files = {name for head, _, name in entries if not head.startswith("160000 ")}
+    safety = await snapshot_create(t, f"before rewind to {n}", files)
+    held = await _names(t.root, ["ls-tree", "-r", "--name-only", "-z", safety["commit"]])
+    folded = {name.casefold() for name in held}
+    risk = [name for name in sorted(files - held) if name.casefold() not in folded and await asyncio.to_thread(_on_disk, t.root, name)]
+    if risk:
+        raise Refused(409, f"{_pub(risk[0])} could not be put into the safety snapshot, and rewinding would write over it. Nothing was changed")
     folder = tempfile.mkdtemp(prefix="sfrewind-")
     try:
         env = {"GIT_INDEX_FILE": os.path.join(folder, "index")}
         await must(t.root, ["read-tree", target["commit"]], env=env)
-        wanted_raw = await must(t.root, ["ls-tree", "-r", "--name-only", "-z", target["commit"]])
-        wanted = {name for name in wanted_raw.split("\0") if name}
-        present_raw = await must(t.root, ["ls-files", "-z", "--cached", "--others", "--exclude-standard"])
-        present = {name for name in present_raw.split("\0") if name}
-        for name in sorted(present - wanted):
+        present = await _names(t.root, ["ls-files", "-z", "--cached", "--others", "--exclude-standard"])
+        for name in sorted((present - wanted) & held):
             full = os.path.join(t.root, *name.split("/"))
             try:
                 if os.path.lexists(full) and not os.path.isdir(full):

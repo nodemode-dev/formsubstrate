@@ -1117,3 +1117,15 @@ Listing the saved keys read an entry in the system keychain each time, which on 
 - logged: v0.31.1 · 2026-12-25
 
 `_pub` replaces bytes that are not UTF-8, which cannot be undone, so an answer made with it must never be written back. `diff_file` and `show` say `lossy` when the text on the right is not UTF-8, and `diff_file` reads the file time before the text, so a write in between is met as a conflict. Both routes that write a file refuse with 415 when the file on disk is not UTF-8, also with `expectedMtime` null. 415 and not 409, because the window answers 409 with the overwrite question.
+
+### backend/app/services/gitops.py · _fill_index, _on_disk, snapshot_create, rewind, discard (a snapshot holds what is removed)
+
+- refers-to: backend/app/services/gitops.py :: _names, _on_disk, _fill_index, snapshot_create, rewind, discard, hunks_action, take_side
+- kind: bug-context
+- logged: v0.31.1 · 2026-12-25
+
+`add -A` on an index made from HEAD leaves out a file that matches the ignore rules but was staged with `git add -f`, while rewind and reject removed it. The names in the real index that match an ignore rule (`ls-files --cached --ignored`) are now added with force. The real index is not copied as the start of the snapshot: a file marked skip-worktree or assume-unchanged keeps that mark in a copy, and its local edits would then be left out. Rewind also gives the names of the snapshot it goes back to, so a file that is ignored today and would be written over is in the safety snapshot; it removes only names which that snapshot holds and refuses, with nothing changed, when a file on disk could not be put into it.
+
+A repository inside the project that has no commit yet made `add -A` fail, and with it every snapshot. Such folders are found first (`ls-files --others` lists them with a `/` at the end) and left out by an exclude pattern; `--no-literal-pathspecs` keeps that pattern working if git is ever told to take paths literally. Their names are in `skipped` in the answers of snapshot, discard, reject and take side.
+
+Discard restores only entries that differ from the index, and names the old path of a rename only when the rename is in the working tree: the old name of a staged rename and a staged deletion are not in the index, and `git restore` refuses the whole call for one such name.
