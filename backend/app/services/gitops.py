@@ -713,10 +713,11 @@ async def hunks_action(t: Target, path: str, ids: list, action: str) -> dict:
     whole_only = kind in ("untracked", "renamed", "deleted") or not in_head or data["binary"] or not hunks
     if whole_only and not whole:
         raise Refused(400, "this change can only be accepted or rejected as a whole file")
-    paths = [p for p in (entry["oldPath"], path) if p]
     if action == "accept":
         if whole_only or whole:
-            await must(t.root, ["add", "-A", "--", *paths])
+            old = entry["oldPath"]
+            indexed = bool(old) and bool(await must(t.root, ["ls-files", "-z", "--", old]))
+            await must(t.root, ["add", "-A", "--", *([old] if indexed else []), path])
             return await _after(t, path, len(chosen) or 1)
         patch = _patch_for(path, chosen)
         code, err = await _apply(t, patch, ["--cached"], True)
