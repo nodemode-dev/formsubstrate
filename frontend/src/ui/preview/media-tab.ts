@@ -58,8 +58,8 @@ export class MediaTab implements ViewDoc {
     setText(this.type, kind);
     setClass(this.fitSeg, 'is-off', kind !== 'image');
     if (openText) {
-      const seg = el<HTMLElement>(`<div class="cv-seg"><button class="cv-seg-btn cv-media-text" type="button">${icon('code', 14)}<span></span></button></div>`);
-      setText(q(seg, 'span'), t('Open as Text'));
+      const seg = el<HTMLElement>(`<div class="cv-seg"><button class="cv-seg-btn cv-media-text" type="button">${icon('code', 14)}<span class="cv-media-text-t"></span></button></div>`);
+      setText(q(seg, '.cv-media-text-t'), t('Open as Text'));
       q(seg, '.cv-media-text').addEventListener('click', openText);
       this.fitSeg.before(seg);
     }
