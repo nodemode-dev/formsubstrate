@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-from app.core import config, gitsafe, trust, workspace_root as ws
+from app.core import config, gitsafe, proctree, trust, workspace_root as ws
 from app.core.binres import find_bin
 
 IDENTITY_NAME = "identity.json"
@@ -22,6 +22,10 @@ OLD_SNAP_ROOT = "refs/subform/snapshots"
 SNAP_MAX = 50
 GIT_TIMEOUT = 60
 NET_TIMEOUT = 120
+LONG_TIMEOUT = 15 * 60
+LONG_STEPS = {"add", "checkout", "checkout-index", "commit", "merge", "push", "read-tree", "rebase", "reset", "restore", "rm", "stash", "switch"}
+STOP_WAIT = 5
+TIMED_OUT = 124
 DIFF_MAX = 2 * 1024 * 1024
 WRITE_MAX = 8 * 1024 * 1024
 AUDIT_MAX = 50
@@ -104,7 +108,7 @@ async def _exec(argv: list[str], cwd: str | None, env: dict | None = None, stdin
         out, err = await asyncio.wait_for(proc.communicate(stdin), timeout)
     except asyncio.TimeoutError:
         await _reap(proc)
-        return 124, b"", b"git timed out"
+        return TIMED_OUT, b"", b"git timed out"
     except BaseException:
         await asyncio.shield(_reap(proc))
         raise
@@ -112,12 +116,14 @@ async def _exec(argv: list[str], cwd: str | None, env: dict | None = None, stdin
 
 
 async def _reap(proc: asyncio.subprocess.Process) -> None:
-    try:
-        if os.name == "posix":
-            os.killpg(proc.pid, signal.SIGKILL)
-        else:
-            proc.kill()
-    except (ProcessLookupError, PermissionError):
+    if os.name == "posix" and proc.returncode is None:
+        try:
+            os.killpg(proc.pid, signal.SIGTERM)
+            await asyncio.wait_for(proc.wait(), STOP_WAIT)
+        except (ProcessLookupError, PermissionError, asyncio.TimeoutError):
+            pass
+    await asyncio.to_thread(proctree.kill_tree, proc.pid)
+    if proc.returncode is None:
         try:
             proc.kill()
         except ProcessLookupError:
@@ -162,13 +168,26 @@ async def _repo_configs(root: str) -> list[str | tuple[str, str]]:
     return [*found, ("core.hooksPath", await asyncio.to_thread(_own_hooks))]
 
 
-async def run(root: str, args: list[str], configs: list[str] | None = None, env: dict | None = None, stdin: bytes | None = None, timeout: int = GIT_TIMEOUT) -> tuple[int, str, str]:
+async def _lock_left(root: str) -> str:
+    code, out, _ = await _exec([_git_bin(), "rev-parse", "--git-path", "index.lock"], root)
+    path = os.path.join(root, _text(out).rstrip("\r\n"))
+    if code != 0 or not os.path.lexists(path):
+        return ""
+    return f"; {path} is still there, and git refuses to change anything here until it is gone. Delete it when no other git command is running"
+
+
+async def run(root: str, args: list[str], configs: list[str] | None = None, env: dict | None = None, stdin: bytes | None = None, timeout: int | None = None) -> tuple[int, str, str]:
+    step = next((word for word in args if not word.startswith("-")), "")
+    if timeout is None:
+        timeout = LONG_TIMEOUT if step in LONG_STEPS else GIT_TIMEOUT
     argv = [_git_bin(), "-c", "core.quotepath=off"]
     for entry in configs or []:
         argv += ["-c", entry]
     argv += args
     safe = gitsafe.config_env(await _repo_configs(root), _env(env))
     code, out, err = await _exec(argv, root, {**(env or {}), **safe}, stdin, timeout)
+    if code == TIMED_OUT and step in LONG_STEPS and step != "push" and not (env or {}).get("GIT_INDEX_FILE"):
+        return code, _text(out), _text(err) + await _lock_left(root)
     return code, _text(out), _text(err)
 
 
@@ -920,7 +939,7 @@ async def commit(t: Target, message: object, amend: bool, all_: bool) -> dict:
         args.append("-a")
     if sign:
         args.append("-S")
-    code, out, err = await run(t.root, args, configs=[*_ident_configs(ident, sign), f"commit.gpgsign={'true' if sign else 'false'}"], env=_ident_env(ident), stdin=text.encode("utf-8", "surrogateescape"), timeout=NET_TIMEOUT)
+    code, out, err = await run(t.root, args, configs=[*_ident_configs(ident, sign), f"commit.gpgsign={'true' if sign else 'false'}"], env=_ident_env(ident), stdin=text.encode("utf-8", "surrogateescape"))
     if code != 0:
         message_out = _clip(_pub(err) or _pub(out) or "git commit failed")
         if sign or "nothing to commit" in message_out or "nothing added" in message_out:
@@ -1362,7 +1381,7 @@ async def push(t: Target, remote: object, branch: object) -> dict:
     if found["unsigned"] or found["other"] or found["trailers"]:
         raise Refused(409, "not pushed, nothing was changed: " + found["check"], {"ok": False, "check": found["check"], "output": ""})
     args, configs = _push_args(remote, name)
-    code, out, err = await run(t.root, args, configs=configs, timeout=NET_TIMEOUT)
+    code, out, err = await run(t.root, args, configs=configs)
     if code != 0:
         raise Refused(409, _clip(_pub(err) or _pub(out) or "git push failed"))
     return {"ok": True, "check": found["check"], "output": _combined(out, err)}
@@ -1374,6 +1393,15 @@ async def _agent_identity(t: Target) -> str:
     if code != 0 or code2 != 0 or not name.strip() or not email.strip():
         return ""
     return f"{name.strip()} <{email.strip()}>"
+
+
+async def _as_before(t: Target, name: str, sha: str) -> bool:
+    st = await status(t)
+    return st["branch"] == name and st["head"] == sha and not st["merging"] and all(entry["kind"] == "untracked" for entry in st["files"])
+
+
+def _not_undone(name: str, sha: str) -> str:
+    return f"what it did could not be undone here. Look at the changes in Source Control before you go on; {name} was at commit {sha[:12]} before"
 
 
 async def sign_and_push(t: Target, remote: object, branch: object) -> dict:
@@ -1421,13 +1449,15 @@ async def sign_and_push(t: Target, remote: object, branch: object) -> dict:
         raise Refused(409, "there are uncommitted changes to tracked files; commit or discard them first, because signing rewrites the new commits")
     original = (await must(t.root, ["rev-parse", f"refs/heads/{name}"])).strip()
     configs = [*_ident_configs(ident, True), "commit.gpgsign=true", f"core.hooksPath={ensure_hooks()}"]
-    code, out, err = await run(t.root, ["rebase", "--exec", "git commit --amend --allow-empty --no-edit --reset-author -S", floor], configs=configs, env=_ident_env(ident), timeout=NET_TIMEOUT)
+    code, out, err = await run(t.root, ["rebase", "--exec", "git commit --amend --allow-empty --no-edit --reset-author -S", floor], configs=configs, env=_ident_env(ident))
     if code != 0:
+        why = _clip(_pub(err) or _pub(out) or "git rebase failed")
         await run(t.root, ["rebase", "--abort"])
-        raise Refused(409, _clip(_pub(err) or _pub(out) or "git rebase failed"))
+        raise Refused(409, why if await _as_before(t, name, original) else f"signing stopped, and {_not_undone(name, original)}: {why}")
 
-    async def restore() -> None:
+    async def restore() -> str:
         await run(t.root, ["reset", "--keep", original])
+        return "not pushed, and " + ("the branch was put back as it was" if await _as_before(t, name, original) else _not_undone(name, original)) + ": "
     found = await _range_check(t.root, [span], ident, True)
     unsigned, other, trailers, check = found["unsigned"], found["other"], found["trailers"], found["check"]
     post_rows = [line.split("\0") for line in (await run(t.root, ["log", "--format=%T%x00%s", span]))[1].split("\n") if line]
@@ -1435,13 +1465,11 @@ async def sign_and_push(t: Target, remote: object, branch: object) -> dict:
         other += 1
         check += "  Rewritten commits do not match the originals"
     if unsigned or other or trailers:
-        await restore()
-        raise Refused(409, "not pushed, and the branch was put back as it was: " + check, {"ok": False, "check": check, "output": ""})
+        raise Refused(409, await restore() + check, {"ok": False, "check": check, "output": ""})
     args, push_configs = _push_args(remote, name)
-    code, out, err = await run(t.root, args, configs=push_configs, timeout=NET_TIMEOUT)
+    code, out, err = await run(t.root, args, configs=push_configs)
     if code != 0:
-        await restore()
-        raise Refused(409, "not pushed, and the branch was put back as it was: " + _clip(_pub(err) or _pub(out) or "git push failed"), {"ok": False, "check": check, "output": ""})
+        raise Refused(409, await restore() + _clip(_pub(err) or _pub(out) or "git push failed"), {"ok": False, "check": check, "output": ""})
     return {"ok": True, "check": check, "output": _combined(out, err)}
 
 
@@ -1704,10 +1732,16 @@ async def pull(t: Target, mode: object) -> dict:
     if sign:
         args.append("-S")
     args.append(f"{branch}@{{upstream}}")
-    code, out, err = await run(t.root, args, configs=[*_ident_configs(ident, sign), f"commit.gpgsign={'true' if sign else 'false'}"], env=_ident_env(ident), timeout=NET_TIMEOUT)
+    before = (await must(t.root, ["rev-parse", "HEAD"])).strip()
+    code, out, err = await run(t.root, args, configs=[*_ident_configs(ident, sign), f"commit.gpgsign={'true' if sign else 'false'}"], env=_ident_env(ident))
     if code != 0:
-        await run(t.root, ["merge", "--abort"])
-        raise Refused(409, f"the merge stopped and was aborted, nothing was changed: {_clip(_pub(out) or _pub(err) or 'git merge failed')}", {"diverged": True, "ahead": ahead, "behind": behind})
+        why = _clip(_pub(out) or _pub(err) or "git merge failed")
+        code, _, _ = await run(t.root, ["merge", "--abort"])
+        if code != 0 and (await run(t.root, ["rev-parse", "HEAD"]))[1].strip() == before:
+            await run(t.root, ["reset", "--merge", before])
+        if not await _as_before(t, branch, before):
+            raise Refused(409, f"the merge stopped, and {_not_undone(branch, before)}: {why}")
+        raise Refused(409, f"the merge stopped and was aborted, nothing was changed: {why}", {"diverged": True, "ahead": ahead, "behind": behind})
     return {"ok": True, "result": "merged", "ahead": ahead, "behind": behind, "output": _combined(out, err), "status": await status(t)}
 
 

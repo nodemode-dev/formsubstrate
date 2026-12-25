@@ -1147,3 +1147,15 @@ Discard restores only entries that differ from the index, and names the old path
 - logged: v0.31.1 · 2026-12-25
 
 The name check let through only `A-Z a-z 0-9 . _ / -`, so branches such as `feat/#12-c++` or `dependabot/npm/@types/node` were listed and could not be used. It now refuses what could change the meaning of a git command: `-`, `+` or `:` at the start, blanks, control characters, `: ? * [ \ ^ ~` anywhere, and `@` alone. `git check-ref-format` on the full `refs/...` name decides the rest, for push too; its `--branch` form is no longer used, because it reads `@{-1}` as another branch. Pushes send `refs/heads/x:refs/heads/x`, so a `+` inside a name never forces.
+
+### backend/app/services/gitops.py · run, _exec, _reap, _lock_left, pull, sign_and_push (time limits and what a stopped step leaves)
+
+- refers-to: backend/app/services/gitops.py :: LONG_TIMEOUT, LONG_STEPS, STOP_WAIT, TIMED_OUT, run, _exec, _reap, _lock_left, _as_before, _not_undone, pull, sign_and_push; backend/app/core/proctree.py :: kill_tree
+- kind: bug-context
+- logged: v0.31.1 · 2026-12-25
+
+A step that took longer than its limit was ended with SIGKILL, and git left `index.lock` behind, so nothing worked until that file was deleted by hand. `_reap` now sends SIGTERM to the process group, on which git takes its locks away, waits up to 5 seconds and only then kills what is left. Windows has no such signal: the whole tree is ended (the old call left hooks running) and, when the lock is still there, the message names the file. It is not deleted for the person, because another git may hold it by then.
+
+Steps that change the working tree or run hooks (`LONG_STEPS`) have 15 minutes instead of 1 or 2; a push is one of them, since a `pre-push` hook or Git LFS can take long. A fetch keeps 2 minutes: it takes no lock.
+
+After a merge pull or Sign and Push that fails, the answer says that the branch is as it was only when branch, commit and tracked files are checked to be so. `git merge --abort` finds no merge when the merge was stopped in its hook, so the pull then runs `reset --merge` to the commit it started from; the tree was clean before, and that form never drops an edit made meanwhile.
