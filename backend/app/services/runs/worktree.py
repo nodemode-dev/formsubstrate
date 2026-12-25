@@ -211,7 +211,7 @@ async def discard(run_id: str) -> None:
         cwd = repo if isinstance(repo, str) and os.path.isdir(repo) else None
         if cwd is not None:
             if isinstance(path, str) and os.path.isdir(path):
-                await sv._run([sv._git(), "worktree", "remove", path], cwd=cwd)
+                await sv._run([sv._git(), "worktree", "remove", path], cwd=cwd, timeout=sv.WORKTREE_TIMEOUT)
             await sv._run([sv._git(), "worktree", "prune"], cwd=cwd)
             await sv._run([sv._git(), "branch", "-d", str(entry.get("branch"))], cwd=cwd)
     data = _read()

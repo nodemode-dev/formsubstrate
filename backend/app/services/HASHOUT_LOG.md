@@ -1179,3 +1179,11 @@ Looking at a diff or the log starts no fetch of objects that the repository lack
 - logged: v0.31.1 · 2026-12-25
 
 `git status` is empty after a commit, so a worktree with commits on a detached HEAD (`checkout --detach`, a rebase in progress) looked clean, and `worktree remove` takes its reflog along. `delete` now counts what HEAD holds that is on no branch, remote branch or tag and answers 409 without `force`. After the terminal is killed it looks again and puts such commits on `sf/<id>-detached` before the folder goes, so nothing committed between the question and the removal is lost either. The gate token is dropped only after the checks, so a refused removal leaves a running session as it was. `branch -d` still keeps a branch with unmerged commits; the route now answers `{branchesKept: [...]}` instead of 204 and the window names them. A run's worktree with such commits is kept like one with changes. An interactive session gets its "after run" snapshot when its program ends by itself, as a headless one did. Snapshots of a removed session stay in the repository under `refs/formsubstrate/snapshots/<id>`.
+
+### backend/app/services/sessions.py · _run, _end, prepare_worktree, _undo_worktree
+
+- refers-to: backend/app/services/sessions.py :: WORKTREE_TIMEOUT, STOP_WAIT, _run, _end, prepare_worktree, _undo_worktree, delete; backend/app/services/runs/worktree.py :: discard
+- kind: rationale
+- logged: v0.31.1 · 2026-12-25
+
+`git worktree add` had the 60 seconds of a status call, so a checkout that takes longer never succeeded, and killing git alone left its checkout programs running. Adding and removing a worktree now has 15 minutes. `_run` starts every command in a group of its own and ends it with SIGTERM first: git then removes its half-made worktree and lock files itself, which SIGKILL prevents. Whatever fails after the add began, a cancel included, goes through `_undo_worktree`: `remove` takes `--force` twice because a worktree in the making is locked, the folder is deleted if git no longer knows it, and the branch goes with `-D`. That is only safe because the branch and folder are checked to be new before the add; keep that check first.

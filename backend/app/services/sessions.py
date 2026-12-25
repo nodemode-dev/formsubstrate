@@ -1,18 +1,21 @@
 import asyncio
 import base64
+import contextlib
 import hashlib
 import json
 import logging
 import os
 import random
 import re
+import shutil
+import signal
 import string
 import sys
 import threading
 from datetime import datetime, timezone
 from pathlib import Path
 
-from app.core import config, gitsafe, trust, workspace_root as ws
+from app.core import config, gitsafe, proctree, trust, workspace_root as ws
 from app.core.binres import find_agent, find_bin
 from app.services import agent_programs
 from app.services import formslot as formslot_service
@@ -39,6 +42,8 @@ TAIL_MAX = 4000
 LINE_MAX = 4 * 1024 * 1024
 TAIL_OFFSET = 1 << 62
 GIT_TIMEOUT = 60
+WORKTREE_TIMEOUT = 900
+STOP_WAIT = 10
 COLS = 200
 ROWS = 50
 ANSI_RE = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b[@-Z\\-_]")
@@ -241,14 +246,26 @@ def new_id() -> str:
 
 
 async def _run(argv: list[str], cwd: str | None = None, timeout: int = GIT_TIMEOUT, env: dict | None = None) -> tuple[int, str, str]:
-    proc = await asyncio.create_subprocess_exec(*argv, cwd=cwd, env=env, stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
+    proc = await asyncio.create_subprocess_exec(*argv, cwd=cwd, env=env, stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE, **proctree.group_kwargs())
     try:
         out, err = await asyncio.wait_for(proc.communicate(), timeout)
     except asyncio.TimeoutError:
-        proc.kill()
-        await proc.wait()
+        await _end(proc)
         return 124, "", "timed out"
+    except BaseException:
+        await asyncio.shield(_end(proc))
+        raise
     return proc.returncode or 0, out.decode("utf-8", "replace"), err.decode("utf-8", "replace")
+
+
+async def _end(proc: asyncio.subprocess.Process) -> None:
+    if os.name == "posix" and proc.returncode is None:
+        with contextlib.suppress(ProcessLookupError, PermissionError, asyncio.TimeoutError):
+            os.killpg(proc.pid, signal.SIGTERM)
+            await asyncio.wait_for(proc.wait(), STOP_WAIT)
+    if proc.returncode is None:
+        await asyncio.to_thread(proctree.kill_tree, proc.pid)
+    await proc.wait()
 
 
 def _git() -> str:
@@ -786,18 +803,35 @@ async def prepare_worktree(root: str, base: str, tag: str, branch: str) -> tuple
         raise Refused(400, f"base {base} is not a branch or commit of this repository")
     path = _worktree_path(top, name, tag)
     path.parent.mkdir(parents=True, exist_ok=True)
-    code, _, err = await _run([git, "worktree", "add", "-b", branch, str(path), base], cwd=top)
-    if code != 0:
-        raise Refused(409, "git could not create the worktree: " + (err.strip() or "unknown error"))
-    await _exclude_formsubstrate(top)
-    config_obj, notes = await _mcp_config()
-    _write_mcp(path, config_obj)
-    _write_settings(path)
+    code, _, _ = await _run([git, "show-ref", "--verify", "--quiet", f"refs/heads/{branch}"], cwd=top)
+    if code == 0 or os.path.lexists(path):
+        raise Refused(409, f"git could not create the worktree: the branch {branch} or its folder already exists")
     try:
-        await gitops.configure_worktree(top, str(path))
-    except gitops.Refused as err:
-        notes.append("the commit identity and hook could not be set up for this worktree: " + err.detail)
+        code, _, err = await _run([git, "worktree", "add", "-b", branch, str(path), base], cwd=top, timeout=WORKTREE_TIMEOUT)
+        if code != 0:
+            raise Refused(409, "git could not create the worktree: " + (err.strip() or "unknown error"))
+        await _exclude_formsubstrate(top)
+        config_obj, notes = await _mcp_config()
+        _write_mcp(path, config_obj)
+        _write_settings(path)
+        try:
+            await gitops.configure_worktree(top, str(path))
+        except gitops.Refused as err:
+            notes.append("the commit identity and hook could not be set up for this worktree: " + err.detail)
+    except BaseException:
+        await asyncio.shield(_undo_worktree(top, path, branch))
+        raise
     return top, name, path, notes
+
+
+async def _undo_worktree(top: str, path: Path, branch: str) -> None:
+    git = _git()
+    await _run([git, "worktree", "remove", "--force", "--force", str(path)], cwd=top, timeout=WORKTREE_TIMEOUT)
+    if os.path.lexists(path):
+        await asyncio.to_thread(shutil.rmtree, path, True)
+    await _run([git, "worktree", "unlock", str(path)], cwd=top)
+    await _run([git, "worktree", "prune"], cwd=top)
+    await _run([git, "branch", "-D", branch], cwd=top)
 
 
 def register_target(item: dict) -> None:
@@ -1062,7 +1096,7 @@ async def delete(session_id: str, remove_worktree: bool, force: bool) -> list[st
         if loose_branch:
             kept.append(loose_branch)
         argv = [_git(), "worktree", "remove"] + (["--force"] if force else []) + [item["worktree"]]
-        code, _, err = await _run(argv, cwd=repo)
+        code, _, err = await _run(argv, cwd=repo, timeout=WORKTREE_TIMEOUT)
         if code != 0:
             if item.get("state") in LIVE_STATES:
                 item["state"] = "stopped"
