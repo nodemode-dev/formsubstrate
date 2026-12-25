@@ -230,7 +230,7 @@ class SessionsPanel {
       window.dispatchEvent(new CustomEvent('formsubstrate:open-review', { detail: { session: id } }));
       return;
     }
-    if (act === 'remove' && !(await confirmAction('Remove worktree', `${s.title}: ${t('the worktree and its branch are deleted from disk.')} ${s.worktree}`, 'Remove', true))) return;
+    if (act === 'remove' && !(await confirmAction('Remove worktree', `${s.title}: ${t('the worktree is deleted from disk, with the files in it that git ignores. Its branch is kept if it has commits that are not merged.')} ${s.worktree}`, 'Remove', true))) return;
     this.busy.add(id);
     this.schedule();
     try {
@@ -246,13 +246,16 @@ class SessionsPanel {
   }
 
   private async remove(s: Session): Promise<void> {
+    let kept: string[];
     try {
-      await sessionsClient.remove(s.id);
+      kept = await sessionsClient.remove(s.id);
     } catch (err) {
       if (statusOf(err) !== 409) throw err;
-      if (!(await confirmAction('Uncommitted changes', `${detailOf(err)} ${t('Remove it anyway?')}`, t('Remove anyway'), true))) return;
-      await sessionsClient.remove(s.id, true);
+      const detail = detailOf(err);
+      if (!(await confirmAction(detail.includes('uncommitted change') ? 'Uncommitted changes' : 'Remove worktree', `${detail} ${t('Remove it anyway?')}`, t('Remove anyway'), true))) return;
+      kept = await sessionsClient.remove(s.id, true);
     }
+    if (kept.length) toast(`${s.title}: ${t('its commits are kept on the branch {name}.').replace('{name}', () => kept.join(', '))}`, 'info');
   }
 
   dispose(): void {

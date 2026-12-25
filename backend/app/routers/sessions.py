@@ -2,7 +2,7 @@ import asyncio
 import json
 
 from fastapi import APIRouter, Depends, HTTPException
-from fastapi.responses import Response, StreamingResponse
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from app.core.local_guard import require_window
@@ -87,10 +87,9 @@ async def stop(session_id: str) -> dict:
         raise _fail(err)
 
 
-@router.delete("/sessions/{session_id}", status_code=204, dependencies=[Depends(require_window)])
-async def delete(session_id: str, removeWorktree: int = 0, force: int = 0) -> Response:
+@router.delete("/sessions/{session_id}", dependencies=[Depends(require_window)])
+async def delete(session_id: str, removeWorktree: int = 0, force: int = 0) -> dict:
     try:
-        await svc.delete(session_id, bool(removeWorktree), bool(force))
+        return {"branchesKept": await svc.delete(session_id, bool(removeWorktree), bool(force))}
     except svc.Refused as err:
         raise _fail(err)
-    return Response(status_code=204)

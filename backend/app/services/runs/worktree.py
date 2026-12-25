@@ -199,7 +199,7 @@ async def discard(run_id: str) -> None:
     gates.close_session(sid)
     if isinstance(path, str) and os.path.isdir(path):
         code, out, _ = await sv._run([sv._git(), "status", "--porcelain"], cwd=path, env=gitsafe.child_env(await gitops._repo_configs(path)))
-        if code != 0 or out.strip():
+        if code != 0 or out.strip() or (await sv.loose_commits(path))[1]:
             KEPT.add(run_id)
             return
     _live.pop(run_id, None)

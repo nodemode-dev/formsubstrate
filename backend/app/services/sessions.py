@@ -716,8 +716,9 @@ def _on_exit(session_id: str, terminal_id: str, code: object) -> None:
     except RuntimeError:
         pass
     item = _sessions.get(session_id)
+    ended = item is not None and item.get("terminalId") == terminal_id
     _finish_exit(session_id, terminal_id, code)
-    if headless and item is not None and item.get("terminalId") == terminal_id:
+    if ended:
         try:
             asyncio.get_running_loop().create_task(_snapshot(item, "after run"))
         except RuntimeError:
@@ -1004,33 +1005,79 @@ async def _dirty(path: str) -> list[str]:
     return [line for line in out.splitlines() if line.strip()]
 
 
-async def delete(session_id: str, remove_worktree: bool, force: bool) -> None:
+async def loose_commits(path: str) -> tuple[str, int]:
+    code, out, _ = await gitops.run(path, ["rev-parse", "--verify", "--quiet", "HEAD^{commit}"])
+    sha = out.strip()
+    if code != 0 or not sha:
+        return "", 0
+    code, out, err = await gitops.run(path, ["rev-list", "--count", sha, "--not", "--branches", "--remotes", "--tags"])
+    if code != 0 or not out.strip().isdigit():
+        raise Refused(409, "could not read the commits of the worktree: " + (err.strip() or "unknown error"))
+    return sha, int(out.strip())
+
+
+async def _keep_loose(item: dict) -> str | None:
+    sha, count = await loose_commits(item["worktree"])
+    if not count:
+        return None
+    err = ""
+    for tail in ("", "-2", "-3", "-4", "-5"):
+        name = f"{item['branch']}-detached{tail}"
+        code, _, err = await gitops.run(item["worktree"], ["branch", "--no-track", name, sha])
+        if code == 0:
+            return name
+    raise Refused(409, "the worktree was not removed: its commits that are on no branch could not be put on one: " + (err.strip() or "unknown error"))
+
+
+async def _drop_branch(repo: str, branch: str) -> bool:
+    code, _, _ = await _run([_git(), "branch", "-d", branch], cwd=repo)
+    if code == 0:
+        return True
+    code, _, _ = await _run([_git(), "show-ref", "--verify", "--quiet", f"refs/heads/{branch}"], cwd=repo)
+    return code != 0
+
+
+async def delete(session_id: str, remove_worktree: bool, force: bool) -> list[str]:
     from app.services import gates
 
     item = _entry(session_id)
-    gates.close_session(session_id)
     exists = os.path.isdir(item["worktree"])
+    kept: list[str] = []
     if remove_worktree and exists and not force:
+        found = []
         changes = await _dirty(item["worktree"])
         if changes:
-            raise Refused(409, f"the worktree has {len(changes)} uncommitted change(s); commit or discard them, or delete with force")
+            found.append(f"the worktree has {len(changes)} uncommitted change(s); commit or discard them, or delete with force.")
+        _, loose = await loose_commits(item["worktree"])
+        if loose:
+            found.append(f"the worktree has {loose} commit(s) that are on no branch; removing it puts them on the branch {item['branch']}-detached.")
+        if found:
+            raise Refused(409, " ".join(found))
+    gates.close_session(session_id)
     _forget(item.get("terminalId"))
     await _kill_terminal(item)
+    repo = item["repo"] if os.path.isdir(item["repo"]) else None
     if remove_worktree and exists:
+        loose_branch = await _keep_loose(item)
+        if loose_branch:
+            kept.append(loose_branch)
         argv = [_git(), "worktree", "remove"] + (["--force"] if force else []) + [item["worktree"]]
-        code, _, err = await _run(argv, cwd=item["repo"] if os.path.isdir(item["repo"]) else None)
+        code, _, err = await _run(argv, cwd=repo)
         if code != 0:
             if item.get("state") in LIVE_STATES:
                 item["state"] = "stopped"
                 item["lastMessage"] = _clip("Stopped; the worktree could not be removed")
                 _changed(item)
             raise Refused(409, "git could not remove the worktree: " + (err.strip() or "unknown error"))
-        await _run([_git(), "worktree", "prune"], cwd=item["repo"] if os.path.isdir(item["repo"]) else None)
-        await _run([_git(), "branch", "-d", item["branch"]], cwd=item["repo"] if os.path.isdir(item["repo"]) else None)
+    if remove_worktree and repo:
+        await _run([_git(), "worktree", "prune"], cwd=repo)
+        if not await _drop_branch(repo, item["branch"]):
+            kept.insert(0, item["branch"])
     with _lock:
         _sessions.pop(session_id, None)
     _save()
     _publish("removed", {"id": session_id})
+    return kept
 
 
 async def reconcile() -> None:

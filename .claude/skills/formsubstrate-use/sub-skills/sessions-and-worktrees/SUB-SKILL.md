@@ -53,7 +53,7 @@ Terminal > New Claude Code Terminal is different: it runs `claude` in the open w
 
 - The Sessions section on the left, Agents > Agent Sessions, and Home list sessions. States: working, needs-input, done, failed, stopped.
 - Row actions: open, review (opens the review pane on that session), resume, stop, remove.
-- Remove asks to confirm Remove worktree: the worktree and its branch are deleted from disk. If the worktree has uncommitted changes the engine refuses and the window asks Remove it anyway.
+- Remove asks to confirm Remove worktree: the worktree is deleted from disk, with the files in it that git ignores. Its branch is kept, and named, when it has commits that are not merged. If the worktree has uncommitted changes, or commits that are on no branch, the engine refuses and the window asks Remove it anyway; such commits are then put on the branch `sf/[session id]-detached`.
 - Terminals live in a separate pty-host process, so a Claude Code tab keeps running through an engine restart and the window reconnects. Resume restarts Claude Code with `claude --resume` in the same worktree.
 
 ## What a session is given
