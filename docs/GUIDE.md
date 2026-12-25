@@ -49,7 +49,7 @@ Trusting a workspace lets Substrate:
 - let triggers start recipes;
 - load plugins from the project's `.formsubstrate/plugins` folder (bundled plugins load without trust).
 
-Without trust you can still edit, search, review and commit. Commits and merges Substrate makes in a workspace you have not trusted skip the project's own git hooks; once you trust it, they run as usual.
+Without trust you can still edit, search, review and commit. Commits and merges Substrate makes in a workspace you have not trusted skip the project's own git hooks; once you trust it, they run as usual. Fetch, Pull, Push, Sign and Push, pushing a tag and applying a stash work too, unless the project's own git settings can start a program with them (an ssh command, a credential helper or a merge driver of its own, or a remote that is a folder inside the project). Substrate then says which setting it is and asks you to trust the workspace first. Settings in your own git configuration are never held back. Until you trust it, git also leaves the project's submodules as they are.
 
 ## Editing, search, palette, previews, split and panels
 

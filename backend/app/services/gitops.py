@@ -485,7 +485,7 @@ async def _has_head(root: str) -> bool:
 
 
 async def _blob(root: str, spec: str) -> bytes:
-    code, out, _ = await _exec([_git_bin(), "cat-file", "blob", spec], root)
+    code, out, _ = await _exec([_git_bin(), "cat-file", "blob", spec], root, gitsafe.config_env(await _repo_configs(root), _env()))
     return out if code == 0 else b""
 
 
@@ -951,7 +951,7 @@ async def commit(t: Target, message: object, amend: bool, all_: bool) -> dict:
 
 
 async def _is_signed(root: str, sha: str) -> bool:
-    header = _text((await _exec([_git_bin(), "cat-file", "commit", sha], root))[1]).split("\n\n", 1)[0]
+    header = (await run(root, ["cat-file", "commit", sha]))[1].split("\n\n", 1)[0]
     return any(line.startswith("gpgsig") for line in header.split("\n"))
 
 
@@ -1365,8 +1365,26 @@ async def _remote_and_branch(t: Target, remote: object, branch: object) -> tuple
     return remote, name
 
 
+async def _hold(t: Target, what: str, pattern: str, remotes: list[str] | None = None) -> None:
+    if trust.is_trusted():
+        return
+    found = await asyncio.to_thread(gitsafe.named, _git_bin(), t.root, _env(), pattern)
+    if found is None:
+        raise Refused(403, f"the project's own git settings could not be read; trust this workspace before you {what}", {"trust": True})
+    for remote in remotes or []:
+        urls = [(await run(t.root, ["remote", "get-url", *side, "--all", remote]))[1] for side in ([], ["--push"])]
+        if any(gitsafe.in_folder(root, url) for url in "\n".join(urls).splitlines() if url for root in (t.root, ws.current()) if root):
+            found.append(f"remote.{remote}.url")
+    if found:
+        raise Refused(403, f"the project's own git settings can start a program ({_pub(', '.join(found))}); trust this workspace before you {what}", {"trust": True})
+
+
+def _submodule_flags() -> list[str]:
+    return [] if trust.is_trusted() else ["--no-recurse-submodules"]
+
+
 def _push_args(remote: str, name: str) -> tuple[list[str], list[str]]:
-    return ["push", "--no-force-with-lease", "-u", remote, f"refs/heads/{name}:refs/heads/{name}"], []
+    return ["push", "--no-force-with-lease", *_submodule_flags(), "-u", remote, f"refs/heads/{name}:refs/heads/{name}"], []
 
 
 def _combined(out: str, err: str) -> str:
@@ -1375,6 +1393,7 @@ def _combined(out: str, err: str) -> str:
 
 async def push(t: Target, remote: object, branch: object) -> dict:
     remote, name = await _remote_and_branch(t, remote, branch)
+    await _hold(t, "push", gitsafe.NETWORK, [remote])
     ident = await identity_get()
     signing = ident["source"] == "formsubstrate" and bool(ident["sign"]) and bool(ident["signingKey"])
     found = await _range_check(t.root, [f"refs/heads/{name}", "--not", f"--remotes={remote}"], ident if ident["source"] == "formsubstrate" else None, signing)
@@ -1411,7 +1430,8 @@ async def sign_and_push(t: Target, remote: object, branch: object) -> dict:
     remote, name = await _remote_and_branch(t, remote, branch)
     if name != await _current_branch(t):
         raise Refused(409, f"check out {name} before signing and pushing it")
-    code, out, err = await run(t.root, ["fetch", remote], timeout=NET_TIMEOUT)
+    await _hold(t, "sign and push", f"{gitsafe.NETWORK}|{gitsafe.MERGE}", [remote])
+    code, out, err = await run(t.root, ["fetch", *_submodule_flags(), remote], timeout=NET_TIMEOUT)
     if code != 0:
         raise Refused(409, _clip(_pub(err) or "git fetch failed"))
     upstream = f"{remote}/{name}"
@@ -1676,7 +1696,8 @@ async def fetch(t: Target, remote: object, prune: bool) -> dict:
     names = await _remote_names(t)
     if not names:
         raise Refused(409, "this repository has no remote")
-    args = ["fetch"]
+    await _hold(t, "fetch", gitsafe.NETWORK, names)
+    args = ["fetch", *_submodule_flags()]
     if prune:
         args.append("--prune")
     if remote:
@@ -1699,11 +1720,12 @@ async def pull(t: Target, mode: object) -> dict:
     upstream = upstream.strip()
     if code != 0 or not upstream:
         raise Refused(409, f"{branch} has no upstream branch; push it once to set one")
+    await _hold(t, "pull", f"{gitsafe.NETWORK}|{gitsafe.MERGE}" if how == "merge" else gitsafe.NETWORK, await _remote_names(t))
     code, remote, _ = await run(t.root, ["config", "--get", f"branch.{branch}.remote"])
     remote = remote.strip()
     if code == 0 and remote and remote != ".":
         name = await _remote_name(t, remote)
-        code, out, err = await run(t.root, ["fetch", name], timeout=NET_TIMEOUT)
+        code, out, err = await run(t.root, ["fetch", *_submodule_flags(), name], timeout=NET_TIMEOUT)
         if code != 0:
             raise Refused(409, _clip(_pub(err) or _pub(out) or "git fetch failed"))
     if not await _has_ref(t, f"{branch}@{{upstream}}"):
@@ -1838,6 +1860,7 @@ async def _stash_blocked(t: Target, exact: str) -> list[str]:
 
 async def stash_apply(t: Target, index: object, sha: object, pop: bool) -> dict:
     _not_live(t, "apply a stash")
+    await _hold(t, "apply a stash", gitsafe.MERGE)
     ref = await _stash_ref(t, index, sha)
     exact = (await must(t.root, ["rev-parse", ref])).strip()
     loose = await _has_ref(t, f"{exact}^3")
@@ -1911,7 +1934,8 @@ async def tag_push(t: Target, name: object, remote: object) -> dict:
     if not await _has_ref(t, f"refs/tags/{tag}"):
         raise Refused(404, f"there is no tag named {tag}")
     where = await _remote_name(t, remote)
-    code, out, err = await run(t.root, ["push", "--no-force-with-lease", where, f"refs/tags/{tag}:refs/tags/{tag}"], timeout=NET_TIMEOUT)
+    await _hold(t, "push a tag", gitsafe.NETWORK, [where])
+    code, out, err = await run(t.root, ["push", "--no-force-with-lease", *_submodule_flags(), where, f"refs/tags/{tag}:refs/tags/{tag}"])
     if code != 0:
         raise Refused(409, _clip(_pub(err) or _pub(out) or "git push failed"))
     return {"ok": True, "output": _combined(out, err)}

@@ -1159,3 +1159,15 @@ A step that took longer than its limit was ended with SIGKILL, and git left `ind
 Steps that change the working tree or run hooks (`LONG_STEPS`) have 15 minutes instead of 1 or 2; a push is one of them, since a `pre-push` hook or Git LFS can take long. A fetch keeps 2 minutes: it takes no lock.
 
 After a merge pull or Sign and Push that fails, the answer says that the branch is as it was only when branch, commit and tracked files are checked to be so. `git merge --abort` finds no merge when the merge was stopped in its hook, so the pull then runs `reset --merge` to the commit it started from; the tree was clean before, and that form never drops an edit made meanwhile.
+
+### backend/app/services/gitops.py · _hold, _submodule_flags; backend/app/core/gitsafe.py · NETWORK, MERGE, named, in_folder, UNTRUSTED (programs named by a project's git settings)
+
+- refers-to: backend/app/services/gitops.py :: _hold, _submodule_flags, fetch, pull, push, sign_and_push, tag_push, stash_apply, _blob, _is_signed; backend/app/core/gitsafe.py :: NETWORK, MERGE, NAMED, QUERY, NO_FETCH, UNTRUSTED, named, in_folder, config_env; docs/GUIDE.md :: Opening a project and trusting it; SECURITY.md :: Workspace trust
+- kind: decision
+- logged: v0.31.1 · 2026-12-25
+
+Owner decision: network git works in an untrusted project and is held only when the project's own settings can start a program with it. `_hold` asks git which such names stand in the `local` or `worktree` scope (`--show-scope`, so the person's own global settings never count) and refuses with 403 and `trust: true`, which the window turns into the trust question. When the settings cannot be read it refuses too. A remote that is a folder inside the project counts as such a setting, since that repository has settings and hooks of its own; its address is taken from `git remote get-url`, after `insteadOf`. Overriding the names instead was not possible: git takes the first value of some of them, and the repository's file is read before ours.
+
+Merge drivers hold only a merge pull, Sign and Push and Apply Stash; a fast-forward merges no contents. `--no-recurse-submodules` is given as a flag and not as a setting, because a setting of one submodule wins over the general one. `submodule.recurse=false` and `maintenance.auto=false` join the overrides for every git command of an untrusted project, so a switch or a commit stays with the settings that were checked.
+
+Looking at a diff or the log starts no fetch of objects that the repository lacks while such a setting stands. When a `NETWORK` name is found, `NO_FETCH` is among the overrides and `config_env` sets `GIT_NO_LAZY_FETCH` for that command (git 2.44, and the security releases of 2.39 to 2.43); an older git ignores the variable. Without such a name partial clones work as before.

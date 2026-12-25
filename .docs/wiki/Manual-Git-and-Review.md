@@ -30,7 +30,7 @@ Commits made from Substrate, by you or an agent, use the name and email in Prefe
 - **Push** pushes to the remote you pick.
 - **Sign and Push** re-signs and cleans the unpushed commits, checks them, then fetches and pushes. History is rewritten only when you click it. Signing uses the SSH public key path you set; Substrate never reads your private key.
 
-In a workspace you have not trusted, commits and merges skip the project's own git hooks.
+In a workspace you have not trusted, commits and merges skip the project's own git hooks. When the project's own git settings can start a program (an ssh command, a credential helper or a merge driver of its own), fetching, pulling, pushing and applying a stash ask you to trust the workspace first.
 
 ## Cloning
 
