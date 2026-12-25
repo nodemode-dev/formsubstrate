@@ -10,6 +10,7 @@ MERGE = r"merge\..+\.driver"
 NAMED = ["config", "--show-scope", "--name-only", "--get-regexp"]
 QUERY = [*NAMED, rf"^(filter\..+\.(clean|smudge|process)|gpg(\..+)?\.program|submodule\..+\.ignore|{NETWORK})$"]
 NO_FETCH = "core.sshCommand=ssh"
+NO_FETCH_ENV = {"GIT_NO_LAZY_FETCH": "1", "GIT_ALLOW_PROTOCOL": "none"}
 SUBMODULE_QUERY = ["config", "--name-only", "--get-regexp", r"^submodule\..+\.ignore$"]
 GITMODULES = ".gitmodules"
 GITMODULES_BLOBS = ":.gitmodules\nHEAD:.gitmodules\n"
@@ -38,7 +39,7 @@ def config_env(configs: list[str | tuple[str, str]], base: dict | None = None) -
         extra[f"GIT_CONFIG_VALUE_{at}"] = value
     extra["GIT_CONFIG_COUNT"] = str(start + len(configs))
     if NO_FETCH in configs:
-        extra["GIT_NO_LAZY_FETCH"] = "1"
+        extra.update(NO_FETCH_ENV)
     return extra
 
 
@@ -116,7 +117,7 @@ def _gitmodules_source(git: str, root: str, env: dict | None) -> list[str] | Non
     top = _top(root)
     if top and os.path.isfile(os.path.join(top, GITMODULES)):
         return ["-f", os.path.join(top, GITMODULES)]
-    env = {**(os.environ if env is None else env), "GIT_NO_LAZY_FETCH": "1"}
+    env = {**(os.environ if env is None else env), **NO_FETCH_ENV}
     done = _run([git, *flags(BASE), "cat-file", "--batch-check=%(objectname) %(objecttype)"], root, env, GITMODULES_BLOBS)
     for line in (done.stdout if done else "").splitlines():
         oid, _, kind = line.partition(" ")
