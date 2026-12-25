@@ -38,9 +38,9 @@ def needs_approval(name: str, cfg: dict) -> bool:
     return name not in READ_ONLY
 
 
-def protected_target(path: str) -> tuple[str, str]:
-    real, rel = ws.resolve(path, write=True)
-    base = ws.real_root()
+def protected_target(path: str, root: str) -> tuple[str, str]:
+    real, rel = ws.resolve(path, write=True, base=root)
+    base = os.path.realpath(root)
     inner = os.path.relpath(real, base).replace(os.sep, "/")
     for part in rel.split("/") + inner.split("/"):
         if part.lower() in PROTECTED:
@@ -48,8 +48,7 @@ def protected_target(path: str) -> tuple[str, str]:
     return real, rel
 
 
-def _list() -> list[str]:
-    base = ws.real_root()
+def _list(base: str) -> list[str]:
     out: list[str] = []
     for here, dirs, files in os.walk(base, followlinks=False):
         dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and not os.path.islink(os.path.join(here, d)))
@@ -60,17 +59,17 @@ def _list() -> list[str]:
     return out
 
 
-def _read(path: str) -> str:
-    real, _ = ws.resolve(path)
+def _read(path: str, root: str) -> str:
+    real, _ = ws.resolve(path, base=root)
     with open(real, "r", encoding="utf-8", errors="replace") as fh:
         return fh.read(READ_MAX)
 
 
-def _write(path: str, content: str) -> dict:
+def _write(path: str, content: str, root: str) -> dict:
     if len(content) > WRITE_MAX:
         return {"error": "content is too large"}
     try:
-        real, rel = protected_target(path)
+        real, rel = protected_target(path, root)
     except Refusal as err:
         return {"error": str(err)}
     os.makedirs(os.path.dirname(real), exist_ok=True)
@@ -87,8 +86,7 @@ def _stop(proc: asyncio.subprocess.Process) -> None:
         pass
 
 
-async def _shell(command: str) -> dict:
-    base = ws.real_root()
+async def _shell(command: str, base: str) -> dict:
     proc = await asyncio.create_subprocess_shell(
         command, cwd=base, stdin=asyncio.subprocess.DEVNULL,
         stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT, **proctree.group_kwargs())
@@ -104,14 +102,14 @@ async def _shell(command: str) -> dict:
     return {"exit": proc.returncode, "output": out.decode("utf-8", "replace")[-SHELL_OUT:]}
 
 
-def preview_diff(args: dict) -> str:
+def preview_diff(args: dict, root: str) -> str:
     path = args.get("path")
     content = args.get("content")
     if not isinstance(path, str) or not isinstance(content, str):
         raise Refusal("write_file needs a path and content as text")
     if len(content) > WRITE_MAX:
         raise Refusal("content is too large to review")
-    real, _ = protected_target(path)
+    real, _ = protected_target(path, root)
     before = ""
     if os.path.isfile(real):
         if os.path.getsize(real) > READ_MAX:
@@ -130,32 +128,42 @@ def check_args(args: dict) -> None:
         raise Refusal("the arguments are too long to review in full")
 
 
-async def call(name: str, args: dict, simulate: bool) -> Any:
+async def call(name: str, args: dict, simulate: bool, root: str) -> Any:
     try:
         if name == "list_files":
-            return await asyncio.to_thread(_list)
+            return await asyncio.to_thread(_list, root)
         if name == "read_file":
-            return await asyncio.to_thread(_read, str(args.get("path") or ""))
+            return await asyncio.to_thread(_read, str(args.get("path") or ""), root)
         if name == "write_file":
             if simulate:
                 return {"simulated": True, "would_write": args.get("path"), "bytes": len(str(args.get("content") or ""))}
-            return await asyncio.to_thread(_write, str(args.get("path") or ""), str(args.get("content") or ""))
+            return await asyncio.to_thread(_write, str(args.get("path") or ""), str(args.get("content") or ""), root)
         if name == "run_shell":
             if simulate:
                 return {"simulated": True, "would_run": str(args.get("command") or "")[:200]}
-            return await _shell(str(args.get("command") or ""))
+            return await _shell(str(args.get("command") or ""), root)
     except ws.Refused as err:
         return {"error": err.detail}
     except OSError as err:
         return {"error": str(err)}
-    return await shared(name, args, simulate)
+    return await shared(name, args, simulate, root)
 
 
-async def shared(name: str, args: dict, simulate: bool) -> Any:
+def _still_open(root: str) -> bool:
+    try:
+        return ws.real_root() == os.path.realpath(root)
+    except ws.Refused:
+        return False
+
+
+async def shared(name: str, args: dict, simulate: bool, root: str) -> Any:
     from app.routers.tools import ensure
     from app.services.library.registry import jsonable, tools as registry
     await ensure()
-    if registry.get(name) is None:
+    tool = registry.get(name)
+    if not _still_open(root) and (tool is None or not tool.source.startswith("mcp:")):
+        return {"error": f"{name} works in the open folder, and this run belongs to {root}; open that folder and run the graph again"}
+    if tool is None:
         return {"error": f"unknown tool: {name}"}
     if simulate:
         return {"simulated": True, "would_call": name}

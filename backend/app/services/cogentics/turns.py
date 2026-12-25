@@ -11,12 +11,13 @@ from app.services.agent_lookup import CommandLineRefused
 from app.services.cogentics import agent as agent_mod
 from app.services.cogentics import checkpoints
 from app.services.cogentics.model import ACK, CLAUDE_LINE_LIMIT, CLAUDE_TURN_TIMEOUT, Channel, Member, parse_body
-from app.services.cogentics.paths import root as ws_root, valid_ref
+from app.services.cogentics.paths import hold, root as ws_root, valid_ref
 
 
 class TurnsMixin:
     def _spawn(self, coro: Any) -> None:
-        t = asyncio.create_task(coro)
+        with hold(ws_root()):
+            t = asyncio.create_task(coro)
         self._tasks.add(t)
         t.add_done_callback(self._tasks.discard)
 

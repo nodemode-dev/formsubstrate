@@ -94,10 +94,10 @@ def glob_regex(pattern: str) -> "re.Pattern[str]":
     return re.compile("^" + "".join(out) + "$")
 
 
-def plain_path(rel: str, write: bool = False) -> str:
+def plain_path(rel: str, write: bool = False, root: str | None = None) -> str:
     try:
-        base = ws.real_root()
-        real, clean = ws.resolve(rel, write=write, follow=False)
+        base = os.path.realpath(root) if root else ws.real_root()
+        real, clean = ws.resolve(rel, write=write, follow=False, base=base)
     except ws.Refused as err:
         raise GraphError(err.detail)
     walk = base
@@ -108,11 +108,11 @@ def plain_path(rel: str, write: bool = False) -> str:
     return real
 
 
-def load_saved_graph(name: str) -> types.SimpleNamespace:
+def load_saved_graph(name: str, root: str) -> types.SimpleNamespace:
     safe = safe_name(name)
     if not safe:
         raise GraphError("call_graph needs a saved graph name")
-    real = plain_path(f"{GRAPHS_DIR}/{safe}.json")
+    real = plain_path(f"{GRAPHS_DIR}/{safe}.json", root=root)
     try:
         with open(real, "r", encoding="utf-8") as fh:
             data = json.load(fh)

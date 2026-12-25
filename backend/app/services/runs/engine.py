@@ -39,13 +39,13 @@ class Engine:
             try:
                 tools.check_args(args)
                 if name == "write_file":
-                    payload["diff"] = await asyncio.to_thread(tools.preview_diff, args)
+                    payload["diff"] = await asyncio.to_thread(tools.preview_diff, args, run.root)
             except (tools.Refusal, ws.Refused, OSError) as err:
                 return {"error": str(getattr(err, "detail", err))}
             verdict = await self.park(run, payload, node)
             if verdict.get("approved") is not True:
                 return {"error": f"tool call denied by user: {name}"}
-        return await tools.call(name, args, run.mode == "simulate")
+        return await tools.call(name, args, run.mode == "simulate", run.root)
 
     async def node_agent(self, run, node, cfg, context, item):
         role = render_template(str(cfg.get("prompt") or f"You are the {node.label} agent."), run, context, item)
@@ -60,7 +60,7 @@ class Engine:
             run.eval_count[node.id] = count + 1
             output = await agent_mod.run_simulated(label=node.label, task=task, context=context, evaluator=evaluator, revise=evaluator and count == 0 and self.has_revise(run, node), emit=emit_cb)
         else:
-            output = await agent_mod.run_claude(role=role, task=task, context=context, cfg=cfg, evaluator=evaluator, emit=emit_cb, procs=run.procs)
+            output = await agent_mod.run_claude(role=role, task=task, context=context, cfg=cfg, evaluator=evaluator, emit=emit_cb, procs=run.procs, root=run.root)
         out_ctx = f"[{node.label}]\n{output[-4000:]}"
         self.emit(run, node, "output", output[:600])
         if evaluator:
@@ -117,7 +117,7 @@ class Engine:
         return context, None, "true" if val else "false", None, str(val)
 
     async def node_call_graph(self, run, node, cfg, context, item):
-        sub = load_saved_graph(str(cfg.get("graph") or ""))
+        sub = load_saved_graph(str(cfg.get("graph") or ""), run.root)
         sub_ctx = render_template(str(cfg["task"]), run, context, item) if cfg.get("task") else context
         self.emit(run, node, "enter", f"subgraph {sub.name}")
         capture: dict = {}

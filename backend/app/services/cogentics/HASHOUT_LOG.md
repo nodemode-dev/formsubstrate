@@ -78,3 +78,11 @@ A Claude Code turn read standard output to its end and only then read standard e
 - logged: v0.31.1 · 2026-12-25
 
 `stream-json` puts a whole tool result on one line, and asyncio's reader refuses a line over 64 KiB unless it is started with `limit`. The refusal is a `ValueError`, which nothing caught: the message stayed "running", Claude Code went on unseen and the group round waited for good. The process now gets 8 MiB a line, as graph runs had, and any other failure while its answer is read kills it and closes the message with the reason. A cancelled turn (the engine is closing) kills it too. A graph run now also kills its process when a line is over the limit; before, only a timeout and a cancel did. A stdio MCP server's answer had the same 64 KiB limit.
+
+### backend/app/services/cogentics/paths.py · hold, root, resolve; store.py · _key; turns.py · _spawn; hub.py · trusted
+
+- refers-to: backend/app/services/cogentics/paths.py :: hold, root, resolve, safe_target, is_sensitive; backend/app/services/cogentics/store.py :: _key, _dir, channel; backend/app/services/cogentics/turns.py :: _spawn; backend/app/services/cogentics/roster.py :: subscribe, unsubscribe, _broadcast; backend/app/services/cogentics/hub.py :: CodexHub.trusted
+- kind: rationale
+- logged: v0.31.1 · 2026-12-25
+
+A turn asked for the open workspace at every step. When the person opened another folder while a member was working, the rest of the turn read, wrote and ran commands there, and `_save` wrote the channel over one of the same name in the new workspace. `_spawn` now starts every turn with the folder of its channel held in a context variable, which `asyncio.to_thread` copies like the checkpoint scope; `paths.root()` answers with it, so everything a turn touches goes through that. Use `paths.root` and `paths.resolve` in this package, never `workspace_root` directly. Channels, inboxes, busy marks, approvals and stream queues are keyed by folder and are no longer dropped on a switch: coming back finds the same channel object the turn is writing to. Trust is a set of folders for the same reason; a turn asks for its own.

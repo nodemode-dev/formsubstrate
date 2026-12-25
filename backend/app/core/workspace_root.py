@@ -125,10 +125,10 @@ def _parts(rel: str) -> list[str]:
     return [part for part in rel.replace("\\", "/").split("/") if part not in ("", ".")]
 
 
-def resolve(rel: str, *, write: bool = False, follow: bool = True) -> tuple[str, str]:
+def resolve(rel: str, *, write: bool = False, follow: bool = True, base: str | None = None) -> tuple[str, str]:
     if not isinstance(rel, str) or "\0" in rel:
         raise Refused(400, "bad path")
-    base = real_root()
+    base = os.path.realpath(base) if base else real_root()
     flat = rel.replace("\\", "/")
     if flat.startswith("/") or os.path.isabs(rel) or (len(flat) > 1 and flat[1] == ":"):
         raise Refused(403, "absolute paths are refused")

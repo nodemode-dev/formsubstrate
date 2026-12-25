@@ -254,7 +254,7 @@ async def stream(name: str) -> StreamingResponse:
                 except asyncio.TimeoutError:
                     yield ": keepalive\n\n"
         finally:
-            hub().unsubscribe(name, q)
+            hub().unsubscribe(q)
 
     return StreamingResponse(gen(), media_type="text/event-stream", headers={"Cache-Control": "no-cache"})
 

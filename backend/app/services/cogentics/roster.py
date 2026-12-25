@@ -60,14 +60,15 @@ class RosterMixin:
 
     def subscribe(self, name: str) -> asyncio.Queue:
         q: asyncio.Queue = asyncio.Queue()
-        self._subs.setdefault(name, set()).add(q)
+        self._subs.setdefault(self._key(name), set()).add(q)
         return q
 
-    def unsubscribe(self, name: str, q: asyncio.Queue) -> None:
-        self._subs.get(name, set()).discard(q)
+    def unsubscribe(self, q: asyncio.Queue) -> None:
+        for subs in self._subs.values():
+            subs.discard(q)
 
     def _broadcast(self, name: str, event: dict) -> None:
-        for q in self._subs.get(name, set()):
+        for q in self._subs.get(self._key(name), set()):
             q.put_nowait(event)
 
     def _append(self, ch: Channel, msg: dict) -> dict:

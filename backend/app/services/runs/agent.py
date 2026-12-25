@@ -66,12 +66,12 @@ def system_note(role: str, evaluator: bool) -> str:
     return system
 
 
-async def run_claude(*, role: str, task: str, context: str, cfg: dict, evaluator: bool, emit: Emit, procs: set) -> str:
+async def run_claude(*, role: str, task: str, context: str, cfg: dict, evaluator: bool, emit: Emit, procs: set, root: str) -> str:
     async with worktree.write_slot(procs, cfg):
-        return await _run_claude(role=role, task=task, context=context, cfg=cfg, evaluator=evaluator, emit=emit, procs=procs)
+        return await _run_claude(role=role, task=task, context=context, cfg=cfg, evaluator=evaluator, emit=emit, procs=procs, root=root)
 
 
-async def _run_claude(*, role: str, task: str, context: str, cfg: dict, evaluator: bool, emit: Emit, procs: set) -> str:
+async def _run_claude(*, role: str, task: str, context: str, cfg: dict, evaluator: bool, emit: Emit, procs: set, root: str) -> str:
     exe = claude_path()
     if not exe:
         raise AgentError("the claude command was not found on this computer; install Claude Code or run with the simulator")
@@ -81,7 +81,7 @@ async def _run_claude(*, role: str, task: str, context: str, cfg: dict, evaluato
     except (TypeError, ValueError):
         timeout = float(DEFAULT_TIMEOUT)
     try:
-        cwd, extra, env = await worktree.prepare(procs, ws.real_root())
+        cwd, extra, env = await worktree.prepare(procs, root)
     except worktree.WorktreeError as err:
         raise AgentError(str(err)[:400])
     env = await asyncio.to_thread(agent_env, env, exe)

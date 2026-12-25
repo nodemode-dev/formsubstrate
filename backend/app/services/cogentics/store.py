@@ -10,14 +10,11 @@ from app.services.cogentics.model import NAME_RE, Channel, Member
 
 
 class StoreMixin:
+    def _key(self, *parts: object) -> tuple:
+        return (str(paths.root()), *parts)
+
     def _dir(self) -> Path:
-        base = paths.root()
-        if self._root != base:
-            self._root = base
-            self._channels = {}
-            self._inbox = {}
-            self._busy = {}
-        d = paths.state_dir(base) / "cogentics"
+        d = paths.state_dir(paths.root()) / "cogentics"
         d.mkdir(parents=True, exist_ok=True)
         return d
 
@@ -89,13 +86,13 @@ class StoreMixin:
     def channel(self, name: str) -> Optional[Channel]:
         if not NAME_RE.match(name):
             return None
-        self._dir()
-        if name not in self._channels:
+        key = self._key(name)
+        if key not in self._channels:
             loaded = self._load(name)
             if loaded is None:
                 return None
-            self._channels[name] = loaded
-        return self._channels[name]
+            self._channels[key] = loaded
+        return self._channels[key]
 
     def create(self, name: str) -> Channel:
         if not NAME_RE.match(name):
@@ -104,15 +101,14 @@ class StoreMixin:
             raise ValueError(f"channel exists: {name}")
         ch = Channel(name=name, created=time.time(),
                      members=[Member(handle="operator", kind="human")])
-        self._channels[name] = ch
+        self._channels[self._key(name)] = ch
         self._save(ch)
         return ch
 
     def delete(self, name: str) -> bool:
         if not NAME_RE.match(name):
             return False
-        self._dir()
-        self._channels.pop(name, None)
+        self._channels.pop(self._key(name), None)
         d = self._dir()
         p = d / f"{name}.json"
         if not p.exists():
