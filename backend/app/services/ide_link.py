@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import asyncio
 import atexit
 import contextlib
@@ -10,12 +12,13 @@ from http import HTTPStatus
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
 
-from websockets.asyncio.server import ServerConnection, serve
-from websockets.datastructures import Headers
-from websockets.exceptions import ConnectionClosed
-from websockets.http11 import Request, Response
-
 from app.core import config, local_guard, lsp, startup, workspace_root
+
+if not config.is_android():
+    from websockets.asyncio.server import ServerConnection, serve
+    from websockets.datastructures import Headers
+    from websockets.exceptions import ConnectionClosed
+    from websockets.http11 import Request, Response
 
 IDE_NAME = "Substrate"
 SERVER_NAME = "formsubstrate-ide"
@@ -82,6 +85,8 @@ def _settings_file() -> Path:
 
 def enabled() -> bool:
     global _enabled
+    if config.is_android():
+        return False
     if _enabled is None:
         try:
             raw = json.loads(_settings_file().read_text(encoding="utf-8"))
