@@ -252,11 +252,17 @@ async def stream(name: str) -> StreamingResponse:
                     ev = await asyncio.wait_for(q.get(), timeout=20.0)
                     yield f"data: {json.dumps(ev)}\n\n"
                 except asyncio.TimeoutError:
-                    yield ": keepalive\n\n"
+                    yield 'data: {"type": "ping"}\n\n'
         finally:
             hub().unsubscribe(name, q)
 
     return StreamingResponse(gen(), media_type="text/event-stream", headers={"Cache-Control": "no-cache"})
+
+
+@router.post("/channels/{name}/ping", dependencies=owner)
+async def ping(name: str) -> dict:
+    hub().ping(_channel(name).name)
+    return {"ok": True}
 
 
 @router.get("/search")

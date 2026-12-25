@@ -2,6 +2,7 @@ import { Compartment, EditorState, type Extension } from '@codemirror/state';
 import { EditorView, lineNumbers } from '@codemirror/view';
 import { indentUnit, syntaxHighlighting } from '@codemirror/language';
 import { unifiedMergeView } from '@codemirror/merge';
+import { onAndroid } from '../io/android';
 import { owner } from '../io/window-token';
 import type { Commands } from './commands';
 import { el, q, setClass, setDisabled, setText, setTitle } from './dom';
@@ -261,6 +262,7 @@ export function installIdeLink(deps: IdeLinkDeps): void {
     },
   });
 
+  if (onAndroid()) return;
   store.on('workspace', queue);
   store.on('docs', queue);
   store.on('active', queue);

@@ -1,3 +1,4 @@
+import { onAndroid } from './android';
 import { request } from './api';
 import { owner } from './window-token';
 import { workspaceTrusted } from './trust';
@@ -139,7 +140,7 @@ export class SessionsClient {
   }
 
   start(): void {
-    if (this.wanted) return;
+    if (this.wanted || onAndroid()) return;
     this.wanted = true;
     this.connect();
   }

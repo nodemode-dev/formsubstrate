@@ -1,5 +1,6 @@
 import { ApiError } from '../../io/api';
 import { cogentics, insight, type CatalogGroup, type ChannelDoc, type ChannelInfo, type Member, type Msg } from '../../io/cogentics';
+import { WatchedStream } from '../../io/live';
 import { workspaceTrusted } from '../../io/trust';
 import { confirmAction, promptName } from '../../ui/dialogs';
 import { el, q, setClass, setDisabled, setHidden, setText, setTitle, setValue } from '../../ui/dom';
@@ -15,6 +16,8 @@ import { blankCode, fmtTok, patchFilled } from './rich';
 const ACTIVE_KEY = 'formsubstrate.cogentics.active';
 const SEEN_KEY = 'formsubstrate.cogentics.seen.';
 const METER_WAIT_MS = 250;
+const RESYNC_LIMIT_MS = 6000;
+const RESYNC_AGAIN_MS = 2000;
 
 const getSeen = (c: string): number => {
   try { return Number(localStorage.getItem(SEEN_KEY + c) ?? 0); } catch { return 0; }
@@ -55,7 +58,8 @@ export class CogenticsPanel {
   private channels: ChannelInfo[] = [];
   private active = '';
   private members: Member[] = [];
-  private es: EventSource | null = null;
+  private link: WatchedStream | null = null;
+  private resyncSeq = 0;
   private meterTimer = 0;
   private catalog: CatalogGroup[] | null = null;
   private cli: Array<{ id: string; label: string }> | null = null;
@@ -243,7 +247,7 @@ export class CogenticsPanel {
   }
 
   private async select(name: string): Promise<void> {
-    if (this.active === name && this.es) return;
+    if (this.active === name && this.link) return;
     this.closeStream();
     this.active = name;
     try { localStorage.setItem(ACTIVE_KEY, name); } catch { this.active = name; }
@@ -276,33 +280,50 @@ export class CogenticsPanel {
   }
 
   private closeStream(): void {
-    if (this.es) { this.es.close(); this.es = null; }
+    this.link?.close();
+    this.link = null;
   }
 
   private openStream(name: string): void {
-    const es = cogentics.stream(name);
-    this.es = es;
-    let dropped = false;
-    es.onerror = () => { dropped = true; };
-    es.onopen = () => {
-      if (dropped) { dropped = false; void this.resync(); }
-    };
-    es.onmessage = (ev) => {
-      try { this.onEvent(JSON.parse(ev.data) as Record<string, unknown>); } catch { return; }
-    };
+    this.closeStream();
+    this.link = new WatchedStream({
+      make: () => cogentics.stream(name),
+      ask: (signal) => cogentics.ping(name, signal),
+      take: (e) => this.onEvent(e),
+      opened: () => { void this.resync(); },
+    });
   }
 
   private async resync(): Promise<void> {
-    if (!this.active) return;
+    const name = this.active;
+    if (!name) return;
+    const mine = ++this.resyncSeq;
+    let doc: ChannelDoc;
     try {
-      const doc = await cogentics.channel(this.active);
-      for (const m of doc.messages) if (m.seq > this.lastSeq - 40) this.ledger.upsert(m);
-      this.members = doc.members;
-      this.rail.set(doc.members);
-      this.lastSeq = doc.seq;
-    } catch {
+      doc = await cogentics.channel(name, AbortSignal.timeout(RESYNC_LIMIT_MS));
+    } catch (err) {
+      if (!(err instanceof ApiError)) window.setTimeout(() => { if (this.active === name && mine === this.resyncSeq) void this.resync(); }, RESYNC_AGAIN_MS);
       return;
     }
+    if (this.active !== name || mine !== this.resyncSeq) return;
+    for (const m of doc.messages) {
+      const have = this.ledger.find(m.seq);
+      if (!have || ((have.status === 'running' || have.status === 'open') && have.status !== m.status)) this.ledger.upsert(m);
+    }
+    this.members = doc.members;
+    this.rail.settle(doc.members, new Set(doc.messages.filter((m) => m.kind === 'run' && m.status === 'running').map((m) => m.author)));
+    this.lastSeq = Math.max(this.lastSeq, doc.seq);
+    if (this.host.offsetParent !== null) setSeen(name, this.lastSeq);
+    this.paintEmpty();
+    this.updateReach();
+    this.scheduleMeter();
+    void this.loadSpend();
+  }
+
+  /** The person's own change shows from the engine's answer, also while the link is dead. */
+  private changed(): void {
+    void this.resync();
+    this.link?.check();
   }
 
   private onEvent(e: Record<string, unknown>): void {
@@ -500,6 +521,7 @@ export class CogenticsPanel {
     this.closeAc();
     try {
       await cogentics.post(this.active, body, workspaceTrusted());
+      this.changed();
     } catch (err) {
       this.input.value = body;
       toast(`${t('Post failed')}: ${failText(err)}`, 'error');
@@ -543,6 +565,7 @@ export class CogenticsPanel {
   private async decide(seq: number, approved: boolean): Promise<void> {
     try {
       await cogentics.decide(this.active, seq, approved);
+      this.changed();
     } catch {
       toast(t('That approval was already settled.'), 'error');
     }
@@ -551,6 +574,7 @@ export class CogenticsPanel {
   private async toggleMember(m: Member): Promise<void> {
     try {
       await cogentics.setState(this.active, m.handle, m.state === 'active' ? 'paused' : 'active', workspaceTrusted());
+      this.changed();
     } catch (err) {
       toast(failText(err), 'error');
     }
@@ -560,6 +584,7 @@ export class CogenticsPanel {
     if (!(await confirmAction(t('Remove member'), `${t('Remove')} @${m.handle} ${t('from the channel?')}`, t('Remove'), true))) return;
     try {
       await cogentics.removeMember(this.active, m.handle);
+      this.changed();
     } catch (err) {
       toast(failText(err), 'error');
     }
@@ -569,6 +594,7 @@ export class CogenticsPanel {
     try {
       await cogentics.release(this.active, m.handle, workspaceTrusted());
       this.rail.setLive(m.handle, { state: 'idle', held: 0 });
+      this.changed();
     } catch (err) {
       toast(failText(err), 'error');
     }
@@ -603,6 +629,7 @@ export class CogenticsPanel {
     if (!this.presetSel.value) return;
     try {
       const r = await cogentics.installPreset(this.active, this.presetSel.value);
+      this.changed();
       toast(r.added.length ? `${t('Added')} ${r.added.map((h) => `@${h}`).join(' ')}` : t('All preset handles are already present.'));
     } catch (err) {
       toast(failText(err), 'error');
@@ -622,6 +649,7 @@ export class CogenticsPanel {
       });
       handle.value = '';
       prompt.value = '';
+      this.changed();
     } catch (err) {
       toast(failText(err), 'error');
     }

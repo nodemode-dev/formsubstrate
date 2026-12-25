@@ -30,6 +30,7 @@ export class Ledger {
   readonly root: HTMLElement;
   private readonly rows = new Map<number, Row>();
   private timer = 0;
+  private newest = 0;
 
   constructor(host: HTMLElement, private readonly hooks: LedgerHooks) {
     this.root = host;
@@ -43,6 +44,7 @@ export class Ledger {
   clear(): void {
     for (const r of this.rows.values()) r.node.remove();
     this.rows.clear();
+    this.newest = 0;
     this.stopClock();
   }
 
@@ -83,7 +85,10 @@ export class Ledger {
     if (!row) {
       row = this.build(m);
       this.rows.set(m.seq, row);
-      this.root.append(row.node);
+      let after: Row | undefined;
+      if (this.newest > m.seq) for (const r of this.rows.values()) if (r.msg.seq > m.seq && (!after || r.msg.seq < after.msg.seq)) after = r;
+      this.newest = Math.max(this.newest, m.seq);
+      this.root.insertBefore(row.node, after?.node ?? null);
     }
     row.msg = m;
     this.paint(row);
