@@ -1207,3 +1207,11 @@ A headless run that ends with denied permissions stays in `needs-input`, which c
 Agent programs outlive the engine, but their token was only in the old engine's memory and their address was its port, so after a restart every write went ungated and even the note saying so had nowhere to go. The record now holds the SHA-256 of the token (`gateHash`, never sent to the window), and `reconcile` takes it up only for a session whose terminal is still there. `_tokens` keeps the plain tokens of this engine's own launches, for redaction only. The hook and the MCP launcher ask the address they were given first, without the token, and read `engine.port` when it does not answer as Substrate. A session that was waiting at a gate when Substrate closed goes back to working, since no gate survives a restart.
 
 A note that cannot be delivered is appended to `hooks/notes/<session>.jsonl` and read into `_notes` by `live_notes`. The agent could write that file, so it may only ever add "skipped" marks; never let anything in it pass a gate. Notes already in memory are still lost at a restart.
+
+### backend/app/services/gitops.py · run (literal)
+
+- refers-to: backend/app/services/gitops.py :: run; backend/app/services/gate_hook.py :: the diff of a changed file after a Bash call
+- kind: warning-context
+- logged: v0.31.1 · 2026-12-25
+
+git reads a path after `--` as a pattern: staging `app/[id].ts` also staged `app/i.ts`, and `:odd` was no path at all. `run` now adds `--literal-pathspecs`, but only to a call that has something after `--`. It must not go on every call: git hands the setting to the programs it starts, and `stash push --include-untracked` clears the folder with `git clean ... :/`, which then matches nothing, so the untracked files stay behind and the stash cannot be popped (tried with git 2.43). A call that needs a pattern of its own passes `literal=False`.

@@ -1913,7 +1913,7 @@ def post_payload(root, rel, code, event):
     tracked = code.strip() in ("M", "MM", "R", "RM") or code in (" M", "M ", "MM")
     if tracked:
         try:
-            done = subprocess.run(GIT + ["-C", root, "diff", "--no-ext-diff", "--no-textconv", "HEAD", "-U0", "--no-color", "--", rel], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=1)
+            done = subprocess.run(GIT + ["--literal-pathspecs", "-C", root, "diff", "--no-ext-diff", "--no-textconv", "HEAD", "-U0", "--no-color", "--", rel], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=1)
         except (OSError, subprocess.SubprocessError):
             return None
         found = diff_targets(done.stdout, 1)

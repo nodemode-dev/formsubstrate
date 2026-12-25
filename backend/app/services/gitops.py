@@ -175,11 +175,13 @@ async def _lock_left(root: str) -> str:
     return f"; {path} is still there, and git refuses to change anything here until it is gone. Delete it when no other git command is running"
 
 
-async def run(root: str, args: list[str], configs: list[str] | None = None, env: dict | None = None, stdin: bytes | None = None, timeout: int | None = None) -> tuple[int, str, str]:
+async def run(root: str, args: list[str], configs: list[str] | None = None, env: dict | None = None, stdin: bytes | None = None, timeout: int | None = None, literal: bool = True) -> tuple[int, str, str]:
     step = next((word for word in args if not word.startswith("-")), "")
     if timeout is None:
         timeout = LONG_TIMEOUT if step in LONG_STEPS else GIT_TIMEOUT
     argv = [_git_bin(), "-c", "core.quotepath=off"]
+    if literal and "--" in args[:-1]:
+        argv.append("--literal-pathspecs")
     for entry in configs or []:
         argv += ["-c", entry]
     argv += args
