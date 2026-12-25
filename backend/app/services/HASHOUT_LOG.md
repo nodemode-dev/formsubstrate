@@ -1129,3 +1129,13 @@ Listing the saved keys read an entry in the system keychain each time, which on 
 A repository inside the project that has no commit yet made `add -A` fail, and with it every snapshot. Such folders are found first (`ls-files --others` lists them with a `/` at the end) and left out by an exclude pattern; `--no-literal-pathspecs` keeps that pattern working if git is ever told to take paths literally. Their names are in `skipped` in the answers of snapshot, discard, reject and take side.
 
 Discard restores only entries that differ from the index, and names the old path of a rename only when the rename is in the working tree: the old name of a staged rename and a staged deletion are not in the index, and `git restore` refuses the whole call for one such name.
+
+### backend/app/services/gitops.py · commit, stash_apply, _stash_blocked, _in_the_way (conflicts and stashes)
+
+- refers-to: backend/app/services/gitops.py :: commit, stash_apply, _stash_blocked, _in_the_way, _would_overwrite, _overwrite_refusal; frontend/src/extensions/git/index.ts :: GitPanel.paintBar, conflicted, git-commit-all
+- kind: bug-context
+- logged: v0.31.1 · 2026-12-25
+
+`commit` looked for conflicts only during a merge, so `git commit -a` after a stash (or a cherry-pick, revert or rebase in a terminal) committed the markers. It now refuses while any file is in conflict, for an amend too, and Commit All is off in the window with the reason as its title.
+
+`git stash apply` puts the untracked files back even when it refuses the tracked part, and stops at the first untracked file that exists, so "Nothing was changed" was not true for a stash with untracked files. For such a stash everything in the way is now looked up before git runs: a tracked file with changes that the stash changes too, and an untracked file, or a file where the stash needs a folder. A file that the stash itself deletes is not in the way. The names come from that check; for a stash without untracked files they come from git's error text only, since its output also holds a status listing.

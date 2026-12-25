@@ -255,6 +255,8 @@ ${REFS_HTML}
 
   get fileCount(): number { return this.status?.files.length ?? 0; }
 
+  get conflicted(): boolean { return !!this.status?.conflicted; }
+
   private schedule(): void {
     if (this.frame) return;
     this.frame = requestAnimationFrame(() => { this.frame = 0; this.paint(); });
@@ -399,11 +401,11 @@ ${REFS_HTML}
     setText(q(this.commitBtn, '.cv-sc-bt'), t('Commit'));
     setText(q(this.commitAllBtn, '.cv-sc-bt'), t('Commit All'));
     setTitle(this.commitBtn, t('Commit the staged changes'));
-    setTitle(this.commitAllBtn, t('Stage every tracked change and commit'));
+    setTitle(this.commitAllBtn, t(this.conflicted ? 'Resolve the merge conflicts first.' : 'Stage every tracked change and commit'));
     const typed = this.msg.value.trim().length > 0;
     const merging = !!this.status?.merging && !this.status.conflicted;
     setDisabled(this.commitBtn, this.busy || !typed || (this.stagedCount === 0 && !merging));
-    setDisabled(this.commitAllBtn, this.busy || !typed || this.fileCount === 0);
+    setDisabled(this.commitAllBtn, this.busy || !typed || this.fileCount === 0 || this.conflicted);
     setDisabled(this.refreshBtn, false);
     setDisabled(this.reviewBtn, !this.status);
   }
@@ -829,7 +831,7 @@ register({
         panel?.focusMessage();
         if (panel?.hasMessage && panel.stagedCount > 0) void panel.commit(false);
       } },
-      { id: 'git-commit-all', label: 'Commit All', enabled: () => ws() && !!panel?.hasMessage && (panel?.fileCount ?? 0) > 0, run: () => { void panel?.commit(true); } },
+      { id: 'git-commit-all', label: 'Commit All', enabled: () => ws() && !!panel?.hasMessage && (panel?.fileCount ?? 0) > 0 && !panel?.conflicted, run: () => { void panel?.commit(true); } },
       { id: 'git-snapshot', label: 'Take Snapshot', enabled: ws, run: () => { section?.reveal(); void panel?.snapshot(); } },
       { id: 'git-push', label: 'Push', enabled: ws, run: () => { section?.reveal(); void panel?.push(false); } },
       { id: 'git-sign-push', label: 'Sign and Push', enabled: ws, run: () => { section?.reveal(); void panel?.push(true); } },

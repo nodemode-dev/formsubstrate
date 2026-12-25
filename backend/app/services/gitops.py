@@ -901,6 +901,9 @@ async def commit(t: Target, message: object, amend: bool, all_: bool) -> dict:
         pushed = [line for line in out.split("\n") if line.strip() and not line.strip().endswith("/HEAD")]
         if code == 0 and pushed:
             raise Refused(409, f"the last commit is already on {pushed[0]}; amending it would rewrite pushed history, so make a new commit instead")
+    merging = (await run(t.root, ["rev-parse", "-q", "--verify", "MERGE_HEAD"]))[0] == 0
+    if (await status(t))["conflicted"]:
+        raise Refused(409, "resolve the merge conflicts first, then commit to finish the merge" if merging else "resolve the conflicts first, then commit")
     if not amend:
         code, _, _ = await run(t.root, ["diff", "--cached", "--quiet"])
         has_staged = code == 1
@@ -908,9 +911,6 @@ async def commit(t: Target, message: object, amend: bool, all_: bool) -> dict:
         if all_:
             code, _, _ = await run(t.root, ["diff", "--quiet"])
             has_tracked = code == 1
-        merging = (await run(t.root, ["rev-parse", "-q", "--verify", "MERGE_HEAD"]))[0] == 0
-        if merging and (await status(t))["conflicted"]:
-            raise Refused(409, "resolve the merge conflicts first, then commit to finish the merge")
         if not has_staged and not has_tracked and not merging:
             raise Refused(409, "nothing to commit")
     args = ["commit", "-F", "-"]
@@ -1533,8 +1533,11 @@ def _overwrite_files(text: str) -> list[str]:
 
 
 def _overwrite_refusal(what: str, err: str, out: str) -> Refused:
-    text = _pub(err) + "\n" + _pub(out)
-    files = _overwrite_files(text)
+    return _would_overwrite(what, _overwrite_files(_pub(err) + "\n" + _pub(out)))
+
+
+def _would_overwrite(what: str, files: list[str]) -> Refused:
+    files = files[:20]
     named = f": {', '.join(files[:5])}{' and more' if len(files) > 5 else ''}" if files else ""
     return Refused(409, f"{what} would overwrite local changes{named}. Nothing was changed; commit your changes, or stash them and try again", {"overwrite": True, "files": files})
 
@@ -1777,16 +1780,50 @@ async def stash_push(t: Target, message: object, untracked: bool) -> dict:
     return {"stash": stashes[0] if stashes else None, "stashes": stashes, "status": await status(t)}
 
 
+def _in_the_way(root: str, name: str, leaving: set[str]) -> str | None:
+    parts = name.split("/")
+    for depth in range(1, len(parts) + 1):
+        here = "/".join(parts[:depth])
+        try:
+            mode = os.lstat(os.path.join(root, *parts[:depth])).st_mode
+        except OSError:
+            return None
+        if depth == len(parts) or not stat.S_ISDIR(mode):
+            return None if here in leaving else here
+    return None
+
+
+async def _stash_blocked(t: Target, exact: str) -> list[str]:
+    dirty = {entry["path"] for entry in (await status(t))["files"] if entry["unstaged"]}
+    changed = await _names(t.root, ["diff-tree", "-r", "--name-only", "-z", f"{exact}^1", exact])
+    differs = await _names(t.root, ["diff-index", "--cached", "--name-only", "-z", exact])
+    deleted = await _names(t.root, ["diff-tree", "-r", "--diff-filter=D", "--name-only", "-z", f"{exact}^1", exact])
+    leaving = {name for name in deleted if _pub(name) not in dirty}
+    blocked = {name for name in changed & differs if _pub(name) in dirty}
+    for name in await _names(t.root, ["ls-tree", "-r", "--name-only", "-z", f"{exact}^3"]):
+        found = await asyncio.to_thread(_in_the_way, t.root, name, leaving)
+        if found:
+            blocked.add(found)
+    return sorted(_pub(name) for name in blocked)
+
+
 async def stash_apply(t: Target, index: object, sha: object, pop: bool) -> dict:
     _not_live(t, "apply a stash")
     ref = await _stash_ref(t, index, sha)
     exact = (await must(t.root, ["rev-parse", ref])).strip()
+    loose = await _has_ref(t, f"{exact}^3")
+    if loose:
+        blocked = await _stash_blocked(t, exact)
+        if blocked:
+            raise _would_overwrite("applying the stash", blocked)
     code, out, err = await run(t.root, ["stash", "apply", exact])
     text = _pub(err) + "\n" + _pub(out)
     conflicted = code != 0 and "CONFLICT" in text
     if code != 0 and not conflicted:
+        if loose:
+            raise Refused(409, f"the stash may have been applied only in part, and it was kept; look at the changes before you try again: {_clip(_pub(err) or 'git stash apply failed')}")
         if OVERWRITE_RE.search(text):
-            raise _overwrite_refusal("applying the stash", err, out)
+            raise _overwrite_refusal("applying the stash", err, "")
         raise Refused(409, _clip(text.strip() or "git stash apply failed"))
     dropped = False
     if pop and not conflicted:
