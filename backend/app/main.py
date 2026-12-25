@@ -26,6 +26,8 @@ from app.routers import insight as insight_router
 from app.services.cogentics.hub import hub as cogentics_hub
 from app.services.cogentics import llm as cogentics_llm
 from app.routers import harness as harness_router
+from app.routers import outbox as outbox_router
+from app.services import outbox
 from app.routers import collections as collections_router
 from app.routers import tools as tools_router
 from app.routers import plugins as plugins_router
@@ -77,6 +79,8 @@ async def lifespan(_: FastAPI):
         log.warning("environment variable %s is deprecated and will stop working in the next release; use %s%s (the new name wins when both are set)", key, config.NEW_ENV_PREFIX, key[len(config.OLD_ENV_PREFIX):])
     for note in config.MIGRATION_NOTES:
         log.info("%s", note)
+    if config.is_android():
+        await asyncio.to_thread(outbox.clear)
     for note in await asyncio.to_thread(secrets.migrate_keyring):
         log.info("%s", note)
     try:
@@ -135,6 +139,7 @@ app.include_router(graph_router.router, prefix="/api")
 app.include_router(graphs_router.router, prefix="/api")
 app.include_router(create_router.router, prefix="/api")
 app.include_router(harness_router.router, prefix="/api")
+app.include_router(outbox_router.router, prefix="/api")
 app.include_router(collections_router.router, prefix="/api")
 app.include_router(tools_router.router, prefix="/api")
 app.include_router(plugins_router.router, prefix="/api")

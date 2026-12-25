@@ -87,6 +87,7 @@ export const de: Record<string, string> = {
   'The key store cannot be read': 'Der Schlüsselspeicher kann nicht gelesen werden',
   'This app may not run commands in Termux yet.': 'Diese App darf noch keine Befehle in Termux ausführen.',
   'Use Ollama for API Agents': 'Ollama für API-Agenten verwenden',
-  'Graphite': 'Graphit', 'Dusk': 'Abenddämmerung', 'Fjord': 'Fjord', 'Aurora': 'Polarlicht', 'Cocoa': 'Kakao', 'More looks': 'Weitere Designs',
+  'Save a Copy': 'Kopie speichern',
+  'Graphite':'Graphit', 'Dusk': 'Abenddämmerung', 'Fjord': 'Fjord', 'Aurora': 'Polarlicht', 'Cocoa': 'Kakao', 'More looks': 'Weitere Designs',
   'Hide the side panel': 'Seitenbereich ausblenden', 'Show the side panel': 'Seitenbereich einblenden', 'Drag to resize, double-click to reset': 'Ziehen ändert die Größe, Doppelklick setzt sie zurück',
 };

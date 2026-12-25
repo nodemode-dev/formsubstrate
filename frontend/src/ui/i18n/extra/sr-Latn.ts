@@ -87,6 +87,7 @@ export const srLatn: Record<string, string> = {
   'The key store cannot be read': 'Skladište ključeva ne može da se pročita',
   'This app may not run commands in Termux yet.': 'Ova aplikacija još ne sme da pokreće komande u Termuxu.',
   'Use Ollama for API Agents': 'Koristi Ollama za API agente',
-  'Graphite': 'Grafit', 'Dusk': 'Sumrak', 'Fjord': 'Fjord', 'Aurora': 'Polarna svetlost', 'Cocoa': 'Kakao', 'More looks': 'Još izgleda',
+  'Save a Copy': 'Sačuvaj kopiju',
+  'Graphite':'Grafit', 'Dusk': 'Sumrak', 'Fjord': 'Fjord', 'Aurora': 'Polarna svetlost', 'Cocoa': 'Kakao', 'More looks': 'Još izgleda',
   'Hide the side panel': 'Sakrij bočni panel', 'Show the side panel': 'Prikaži bočni panel', 'Drag to resize, double-click to reset': 'Prevucite da promenite veličinu, kliknite dvaput da je vratite',
 };

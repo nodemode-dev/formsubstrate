@@ -87,6 +87,7 @@ export const ptBR: Record<string, string> = {
   'The key store cannot be read': 'Não é possível ler o armazenamento de chaves',
   'This app may not run commands in Termux yet.': 'Este app ainda não pode executar comandos no Termux.',
   'Use Ollama for API Agents': 'Usar o Ollama para agentes de API',
-  'Graphite': 'Grafite', 'Dusk': 'Crepúsculo', 'Fjord': 'Fiorde', 'Aurora': 'Aurora', 'Cocoa': 'Cacau', 'More looks': 'Mais aparências',
+  'Save a Copy': 'Salvar uma cópia',
+  'Graphite':'Grafite', 'Dusk': 'Crepúsculo', 'Fjord': 'Fiorde', 'Aurora': 'Aurora', 'Cocoa': 'Cacau', 'More looks': 'Mais aparências',
   'Hide the side panel': 'Ocultar o painel lateral', 'Show the side panel': 'Mostrar o painel lateral', 'Drag to resize, double-click to reset': 'Arraste para redimensionar, clique duas vezes para redefinir',
 };
