@@ -32,6 +32,17 @@ def _environment(home: str, dist: str, port: int) -> Path:
     return data
 
 
+class _Reasons(logging.Handler):
+    def __init__(self) -> None:
+        super().__init__(logging.ERROR)
+        self.said: list[str] = []
+
+    def emit(self, record: logging.LogRecord) -> None:
+        lines = [line.strip() for line in record.getMessage().splitlines() if line.strip()]
+        if lines and not lines[-1].startswith("Application startup failed"):
+            self.said.append(lines[-1])
+
+
 def start(home: str, key: bytes, notices: str = "", dist: str = "") -> str:
     if _HELD.get("address"):
         return _HELD["address"]
@@ -62,6 +73,8 @@ def start(home: str, key: bytes, notices: str = "", dist: str = "") -> str:
     server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, loop="asyncio", http="h11", ws="wsproto",
                                            lifespan="on", log_level="info", access_log=False))
     failure: list[BaseException] = []
+    reasons = _Reasons()
+    logging.getLogger("uvicorn.error").addHandler(reasons)
 
     def serve() -> None:
         try:
@@ -73,12 +86,17 @@ def start(home: str, key: bytes, notices: str = "", dist: str = "") -> str:
     thread = threading.Thread(target=serve, name="formsubstrate-engine", daemon=True)
     thread.start()
     deadline = time.monotonic() + START_LIMIT
-    while not server.started:
-        if failure or not thread.is_alive():
-            raise RuntimeError(f"the engine stopped before it served: {failure[0] if failure else 'no reason given'}")
-        if time.monotonic() > deadline:
-            raise RuntimeError(f"the engine did not start within {int(START_LIMIT)} seconds")
-        time.sleep(0.05)
+    try:
+        while not server.started:
+            if failure or not thread.is_alive():
+                why = reasons.said[0] if reasons.said else f"{type(failure[0]).__name__}: {failure[0]}" if failure else "no reason given"
+                raise RuntimeError(f"the engine stopped before it served: {why}")
+            if time.monotonic() > deadline:
+                server.should_exit = True
+                raise RuntimeError(f"the engine did not start within {int(START_LIMIT)} seconds")
+            time.sleep(0.05)
+    finally:
+        logging.getLogger("uvicorn.error").removeHandler(reasons)
     log.info("android engine serving on 127.0.0.1:%s with data in %s", port, data)
     _HELD.update(server=server, thread=thread, address=f"http://127.0.0.1:{port}\n{window}")
     return _HELD["address"]
