@@ -384,4 +384,4 @@ A refusal with `trust: true` asks to trust the workspace and runs the same job o
 
 Snapshot answers name the folders that were left out (`skipped`), and every place that takes a snapshot adds them to what it says.
 
-Owner decision for deleting a folder in the file tree: the question no longer promises to delete what is in it. It says "the folder, if it is empty", which is what the engine does, and the engine's refusal says what to do. Moving a folder to the system's trash needs a different call on each of the three systems and is left for later.
+Deleting a folder in the file tree: the question no longer promises to delete what is in it. It says "the folder, if it is empty", which is what the engine does, and the engine's refusal says what to do. Moving a folder to the system's trash needs a different call on each of the three systems and is left for later.
