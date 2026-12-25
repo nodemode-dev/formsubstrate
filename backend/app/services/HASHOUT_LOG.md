@@ -1109,3 +1109,11 @@ Contract C3 without touching the hash-locked `agent_lookup.py`: OpenCode and Oll
 - logged: v0.30.0 · 2026-12-21
 
 Listing the saved keys read an entry in the system keychain each time, which on a Mac can ask for a password when Preferences or the Console opens. `keys.json` in the data folder (0600) now holds the names and the last four characters, never a key. `adopt()` lists the names once per install and marks the file with `.adopted`; it goes by the marker and not by whether the file exists, because using one key first also writes the file and the others would show as missing. When the keychain refuses, nothing is marked and the next look asks again. A value that is a JSON object (an MCP server's headers) gets no last four. `form_secrets.py` is unchanged and no saved key moves.
+
+### backend/app/services/gitops.py · diff_file, show, _lossy, _write_checked; backend/app/routers/workspace.py · write_file (text that is not UTF-8)
+
+- refers-to: backend/app/services/gitops.py :: diff_file, show, _lossy, _write_checked; backend/app/routers/workspace.py :: write_file; backend/app/core/workspace_root.py :: is_utf8, NOT_UTF8
+- kind: bug-context
+- logged: v0.31.1 · 2026-12-25
+
+`_pub` replaces bytes that are not UTF-8, which cannot be undone, so an answer made with it must never be written back. `diff_file` and `show` say `lossy` when the text on the right is not UTF-8, and `diff_file` reads the file time before the text, so a write in between is met as a conflict. Both routes that write a file refuse with 415 when the file on disk is not UTF-8, also with `expectedMtime` null. 415 and not 409, because the window answers 409 with the overwrite question.

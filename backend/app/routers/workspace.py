@@ -392,6 +392,13 @@ async def write_file(request: Request) -> dict:
         raise HTTPException(status_code=409, detail="already exists")
     if os.path.exists(real) and not os.access(real, os.W_OK):
         raise HTTPException(status_code=403, detail="file is read only")
+    try:
+        if os.path.isfile(real) and not await run_in_threadpool(ws.is_utf8, real):
+            raise HTTPException(status_code=415, detail=ws.NOT_UTF8)
+    except FileNotFoundError:
+        pass
+    except PermissionError:
+        raise HTTPException(status_code=403, detail="permission denied")
     if expected is not None:
         try:
             current = os.stat(real).st_mtime

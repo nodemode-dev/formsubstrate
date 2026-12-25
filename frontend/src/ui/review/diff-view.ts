@@ -6,7 +6,7 @@ import { indentUnit, syntaxHighlighting } from '@codemirror/language';
 import { MergeView, unifiedMergeView } from '@codemirror/merge';
 import { formslotState } from '../../io/formslot';
 import { git, type CommitDiff, type FileDiff } from '../../io/git';
-import { detailOf, readFile, statusOf, writeFile } from '../../io/workspace';
+import { detailOf, statusOf, writeFile } from '../../io/workspace';
 import { sessionsClient } from '../../io/sessions';
 import { confirmAction } from '../dialogs';
 import { delayedIndicator, el, q, setClass, setDisabled, setHidden, setText, setTitle } from '../dom';
@@ -123,7 +123,7 @@ ${PROVENANCE_HTML}
   }
 
   get editable(): boolean {
-    return !this.target.commit && !this.target.staged && !!this.diff && !this.diff.binary && !this.diff.tooLarge && (!this.target.session || this.diff.mtime !== null);
+    return !this.target.commit && !this.target.staged && !!this.diff && !this.diff.binary && !this.diff.tooLarge && !this.diff.lossy && this.diff.mtime !== null;
   }
 
   activate(): void {
@@ -327,10 +327,7 @@ ${PROVENANCE_HTML}
       }
       const d = await git.diff(this.target.path, this.target.staged, this.target.session);
       if (mine !== this.seq || this.disposed) return;
-      const wantsMtime = !this.target.staged && !this.target.session && !d.binary && !d.tooLarge && d.modified !== '';
-      const file = this.target.session ? d.mtime : wantsMtime ? await readFile(this.target.path).then((f) => f.mtime).catch(() => null) : null;
-      if (mine !== this.seq || this.disposed) return;
-      this.apply(d, file);
+      this.apply(d, d.mtime);
     } catch (err) {
       if (mine !== this.seq || this.disposed) return;
       this.failed(detailOf(err));
@@ -351,7 +348,9 @@ ${PROVENANCE_HTML}
 
   private apply(d: FileDiff, mtime: number | null): void {
     const prev = this.diff;
+    const could = this.editable;
     this.diff = d;
+    const kept = could === this.editable;
     if (d.binary || d.tooLarge) {
       this.destroyViews();
       this.saved = null;
@@ -366,16 +365,17 @@ ${PROVENANCE_HTML}
     const view = this.modifiedView();
     const live = view ? view.state.doc.toString() : null;
     const fresh = d.modified.replace(/\r\n/g, '\n');
-    const same = !!prev && !!view && prev.original === d.original && live === fresh;
+    const same = !!prev && !!view && kept && prev.original === d.original && live === fresh;
     if (same) { if (mtime !== null) this.mtime = mtime; this.paint(); return; }
     if (view && this.dirty) {
+      this.diff = prev;
       setHidden(this.stale, false);
       this.paint();
       return;
     }
     if (mtime !== null) this.mtime = mtime;
     setHidden(this.stale, true);
-    if (view && prev && prev.original === d.original && live !== null) {
+    if (view && prev && kept && prev.original === d.original && live !== null) {
       this.eol = dominantEol(d.modified);
       view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: fresh } });
       this.saved = view.state.doc;

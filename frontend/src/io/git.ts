@@ -5,7 +5,7 @@ export interface GitFile { path: string; oldPath: string | null; index: string; 
 export interface GitStatus { root: string; session: string | null; branch: string | null; head: string | null; upstream: string | null; ahead: number; behind: number; files: GitFile[]; conflicted: boolean; merging?: boolean }
 export interface HunkLine { t: ' ' | '+' | '-'; text: string }
 export interface Hunk { id: string; header: string; oldStart: number; oldLines: number; newStart: number; newLines: number; lines: HunkLine[] }
-export interface FileDiff { path: string; oldPath: string | null; binary: boolean; staged: boolean; original: string; modified: string; hunks: Hunk[]; tooLarge: boolean; mtime: number | null }
+export interface FileDiff { path: string; oldPath: string | null; binary: boolean; staged: boolean; original: string; modified: string; hunks: Hunk[]; tooLarge: boolean; lossy: boolean; mtime: number | null }
 export interface FlaggedCommit { sha: string; short: string; subject: string; author: string; committer: string; reasons: ('trailer' | 'identity')[] }
 export interface FileReview { path: string; oldPath: string | null; kind: GitFile['kind']; binary: boolean; hunks: Hunk[]; added: number; removed: number }
 export interface Review { root: string; session: string | null; files: FileReview[]; snapshots: number }

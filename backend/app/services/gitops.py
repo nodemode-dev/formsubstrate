@@ -133,6 +133,14 @@ def _pub(text: str) -> str:
     return text.encode("utf-8", "surrogateescape").decode("utf-8", "replace")
 
 
+def _lossy(raw: bytes) -> bool:
+    try:
+        raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return True
+    return False
+
+
 def _clip(text: str, size: int = ERR_MAX) -> str:
     text = ANSI_RE.sub("", text)
     lines = [line.rstrip("\r").split("\r")[-1] for line in text.split("\n")]
@@ -538,6 +546,8 @@ def _write_checked(root: str, rel: str, full: str, data: bytes, expected: float 
     if not os.access(full, os.W_OK):
         raise Refused(403, "file is read only")
     try:
+        if not ws.is_utf8(full):
+            raise Refused(415, ws.NOT_UTF8)
         if expected is not None:
             if abs(os.stat(full).st_mtime - float(expected)) > 1e-6:
                 raise Refused(409, "file changed on disk")
@@ -588,7 +598,8 @@ async def diff_file(t: Target, path: str, staged: bool) -> dict:
         raw = await _raw_diff(t.root, "worktree", [path])
     binary, hunks = parse_diff(path, raw)
     original = modified = ""
-    too_large = False
+    too_large = lossy = False
+    mtime = None if staged else _file_mtime(t.root, path)
     if not binary:
         if staged:
             before = await _blob(t.root, f"HEAD:{old or path}")
@@ -600,7 +611,8 @@ async def diff_file(t: Target, path: str, staged: bool) -> dict:
             too_large = True
         else:
             original, modified = _pub(_text(before)), _pub(_text(after))
-    return {"path": path, "oldPath": old, "binary": binary, "staged": staged, "original": original, "modified": modified, "hunks": [_public_hunk(h) for h in hunks], "tooLarge": too_large, "mtime": None if staged else _file_mtime(t.root, path)}
+            lossy = _lossy(after)
+    return {"path": path, "oldPath": old, "binary": binary, "staged": staged, "original": original, "modified": modified, "hunks": [_public_hunk(h) for h in hunks], "tooLarge": too_large, "lossy": lossy, "mtime": mtime}
 
 
 async def _review_entry(t: Target, entry: dict, keep_raw: bool = False) -> dict:
@@ -1134,6 +1146,7 @@ async def show(t: Target, sha: object, path: object) -> dict:
         raise Refused(500, _clip(_pub(err) or "git diff failed"))
     binary, hunks = parse_diff(rel, raw)
     original = modified = ""
+    lossy = False
     too_large = max(before_size, after_size) > DIFF_MAX
     if not binary and not too_large:
         before = await _blob(t.root, before_spec) if before_spec else b""
@@ -1142,9 +1155,10 @@ async def show(t: Target, sha: object, path: object) -> dict:
             binary = True
         else:
             original, modified = _pub(_text(before)), _pub(_text(after))
+            lossy = _lossy(after)
     code, out, _ = await run(t.root, ["log", "-n1", "--format=%h%x1f%s", "--end-of-options", full, "--"])
     short, _, subject = out.strip("\n").partition("\x1f")
-    return {"path": rel, "oldPath": _pub(old) if old else None, "binary": binary, "staged": False, "original": original, "modified": modified, "hunks": [_public_hunk(h) for h in hunks], "tooLarge": too_large, "mtime": None, "commit": full, "short": short or full[:7], "subject": _pub(subject), "parent": parent, "status": status}
+    return {"path": rel, "oldPath": _pub(old) if old else None, "binary": binary, "staged": False, "original": original, "modified": modified, "hunks": [_public_hunk(h) for h in hunks], "tooLarge": too_large, "lossy": lossy, "mtime": None, "commit": full, "short": short or full[:7], "subject": _pub(subject), "parent": parent, "status": status}
 
 
 def _snap_ref_prefix(key: str) -> str:

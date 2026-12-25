@@ -1,3 +1,4 @@
+import codecs
 import json
 import os
 import threading
@@ -10,6 +11,7 @@ RECENT_NAME = "recent.json"
 RECENT_MAX = 12
 HIDDEN_NAMES = (".git", "node_modules", "__pycache__", ".venv", "venv", "target", "dist")
 PROTECTED_NAMES = (".git",)
+NOT_UTF8 = "the file on disk is not UTF-8 text, so it was left as it is"
 
 _lock = threading.Lock()
 _root: str | None = None
@@ -105,6 +107,18 @@ def real_root() -> str:
 
 def _inside(real: str, base: str) -> bool:
     return real == base or real.startswith(base.rstrip(os.sep) + os.sep)
+
+
+def is_utf8(path: str) -> bool:
+    decoder = codecs.getincrementaldecoder("utf-8")()
+    with open(path, "rb") as handle:
+        try:
+            while chunk := handle.read(1024 * 1024):
+                decoder.decode(chunk)
+            decoder.decode(b"", True)
+        except UnicodeDecodeError:
+            return False
+    return True
 
 
 def _parts(rel: str) -> list[str]:
