@@ -1085,6 +1085,13 @@ async def _drop_branch(repo: str, branch: str) -> bool:
     return code != 0
 
 
+def _not_removed(item: dict) -> None:
+    if item.get("state") in LIVE_STATES:
+        item["state"] = "stopped"
+        item["lastMessage"] = _clip("Stopped; the worktree could not be removed")
+        _changed(item)
+
+
 async def delete(session_id: str, remove_worktree: bool, force: bool) -> list[str]:
     from app.services import gates
 
@@ -1106,16 +1113,17 @@ async def delete(session_id: str, remove_worktree: bool, force: bool) -> list[st
     await _kill_terminal(item)
     repo = item["repo"] if os.path.isdir(item["repo"]) else None
     if remove_worktree and exists:
-        loose_branch = await _keep_loose(item)
+        try:
+            loose_branch = await _keep_loose(item)
+        except Refused:
+            _not_removed(item)
+            raise
         if loose_branch:
             kept.append(loose_branch)
         argv = [_git(), "worktree", "remove"] + (["--force"] if force else []) + [item["worktree"]]
         code, _, err = await _run(argv, cwd=repo, timeout=WORKTREE_TIMEOUT)
         if code != 0:
-            if item.get("state") in LIVE_STATES:
-                item["state"] = "stopped"
-                item["lastMessage"] = _clip("Stopped; the worktree could not be removed")
-                _changed(item)
+            _not_removed(item)
             raise Refused(409, "git could not remove the worktree: " + (err.strip() or "unknown error"))
     if remove_worktree and repo:
         await _run([_git(), "worktree", "prune"], cwd=repo)
