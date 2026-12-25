@@ -174,7 +174,7 @@ export const nb: Record<string, string> = {
   'slot': 'slot', 'slot has changed': 'sloten er endret', 'snapshot': 'øyeblikksbilde', 'snapshots': 'øyeblikksbilder', 'stalled': 'stoppet opp', 'start': 'start', 'starting': 'starter',
   'stopped': 'stoppet', 'stream': 'strøm', 'template': 'mal', 'the file': 'filen', 'the workspace': 'arbeidsområdet',
   'the worktree is deleted from disk, with the files in it that git ignores. Its branch is kept if it has commits that are not merged.': 'arbeidstreet slettes fra disken, sammen med filene i det som git ignorerer. Grenen beholdes hvis den har commiter som ikke er flettet.',
-  'its commits are kept on the branch {name}.': 'commitene beholdes på grenen {name}.', 'they run only while Substrate is open': 'de kjører bare mens Substrate er åpent',
+  'its commits are kept on the branch {name}.': 'commitene beholdes på grenen {name}.', 'Open as Text': 'Åpne som tekst', 'they run only while Substrate is open': 'de kjører bare mens Substrate er åpent',
   'this workspace': 'dette arbeidsområdet', 'this workspace is not indexed (no gates)': 'dette arbeidsområdet er ikke indeksert (ingen kontroller)', 'to': 'til',
   'to its state before this turn?': 'til tilstanden før denne runden?', 'tokens': 'tokener', 'tokens saved': 'tokener spart', 'tokens saved by reusing slots': 'tokener spart ved å gjenbruke sloter',
   'tokens saved if the agent reuses the slot': 'tokener spart hvis agenten gjenbruker sloten', 'tool': 'verktøy', 'trailer line in the message.': 'trailer-linje i meldingen.',

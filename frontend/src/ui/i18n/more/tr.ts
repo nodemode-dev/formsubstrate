@@ -174,7 +174,7 @@ export const tr: Record<string, string> = {
   'slot': 'slot', 'slot has changed': 'slot değişti', 'snapshot': 'anlık görüntü', 'snapshots': 'anlık görüntü', 'stalled': 'takıldı', 'start': 'başlangıç', 'starting': 'başlatılıyor',
   'stopped': 'durduruldu', 'stream': 'akış', 'template': 'şablon', 'the file': 'dosya', 'the workspace': 'çalışma alanı',
   'the worktree is deleted from disk, with the files in it that git ignores. Its branch is kept if it has commits that are not merged.': 'worktree, içindeki git tarafından yok sayılan dosyalarla birlikte diskten silinir. Birleştirilmemiş commitleri varsa dalı korunur.',
-  'its commits are kept on the branch {name}.': 'commitleri {name} dalında korunuyor.', 'they run only while Substrate is open': 'yalnızca Substrate açıkken çalışırlar',
+  'its commits are kept on the branch {name}.': 'commitleri {name} dalında korunuyor.', 'Open as Text': 'Metin Olarak Aç', 'they run only while Substrate is open': 'yalnızca Substrate açıkken çalışırlar',
   'this workspace': 'bu çalışma alanı', 'this workspace is not indexed (no gates)': 'bu çalışma alanı dizinlenmedi (denetim yok)', 'to': '→',
   'to its state before this turn?': 'bu turdan önceki durumuna.', 'tokens': 'token', 'tokens saved': 'token tasarruf edildi', 'tokens saved by reusing slots': 'slotları yeniden kullanarak tasarruf edilen token',
   'tokens saved if the agent reuses the slot': 'ajan slotu yeniden kullanırsa tasarruf edilecek token', 'tool': 'araç', 'trailer line in the message.': 'trailer satırı iletide.',

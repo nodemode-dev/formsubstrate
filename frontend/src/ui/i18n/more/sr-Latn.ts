@@ -174,7 +174,7 @@ export const srLatn: Record<string, string> = {
   'slot': 'slot', 'slot has changed': 'slot je promenjen', 'snapshot': 'snimak stanja', 'snapshots': 'snimci stanja', 'stalled': 'zaglavljeno', 'start': 'početak', 'starting': 'pokretanje',
   'stopped': 'zaustavljeno', 'stream': 'tok', 'template': 'šablon', 'the file': 'datoteku', 'the workspace': 'radni prostor',
   'the worktree is deleted from disk, with the files in it that git ignores. Its branch is kept if it has commits that are not merged.': 'worktree se briše sa diska, zajedno sa datotekama u njemu koje git ignoriše. Njegova grana ostaje ako ima komitove koji nisu spojeni.',
-  'its commits are kept on the branch {name}.': 'njeni komitovi ostaju na grani {name}.', 'they run only while Substrate is open': 'rade samo dok je Substrate otvoren',
+  'its commits are kept on the branch {name}.': 'njeni komitovi ostaju na grani {name}.', 'Open as Text': 'Otvori kao tekst', 'they run only while Substrate is open': 'rade samo dok je Substrate otvoren',
   'this workspace': 'ovaj radni prostor', 'this workspace is not indexed (no gates)': 'ovaj radni prostor nije indeksiran (bez provera)', 'to': 'do',
   'to its state before this turn?': 'na stanje pre ovog kruga?', 'tokens': 'tokena', 'tokens saved': 'tokena ušteđeno', 'tokens saved by reusing slots': 'tokena ušteđeno ponovnom upotrebom slotova',
   'tokens saved if the agent reuses the slot': 'tokena se štedi ako agent ponovo upotrebi slot', 'tool': 'alat', 'trailer line in the message.': 'red trejlera u poruci.',

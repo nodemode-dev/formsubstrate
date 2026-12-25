@@ -174,7 +174,7 @@ export const ptBR: Record<string, string> = {
   'slot': 'slot', 'slot has changed': 'o slot mudou', 'snapshot': 'snapshot', 'snapshots': 'snapshots', 'stalled': 'travado', 'start': 'início', 'starting': 'iniciando',
   'stopped': 'parado', 'stream': 'stream', 'template': 'modelo', 'the file': 'o arquivo', 'the workspace': 'o espaço de trabalho',
   'the worktree is deleted from disk, with the files in it that git ignores. Its branch is kept if it has commits that are not merged.': 'a árvore de trabalho é excluída do disco, com os arquivos dela que o git ignora. O branch dela é mantido se tiver commits não mesclados.',
-  'its commits are kept on the branch {name}.': 'os commits dela são mantidos no branch {name}.', 'they run only while Substrate is open': 'só são executados enquanto o Substrate está aberto',
+  'its commits are kept on the branch {name}.': 'os commits dela são mantidos no branch {name}.', 'Open as Text': 'Abrir como texto', 'they run only while Substrate is open': 'só são executados enquanto o Substrate está aberto',
   'this workspace': 'este espaço de trabalho', 'this workspace is not indexed (no gates)': 'este espaço de trabalho não está indexado (sem verificações)', 'to': 'a',
   'to its state before this turn?': 'ao estado anterior a este turno?', 'tokens': 'tokens', 'tokens saved': 'tokens economizados', 'tokens saved by reusing slots': 'tokens economizados reutilizando slots',
   'tokens saved if the agent reuses the slot': 'tokens economizados se o agente reutilizar o slot', 'tool': 'ferramenta', 'trailer line in the message.': 'linha de trailer na mensagem.',

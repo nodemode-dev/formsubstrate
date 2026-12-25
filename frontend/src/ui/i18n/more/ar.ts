@@ -174,7 +174,7 @@ export const ar: Record<string, string> = {
   'slot': 'خانة', 'slot has changed': 'تغيّرت الخانة', 'snapshot': 'لقطة', 'snapshots': 'لقطات', 'stalled': 'متعثر', 'start': 'البداية', 'starting': 'جارٍ البدء',
   'stopped': 'متوقف', 'stream': 'بث', 'template': 'قالب', 'the file': 'الملف', 'the workspace': 'مساحة العمل',
   'the worktree is deleted from disk, with the files in it that git ignores. Its branch is kept if it has commits that are not merged.': 'سيتم حذف شجرة العمل من القرص مع ما فيها من ملفات يتجاهلها git. ويبقى فرعها إذا كانت فيه عمليات commit غير مدموجة.',
-  'its commits are kept on the branch {name}.': 'تبقى عمليات commit الخاصة بها على الفرع {name}.', 'they run only while Substrate is open': 'تعمل فقط ما دام Substrate مفتوحًا',
+  'its commits are kept on the branch {name}.': 'تبقى عمليات commit الخاصة بها على الفرع {name}.', 'Open as Text': 'فتح كنص', 'they run only while Substrate is open': 'تعمل فقط ما دام Substrate مفتوحًا',
   'this workspace': 'مساحة العمل هذه', 'this workspace is not indexed (no gates)': 'مساحة العمل هذه غير مفهرسة (بلا فحوص)', 'to': 'إلى',
   'to its state before this turn?': 'إلى حالته قبل هذا الدور؟', 'tokens': 'رموز', 'tokens saved': 'رموز تم توفيرها', 'tokens saved by reusing slots': 'رموز تم توفيرها بإعادة استخدام الخانات',
   'tokens saved if the agent reuses the slot': 'رموز يتم توفيرها إذا أعاد الوكيل استخدام الخانة', 'tool': 'أداة', 'trailer line in the message.': 'سطر ختامي في الرسالة.',

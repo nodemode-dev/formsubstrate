@@ -174,7 +174,7 @@ export const th: Record<string, string> = {
   'slot': 'สล็อต', 'slot has changed': 'สล็อตมีการเปลี่ยนแปลง', 'snapshot': 'สแนปช็อต', 'snapshots': 'สแนปช็อต', 'stalled': 'ค้าง', 'start': 'เริ่ม', 'starting': 'กำลังเริ่ม',
   'stopped': 'หยุดแล้ว', 'stream': 'สตรีม', 'template': 'เทมเพลต', 'the file': 'ไฟล์นี้', 'the workspace': 'เวิร์กสเปซ',
   'the worktree is deleted from disk, with the files in it that git ignores. Its branch is kept if it has commits that are not merged.': 'เวิร์กทรีจะถูกลบออกจากดิสก์ พร้อมไฟล์ในเวิร์กทรีที่ git ละเว้น สาขาของเวิร์กทรีจะยังคงอยู่หากมีคอมมิตที่ยังไม่ได้ผสาน',
-  'its commits are kept on the branch {name}.': 'คอมมิตของเซสชันนี้ยังคงอยู่ในสาขา {name}', 'they run only while Substrate is open': 'ทำงานเฉพาะขณะที่ Substrate เปิดอยู่',
+  'its commits are kept on the branch {name}.': 'คอมมิตของเซสชันนี้ยังคงอยู่ในสาขา {name}', 'Open as Text': 'เปิดเป็นข้อความ', 'they run only while Substrate is open': 'ทำงานเฉพาะขณะที่ Substrate เปิดอยู่',
   'this workspace': 'เวิร์กสเปซนี้', 'this workspace is not indexed (no gates)': 'เวิร์กสเปซนี้ยังไม่ได้สร้างดัชนี (ไม่มีด่านตรวจ)', 'to': 'ถึง',
   'to its state before this turn?': 'ให้กลับเป็นสถานะก่อนรอบนี้หรือไม่', 'tokens': 'โทเค็น', 'tokens saved': 'โทเค็นที่ประหยัดได้', 'tokens saved by reusing slots': 'โทเค็นที่ประหยัดได้จากการใช้สล็อตซ้ำ',
   'tokens saved if the agent reuses the slot': 'โทเค็นที่ประหยัดได้หากเอเจนต์ใช้สล็อตซ้ำ', 'tool': 'เครื่องมือ', 'trailer line in the message.': 'บรรทัดเทรลเลอร์ในข้อความ',

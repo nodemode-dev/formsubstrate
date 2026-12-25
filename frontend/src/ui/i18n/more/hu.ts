@@ -174,7 +174,7 @@ export const hu: Record<string, string> = {
   'slot': 'slot', 'slot has changed': 'a slot megváltozott', 'snapshot': 'pillanatkép', 'snapshots': 'pillanatkép', 'stalled': 'elakadt', 'start': 'kezdés', 'starting': 'indul',
   'stopped': 'leállítva', 'stream': 'stream', 'template': 'sablon', 'the file': 'a fájl', 'the workspace': 'a munkaterület',
   'the worktree is deleted from disk, with the files in it that git ignores. Its branch is kept if it has commits that are not merged.': 'a worktree törlődik a lemezről a benne lévő, git által figyelmen kívül hagyott fájlokkal együtt. Az ága megmarad, ha vannak rajta nem egyesített commitok.',
-  'its commits are kept on the branch {name}.': 'a commitjai megmaradnak ezen az ágon: {name}.', 'they run only while Substrate is open': 'csak akkor futnak, ha a Substrate meg van nyitva',
+  'its commits are kept on the branch {name}.': 'a commitjai megmaradnak ezen az ágon: {name}.', 'Open as Text': 'Megnyitás szövegként', 'they run only while Substrate is open': 'csak akkor futnak, ha a Substrate meg van nyitva',
   'this workspace': 'ez a munkaterület', 'this workspace is not indexed (no gates)': 'ez a munkaterület nincs indexelve (nincs ellenőrzés)', 'to': '→',
   'to its state before this turn?': 'a kör előtti állapotába.', 'tokens': 'token', 'tokens saved': 'token megtakarítva', 'tokens saved by reusing slots': 'token megtakarítva slotok újrahasználatával',
   'tokens saved if the agent reuses the slot': 'token takarítható meg, ha az ügynök újrahasználja a slotot', 'tool': 'eszköz', 'trailer line in the message.': 'trailersor az üzenetben.',

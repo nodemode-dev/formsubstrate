@@ -174,7 +174,7 @@ export const it: Record<string, string> = {
   'slot': 'slot', 'slot has changed': 'lo slot è cambiato', 'snapshot': 'snapshot', 'snapshots': 'snapshot', 'stalled': 'bloccato', 'start': 'inizio', 'starting': 'avvio in corso',
   'stopped': 'arrestato', 'stream': 'flusso', 'template': 'modello', 'the file': 'il file', 'the workspace': 'lo spazio di lavoro',
   'the worktree is deleted from disk, with the files in it that git ignores. Its branch is kept if it has commits that are not merged.': 'il worktree viene eliminato dal disco, insieme ai file che contiene e che git ignora. Il relativo ramo viene mantenuto se ha commit non sottoposti a merge.',
-  'its commits are kept on the branch {name}.': 'i suoi commit vengono mantenuti sul ramo {name}.', 'they run only while Substrate is open': 'vengono eseguiti solo mentre Substrate è aperto',
+  'its commits are kept on the branch {name}.': 'i suoi commit vengono mantenuti sul ramo {name}.', 'Open as Text': 'Apri come testo', 'they run only while Substrate is open': 'vengono eseguiti solo mentre Substrate è aperto',
   'this workspace': 'questo spazio di lavoro', 'this workspace is not indexed (no gates)': 'questo spazio di lavoro non è indicizzato (nessun controllo)', 'to': 'a',
   'to its state before this turn?': 'allo stato precedente a questo turno?', 'tokens': 'token', 'tokens saved': 'token risparmiati', 'tokens saved by reusing slots': 'token risparmiati riutilizzando gli slot',
   'tokens saved if the agent reuses the slot': 'token risparmiati se l’agente riutilizza lo slot', 'tool': 'strumento', 'trailer line in the message.': 'riga trailer nel messaggio.',

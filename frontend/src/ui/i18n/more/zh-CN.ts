@@ -174,7 +174,7 @@ export const zhCN: Record<string, string> = {
   'slot': '插槽', 'slot has changed': '插槽已更改', 'snapshot': '快照', 'snapshots': '快照', 'stalled': '已停滞', 'start': '开始', 'starting': '正在启动',
   'stopped': '已停止', 'stream': '流式', 'template': '模板', 'the file': '该文件', 'the workspace': '工作区',
   'the worktree is deleted from disk, with the files in it that git ignores. Its branch is kept if it has commits that are not merged.': '工作树将从磁盘中删除，包括其中被 git 忽略的文件。如果其分支有未合并的提交，则会保留该分支。',
-  'its commits are kept on the branch {name}.': '其提交保留在分支 {name} 上。', 'they run only while Substrate is open': '它们仅在 Substrate 打开时运行',
+  'its commits are kept on the branch {name}.': '其提交保留在分支 {name} 上。', 'Open as Text': '以文本方式打开', 'they run only while Substrate is open': '它们仅在 Substrate 打开时运行',
   'this workspace': '此工作区', 'this workspace is not indexed (no gates)': '此工作区未建立索引（无检查）', 'to': '到',
   'to its state before this turn?': '到此轮次之前的状态？', 'tokens': 'Token', 'tokens saved': 'Token 已节省', 'tokens saved by reusing slots': '通过复用插槽节省的 Token',
   'tokens saved if the agent reuses the slot': '如果智能体复用该插槽可节省的 Token', 'tool': '工具', 'trailer line in the message.': '行 trailer 位于消息中。',

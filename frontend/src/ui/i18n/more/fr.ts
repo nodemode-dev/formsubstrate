@@ -174,7 +174,7 @@ export const fr: Record<string, string> = {
   'slot': 'slot', 'slot has changed': 'le slot a changé', 'snapshot': 'instantané', 'snapshots': 'instantanés', 'stalled': 'bloqué', 'start': 'début', 'starting': 'démarrage',
   'stopped': 'arrêté', 'stream': 'flux', 'template': 'modèle', 'the file': 'le fichier', 'the workspace': 'l’espace de travail',
   'the worktree is deleted from disk, with the files in it that git ignores. Its branch is kept if it has commits that are not merged.': 'l’arbre de travail est supprimé du disque, avec les fichiers qu’il contient et que git ignore. Sa branche est conservée si elle a des commits non fusionnés.',
-  'its commits are kept on the branch {name}.': 'ses commits sont conservés sur la branche {name}.', 'they run only while Substrate is open': 'ils ne s’exécutent que tant que Substrate est ouvert',
+  'its commits are kept on the branch {name}.': 'ses commits sont conservés sur la branche {name}.', 'Open as Text': 'Ouvrir en texte', 'they run only while Substrate is open': 'ils ne s’exécutent que tant que Substrate est ouvert',
   'this workspace': 'cet espace de travail', 'this workspace is not indexed (no gates)': 'cet espace de travail n’est pas indexé (aucun contrôle)', 'to': 'à',
   'to its state before this turn?': 'dans son état d’avant ce tour ?', 'tokens': 'tokens', 'tokens saved': 'tokens économisés', 'tokens saved by reusing slots': 'tokens économisés en réutilisant des slots',
   'tokens saved if the agent reuses the slot': 'tokens économisés si l’agent réutilise le slot', 'tool': 'outil', 'trailer line in the message.': 'ligne de trailer dans le message.',

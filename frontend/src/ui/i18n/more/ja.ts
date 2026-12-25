@@ -174,7 +174,7 @@ export const ja: Record<string, string> = {
   'slot': 'スロット', 'slot has changed': 'スロットが変更されました', 'snapshot': 'スナップショット', 'snapshots': 'スナップショット', 'stalled': '停滞', 'start': '開始', 'starting': '開始中',
   'stopped': '停止', 'stream': 'ストリーム', 'template': 'テンプレート', 'the file': 'このファイル', 'the workspace': 'ワークスペース',
   'the worktree is deleted from disk, with the files in it that git ignores. Its branch is kept if it has commits that are not merged.': 'ワークツリーは、git が無視するファイルも含めてディスクから削除されます。マージされていないコミットがある場合、ブランチは保持されます。',
-  'its commits are kept on the branch {name}.': 'コミットはブランチ {name} に保持されています。', 'they run only while Substrate is open': 'Substrate が開いている間のみ実行されます',
+  'its commits are kept on the branch {name}.': 'コミットはブランチ {name} に保持されています。', 'Open as Text': 'テキストとして開く', 'they run only while Substrate is open': 'Substrate が開いている間のみ実行されます',
   'this workspace': 'このワークスペース', 'this workspace is not indexed (no gates)': 'このワークスペースはインデックス未作成です（チェックなし）', 'to': '～',
   'to its state before this turn?': 'をこのターンより前の状態に戻しますか?', 'tokens': 'トークン', 'tokens saved': 'トークンを節約', 'tokens saved by reusing slots': 'スロットの再利用で節約したトークン',
   'tokens saved if the agent reuses the slot': 'エージェントがスロットを再利用した場合に節約できるトークン', 'tool': 'ツール', 'trailer line in the message.': '行のトレーラーがメッセージにあります。',

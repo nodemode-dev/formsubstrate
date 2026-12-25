@@ -174,7 +174,7 @@ export const es: Record<string, string> = {
   'slot': 'slot', 'slot has changed': 'el slot ha cambiado', 'snapshot': 'instantánea', 'snapshots': 'instantáneas', 'stalled': 'estancado', 'start': 'inicio', 'starting': 'iniciando',
   'stopped': 'detenido', 'stream': 'transmisión', 'template': 'plantilla', 'the file': 'el archivo', 'the workspace': 'el espacio de trabajo',
   'the worktree is deleted from disk, with the files in it that git ignores. Its branch is kept if it has commits that are not merged.': 'el árbol de trabajo se elimina del disco, con los archivos que contiene y que git ignora. Su rama se conserva si tiene confirmaciones sin fusionar.',
-  'its commits are kept on the branch {name}.': 'sus confirmaciones se conservan en la rama {name}.', 'they run only while Substrate is open': 'solo se ejecutan mientras Substrate está abierto',
+  'its commits are kept on the branch {name}.': 'sus confirmaciones se conservan en la rama {name}.', 'Open as Text': 'Abrir como texto', 'they run only while Substrate is open': 'solo se ejecutan mientras Substrate está abierto',
   'this workspace': 'este espacio de trabajo', 'this workspace is not indexed (no gates)': 'este espacio de trabajo no está indexado (sin controles)', 'to': 'a',
   'to its state before this turn?': 'a su estado anterior a este turno.', 'tokens': 'tokens', 'tokens saved': 'tokens ahorrados', 'tokens saved by reusing slots': 'tokens ahorrados al reutilizar slots',
   'tokens saved if the agent reuses the slot': 'tokens ahorrados si el agente reutiliza el slot', 'tool': 'herramienta', 'trailer line in the message.': 'línea de trailer en el mensaje.',

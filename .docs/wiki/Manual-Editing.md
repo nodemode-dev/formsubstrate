@@ -22,7 +22,7 @@ TypeScript, JavaScript and Python servers are found on your computer. With a ser
 
 - **Find in Files** (Shift+Ctrl+F): plain text or regular expressions (with or without ripgrep). Type a replacement and Replace all to see every file with a checkbox and its diff before anything is written; `$1`, `${name}` and `$&` take matched groups. Files with unsaved changes are left out.
 - **Command palette** (Shift+Ctrl+P or Ctrl+K): type a command; `@` jumps to a symbol in the file (Alt+Ctrl+O), `#` finds a symbol in the workspace (Ctrl+T), `/` searches the text of every file.
-- **Previews:** Markdown, images, media and HTML open in a preview. Shift+Ctrl+V toggles the Markdown preview; View, Open Preview to the Side shows it beside the source.
+- **Previews:** Markdown, images, media and HTML open in a preview. An SVG opens as a picture; Open as Text in its tab opens the source. Shift+Ctrl+V toggles the Markdown preview; View, Open Preview to the Side shows it beside the source.
 - **File Graph** (Alt+Shift+G): how your files link to each other; filter by folder or type, click a node to open the file.
 
 ## Run and Debug

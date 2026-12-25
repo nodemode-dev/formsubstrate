@@ -174,7 +174,7 @@ export const da: Record<string, string> = {
   'slot': 'slot', 'slot has changed': 'slottet er ændret', 'snapshot': 'snapshot', 'snapshots': 'snapshots', 'stalled': 'gået i stå', 'start': 'start', 'starting': 'starter',
   'stopped': 'stoppet', 'stream': 'stream', 'template': 'skabelon', 'the file': 'filen', 'the workspace': 'arbejdsområdet',
   'the worktree is deleted from disk, with the files in it that git ignores. Its branch is kept if it has commits that are not merged.': 'worktree’et slettes fra disken sammen med de filer i det, som git ignorerer. Dets gren beholdes, hvis den har commits, der ikke er flettet.',
-  'its commits are kept on the branch {name}.': 'dens commits beholdes på grenen {name}.', 'they run only while Substrate is open': 'de kører kun, mens Substrate er åben',
+  'its commits are kept on the branch {name}.': 'dens commits beholdes på grenen {name}.', 'Open as Text': 'Åbn som tekst', 'they run only while Substrate is open': 'de kører kun, mens Substrate er åben',
   'this workspace': 'dette arbejdsområde', 'this workspace is not indexed (no gates)': 'dette arbejdsområde er ikke indekseret (ingen kontroller)', 'to': 'til',
   'to its state before this turn?': 'til tilstanden før denne tur?', 'tokens': 'tokens', 'tokens saved': 'tokens sparet', 'tokens saved by reusing slots': 'tokens sparet ved at genbruge slots',
   'tokens saved if the agent reuses the slot': 'tokens sparet, hvis agenten genbruger slottet', 'tool': 'værktøj', 'trailer line in the message.': 'trailerlinje i meddelelsen.',

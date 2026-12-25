@@ -68,6 +68,7 @@ import { installGraph } from './ui/graph/index';
 import { installStudio } from './ui/studio/index';
 import './extensions/studio';
 import { installPreview, type PreviewApi } from './ui/preview/index';
+import { isTextMedia } from './ui/preview/media';
 import { workspace as store } from './ui/workspace-store';
 
 const APP = 'Substrate';
@@ -182,11 +183,14 @@ export async function startApp(): Promise<void> {
   const empty = el<HTMLElement>(`<p class="cv-stage-empty cv-note">${t('Open a folder or a Form repository to begin')}</p>`);
   let editor: EditorHost | null = null;
   let preview: PreviewApi | null = null;
+  const openText = async (path: string, line?: number, col?: number): Promise<void> => {
+    if (!editor || !(await editor.open(path, line, col))) return;
+    store.openDoc({ id: path, path, name: path.split('/').pop() || path, modified: editor.isDirty(path) });
+  };
   const openInEditor = async (path: string, line?: number, col?: number): Promise<void> => {
     if (!editor) return;
-    if (preview?.openMedia(path)) return;
-    if (!(await editor.open(path, line, col))) return;
-    store.openDoc({ id: path, path, name: path.split('/').pop() || path, modified: editor.isDirty(path) });
+    if (!(line !== undefined && isTextMedia(path)) && preview?.openMedia(path)) return;
+    await openText(path, line, col);
   };
   const wb = new Workbench(stage, {
     store,
@@ -396,14 +400,14 @@ export async function startApp(): Promise<void> {
   editor.extensionsFor = lsp.extensionsFor;
   editor.onClosed = (path) => lsp.release(path);
   void import('./ui/ide-link').then(({ installIdeLink }) => installIdeLink({ store, commands, views, open: (p) => openInEditor(p), save: (p) => editor?.save(p) ?? Promise.resolve(false) })).catch((err: unknown) => console.warn('the Claude Code connection did not load', err));
-  preview = installPreview({ store, commands, views, area: wb.editorArea, editor, openFile: (p) => { void openInEditor(p); }, hint: (s) => status.setHint(s) });
+  preview = installPreview({ store, commands, views, area: wb.editorArea, editor, openFile: (p) => { void openInEditor(p); }, openText: (p) => { void openText(p); }, hint: (s) => status.setHint(s) });
   store.on('active', (id) => { if (id && !views.show(id)) editor?.show(id); });
   window.addEventListener(PATHS_CHANGED, (e) => {
     const { from } = (e as CustomEvent<PathsChanged>).detail;
     for (const d of [...store.docs]) {
       if (d.path !== from && !d.path.startsWith(`${from}/`)) continue;
       if (d.modified) { toast(`${d.name}: ${t('kept open with unsaved changes; saving writes it back under its old path.')}`, 'info'); continue; }
-      editor?.close(d.path);
+      if (d.id === d.path) editor?.close(d.path);
       store.closeDoc(d.id);
     }
   });

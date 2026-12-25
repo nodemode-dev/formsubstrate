@@ -174,7 +174,7 @@ export const ru: Record<string, string> = {
   'slot': 'слот', 'slot has changed': 'слот изменился', 'snapshot': 'снимок', 'snapshots': 'снимков', 'stalled': 'застопорилось', 'start': 'начало', 'starting': 'запуск',
   'stopped': 'остановлен', 'stream': 'поток', 'template': 'шаблон', 'the file': 'файл', 'the workspace': 'рабочая среда',
   'the worktree is deleted from disk, with the files in it that git ignores. Its branch is kept if it has commits that are not merged.': 'рабочее дерево будет удалено с диска вместе с файлами, которые git игнорирует. Его ветка сохранится, если в ней есть неслитые коммиты.',
-  'its commits are kept on the branch {name}.': 'её коммиты сохранены в ветке {name}.', 'they run only while Substrate is open': 'они работают, только пока Substrate открыт',
+  'its commits are kept on the branch {name}.': 'её коммиты сохранены в ветке {name}.', 'Open as Text': 'Открыть как текст', 'they run only while Substrate is open': 'они работают, только пока Substrate открыт',
   'this workspace': 'эта рабочая среда', 'this workspace is not indexed (no gates)': 'эта рабочая среда не проиндексирована (без проверок)', 'to': '–',
   'to its state before this turn?': 'до состояния перед этим ходом?', 'tokens': 'токенов', 'tokens saved': 'токенов сэкономлено', 'tokens saved by reusing slots': 'токенов сэкономлено за счёт повторного использования слотов',
   'tokens saved if the agent reuses the slot': 'токенов будет сэкономлено, если агент повторно использует слот', 'tool': 'инструмент', 'trailer line in the message.': 'строка трейлера в сообщении.',

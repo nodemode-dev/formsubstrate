@@ -174,7 +174,7 @@ export const de: Record<string, string> = {
   'slot': 'Slot', 'slot has changed': 'Slot hat sich geändert', 'snapshot': 'Snapshot', 'snapshots': 'Snapshots', 'stalled': 'festgefahren', 'start': 'Start', 'starting': 'wird gestartet',
   'stopped': 'beendet', 'stream': 'Stream', 'template': 'Vorlage', 'the file': 'die Datei', 'the workspace': 'der Arbeitsbereich',
   'the worktree is deleted from disk, with the files in it that git ignores. Its branch is kept if it has commits that are not merged.': 'der Worktree wird vom Datenträger gelöscht, samt den Dateien darin, die git ignoriert. Sein Branch bleibt erhalten, wenn er nicht gemergte Commits enthält.',
-  'its commits are kept on the branch {name}.': 'ihre Commits bleiben auf dem Branch {name} erhalten.', 'they run only while Substrate is open': 'sie laufen nur, solange Substrate geöffnet ist',
+  'its commits are kept on the branch {name}.': 'ihre Commits bleiben auf dem Branch {name} erhalten.', 'Open as Text': 'Als Text öffnen', 'they run only while Substrate is open': 'sie laufen nur, solange Substrate geöffnet ist',
   'this workspace': 'dieser Arbeitsbereich', 'this workspace is not indexed (no gates)': 'dieser Arbeitsbereich ist nicht indiziert (keine Prüfungen)', 'to': 'bis',
   'to its state before this turn?': 'auf den Stand vor dieser Runde?', 'tokens': 'Tokens', 'tokens saved': 'Tokens gespart', 'tokens saved by reusing slots': 'durch Wiederverwendung von Slots gesparte Tokens',
   'tokens saved if the agent reuses the slot': 'gesparte Tokens, wenn der Agent den Slot wiederverwendet', 'tool': 'Werkzeug', 'trailer line in the message.': 'Trailer-Zeile in der Nachricht.',

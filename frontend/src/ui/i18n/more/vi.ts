@@ -174,7 +174,7 @@ export const vi: Record<string, string> = {
   'slot': 'slot', 'slot has changed': 'slot đã thay đổi', 'snapshot': 'bản chụp nhanh', 'snapshots': 'bản chụp nhanh', 'stalled': 'bị đình trệ', 'start': 'bắt đầu', 'starting': 'đang khởi động',
   'stopped': 'đã dừng', 'stream': 'luồng', 'template': 'mẫu', 'the file': 'tệp này', 'the workspace': 'không gian làm việc',
   'the worktree is deleted from disk, with the files in it that git ignores. Its branch is kept if it has commits that are not merged.': 'worktree sẽ bị xóa khỏi đĩa, cùng các tệp trong đó mà git bỏ qua. Nhánh của nó được giữ lại nếu có commit chưa hợp nhất.',
-  'its commits are kept on the branch {name}.': 'các commit của phiên được giữ trên nhánh {name}.', 'they run only while Substrate is open': 'chúng chỉ chạy khi Substrate đang mở',
+  'its commits are kept on the branch {name}.': 'các commit của phiên được giữ trên nhánh {name}.', 'Open as Text': 'Mở dưới dạng văn bản', 'they run only while Substrate is open': 'chúng chỉ chạy khi Substrate đang mở',
   'this workspace': 'không gian làm việc này', 'this workspace is not indexed (no gates)': 'không gian làm việc này chưa được lập chỉ mục (không có cổng kiểm tra)', 'to': 'đến',
   'to its state before this turn?': 'về trạng thái trước lượt này?', 'tokens': 'token', 'tokens saved': 'token đã tiết kiệm', 'tokens saved by reusing slots': 'token đã tiết kiệm nhờ dùng lại slot',
   'tokens saved if the agent reuses the slot': 'token tiết kiệm được nếu tác nhân dùng lại slot', 'tool': 'công cụ', 'trailer line in the message.': 'dòng trailer trong thông điệp.',

@@ -174,7 +174,7 @@ export const uk: Record<string, string> = {
   'slot': 'слот', 'slot has changed': 'слот змінився', 'snapshot': 'знімок', 'snapshots': 'знімків', 'stalled': 'зупинилося', 'start': 'початок', 'starting': 'запуск',
   'stopped': 'зупинено', 'stream': 'потік', 'template': 'шаблон', 'the file': 'файл', 'the workspace': 'робоче середовище',
   'the worktree is deleted from disk, with the files in it that git ignores. Its branch is kept if it has commits that are not merged.': 'worktree буде видалено з диска разом із файлами, які git ігнорує. Його гілка залишиться, якщо в ній є незлиті коміти.',
-  'its commits are kept on the branch {name}.': 'її коміти збережено в гілці {name}.', 'they run only while Substrate is open': 'вони працюють, лише поки Substrate відкрито',
+  'its commits are kept on the branch {name}.': 'її коміти збережено в гілці {name}.', 'Open as Text': 'Відкрити як текст', 'they run only while Substrate is open': 'вони працюють, лише поки Substrate відкрито',
   'this workspace': 'це робоче середовище', 'this workspace is not indexed (no gates)': 'це робоче середовище не проіндексовано (без перевірок)', 'to': 'до',
   'to its state before this turn?': 'до стану перед цим ходом?', 'tokens': 'токенів', 'tokens saved': 'токенів заощаджено', 'tokens saved by reusing slots': 'токенів заощаджено завдяки повторному використанню слотів',
   'tokens saved if the agent reuses the slot': 'токенів буде заощаджено, якщо агент повторно використає слот', 'tool': 'інструмент', 'trailer line in the message.': 'рядок трейлера в повідомленні.',

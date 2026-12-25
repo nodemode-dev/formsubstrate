@@ -20,6 +20,8 @@ export function mediaKindOf(path: string): MediaKind | null {
   return dot > 0 ? BY_EXT.get(name.slice(dot + 1).toLowerCase()) ?? null : null;
 }
 
+export const isTextMedia = (path: string): boolean => path.toLowerCase().endsWith('.svg');
+
 export function mediaUrl(path: string, version?: number): string {
   const v = version === undefined ? '' : `&v=${encodeURIComponent(String(version))}`;
   return `/api/media/raw?path=${encodeURIComponent(path)}${v}`;

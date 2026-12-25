@@ -46,7 +46,7 @@ export class MediaTab implements ViewDoc {
   private bytes = 0;
   private readonly watch: MutationObserver;
 
-  constructor(private readonly path: string, private readonly kind: MediaKind) {
+  constructor(private readonly path: string, private readonly kind: MediaKind, openText?: () => void) {
     setText(q(this.root, '.cv-media-file'), path);
     setText(q(this.root, '.cv-media-fit-t'), t('Fit'));
     setText(q(this.root, '.cv-media-actual-t'), t('100%'));
@@ -57,6 +57,12 @@ export class MediaTab implements ViewDoc {
     setText(this.size, DASH);
     setText(this.type, kind);
     setClass(this.fitSeg, 'is-off', kind !== 'image');
+    if (openText) {
+      const seg = el<HTMLElement>(`<div class="cv-seg"><button class="cv-seg-btn cv-media-text" type="button">${icon('code', 14)}<span></span></button></div>`);
+      setText(q(seg, 'span'), t('Open as Text'));
+      q(seg, '.cv-media-text').addEventListener('click', openText);
+      this.fitSeg.before(seg);
+    }
     this.build();
     this.stage.append(this.msg);
     this.paintFit();

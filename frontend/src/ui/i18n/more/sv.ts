@@ -174,7 +174,7 @@ export const sv: Record<string, string> = {
   'slot': 'slot', 'slot has changed': 'sloten har ändrats', 'snapshot': 'ögonblicksbild', 'snapshots': 'ögonblicksbilder', 'stalled': 'har fastnat', 'start': 'start', 'starting': 'startar',
   'stopped': 'stoppad', 'stream': 'ström', 'template': 'mall', 'the file': 'filen', 'the workspace': 'arbetsytan',
   'the worktree is deleted from disk, with the files in it that git ignores. Its branch is kept if it has commits that are not merged.': 'worktree tas bort från disken, tillsammans med de filer i den som git ignorerar. Dess gren behålls om den har commits som inte är sammanslagna.',
-  'its commits are kept on the branch {name}.': 'dess commits behålls på grenen {name}.', 'they run only while Substrate is open': 'de körs bara medan Substrate är öppet',
+  'its commits are kept on the branch {name}.': 'dess commits behålls på grenen {name}.', 'Open as Text': 'Öppna som text', 'they run only while Substrate is open': 'de körs bara medan Substrate är öppet',
   'this workspace': 'den här arbetsytan', 'this workspace is not indexed (no gates)': 'den här arbetsytan är inte indexerad (inga kontroller)', 'to': 'till',
   'to its state before this turn?': 'till tillståndet före den här omgången?', 'tokens': 'tokens', 'tokens saved': 'tokens sparade', 'tokens saved by reusing slots': 'tokens sparade genom att återanvända slots',
   'tokens saved if the agent reuses the slot': 'tokens som sparas om agenten återanvänder sloten', 'tool': 'verktyg', 'trailer line in the message.': 'trailerrad i meddelandet.',

@@ -174,7 +174,7 @@ export const ko: Record<string, string> = {
   'slot': '슬롯', 'slot has changed': '슬롯이 변경됨', 'snapshot': '스냅샷', 'snapshots': '스냅샷', 'stalled': '정체됨', 'start': '시작', 'starting': '시작하는 중',
   'stopped': '중지됨', 'stream': '스트림', 'template': '템플릿', 'the file': '파일', 'the workspace': '작업 영역',
   'the worktree is deleted from disk, with the files in it that git ignores. Its branch is kept if it has commits that are not merged.': '워크트리가 git이 무시하는 파일과 함께 디스크에서 삭제됩니다. 병합되지 않은 커밋이 있으면 브랜치는 유지됩니다.',
-  'its commits are kept on the branch {name}.': '커밋은 브랜치 {name}에 유지됩니다.', 'they run only while Substrate is open': 'Substrate가 열려 있는 동안에만 실행됩니다',
+  'its commits are kept on the branch {name}.': '커밋은 브랜치 {name}에 유지됩니다.', 'Open as Text': '텍스트로 열기', 'they run only while Substrate is open': 'Substrate가 열려 있는 동안에만 실행됩니다',
   'this workspace': '이 작업 영역', 'this workspace is not indexed (no gates)': '이 작업 영역은 인덱싱되지 않았습니다(검사 없음)', 'to': '~',
   'to its state before this turn?': '을(를) 이 턴 이전 상태로 되돌릴까요?', 'tokens': '토큰', 'tokens saved': '토큰 절약', 'tokens saved by reusing slots': '슬롯 재사용으로 절약한 토큰',
   'tokens saved if the agent reuses the slot': '에이전트가 슬롯을 재사용하면 절약되는 토큰', 'tool': '도구', 'trailer line in the message.': '개의 트레일러 줄이 메시지에 있습니다.',
