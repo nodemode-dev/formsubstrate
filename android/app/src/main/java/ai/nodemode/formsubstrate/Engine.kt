@@ -11,6 +11,7 @@ class Engine(private val context: Context) {
     data class Address(val origin: String, val key: String)
 
     private val worker = Executors.newSingleThreadExecutor { task -> Thread(task, "formsubstrate-python").apply { isDaemon = true } }
+    private val waiter = Executors.newSingleThreadExecutor { task -> Thread(task, "formsubstrate-engine-watch").apply { isDaemon = true } }
     private val main = Handler(Looper.getMainLooper())
     private val waiting = mutableListOf<(Result<Address>) -> Unit>()
     private var outcome: Result<Address>? = null
@@ -36,18 +37,25 @@ class Engine(private val context: Context) {
                 }
             }
             result.onSuccess { EngineProvider.publish(it.origin, it.key, "/mcp") }.onFailure { EngineProvider.clear() }
-            if (result.isSuccess) worker.execute {
-                runCatching { Python.getInstance().getModule("formsubstrate_android").callAttr("wait") }
-                EngineProvider.clear()
-                main.post { if (outcome?.isSuccess == true) outcome = null }
-            }
             main.post {
-                outcome = result
+                outcome = result.takeIf { it.isSuccess }
                 starting = false
                 val calls = waiting.toList()
                 waiting.clear()
                 calls.forEach { it(result) }
             }
+            if (result.isSuccess) waiter.execute {
+                runCatching { Python.getInstance().getModule("formsubstrate_android").callAttr("wait") }
+                EngineProvider.clear()
+                main.post { outcome = null }
+            }
+        }
+    }
+
+    fun windowScript(done: (String) -> Unit) {
+        worker.execute {
+            val script = runCatching { Python.getInstance().getModule("formsubstrate_android").callAttr("window_script").toString() }.getOrDefault("")
+            main.post { done(script) }
         }
     }
 }
