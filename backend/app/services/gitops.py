@@ -30,7 +30,7 @@ OUT_MAX = 4000
 EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 SESSION_RE = re.compile(r"^[a-z0-9]{16}$")
 REMOTE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
-BRANCH_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9._/-]*$")
+BRANCH_RE = re.compile(r"^(?!@\Z)[^-+:?*\[\\^~\x00-\x20\x7f-\x9f][^:?*\[\\^~\x00-\x20\x7f-\x9f]*\Z")
 CONTROL_RE = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]")
 LINE_TRAILER_RE = re.compile(r"^\s*(Co-Authored-By\s*:|Claude-Session\s*:|Signed-off-by:\s*Claude\b)", re.IGNORECASE)
 HUNK_RE = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(.*)$")
@@ -1339,12 +1339,7 @@ async def _remote_and_branch(t: Target, remote: object, branch: object) -> tuple
     remote = str(remote or "origin")
     if not REMOTE_RE.match(remote):
         raise Refused(400, "bad remote name")
-    name = str(branch).strip() if branch else await _current_branch(t)
-    if not BRANCH_RE.match(name):
-        raise Refused(400, "bad branch name")
-    code, _, _ = await run(t.root, ["check-ref-format", "--branch", name])
-    if code != 0:
-        raise Refused(400, "bad branch name")
+    name = await _ref_name(t, branch or await _current_branch(t), "branch")
     code, remotes, _ = await run(t.root, ["remote"])
     if code != 0 or remote not in remotes.split():
         raise Refused(400, f"{remote} is not a remote of this repository")
