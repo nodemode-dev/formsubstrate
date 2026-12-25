@@ -450,6 +450,13 @@ async def mkdir(request: Request) -> dict:
     return {"path": rel}
 
 
+def _other_spelling(src: str, dst: str) -> bool:
+    try:
+        return os.path.samestat(os.lstat(src), os.lstat(dst)) and os.path.basename(dst) not in os.listdir(os.path.dirname(dst))
+    except OSError:
+        return False
+
+
 @router.post("/workspace/rename", dependencies=OWNER)
 async def rename(request: Request) -> dict:
     body = await _json(request)
@@ -459,7 +466,7 @@ async def rename(request: Request) -> dict:
         raise HTTPException(status_code=400, detail="paths required")
     if not os.path.lexists(src):
         raise HTTPException(status_code=404, detail="not found")
-    if os.path.lexists(dst):
+    if os.path.lexists(dst) and not _other_spelling(src, dst):
         raise HTTPException(status_code=409, detail="already exists")
     if not os.path.isdir(os.path.dirname(dst)):
         raise HTTPException(status_code=404, detail="parent folder does not exist")
