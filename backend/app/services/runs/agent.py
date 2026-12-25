@@ -1,4 +1,5 @@
 import asyncio
+import contextlib
 import json
 import os
 from typing import Awaitable, Callable
@@ -176,9 +177,13 @@ async def _talk(proc, task: str, context: str, cfg: dict, timeout: float, emit: 
         proc.kill()
         await proc.wait()
         raise AgentError(f"the model run timed out after {int(timeout)}s")
-    except asyncio.CancelledError:
-        proc.kill()
+    except BaseException as err:
+        if proc.returncode is None:
+            with contextlib.suppress(ProcessLookupError):
+                proc.kill()
         await proc.wait()
+        if isinstance(err, ValueError):
+            raise AgentError(f"the answer of Claude Code could not be read, and it was stopped: {err}"[:400])
         raise
     finally:
         procs.discard(proc)

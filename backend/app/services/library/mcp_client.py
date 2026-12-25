@@ -22,6 +22,7 @@ FILE = "mcp-servers.json"
 ENV_ALLOW = frozenset({"PATH", "HOME", "LANG", "TMPDIR", "USER", "SHELL", "TERM", "SYSTEMROOT", "USERPROFILE", "APPDATA", "TEMP", "TMP",
                        "PATHEXT", "LOCALAPPDATA", "PROGRAMDATA", "PROGRAMFILES", "PROGRAMFILES(X86)", "SYSTEMDRIVE", "COMSPEC", "WINDIR"})
 RESULT_MAX = 20000
+LINE_LIMIT = 8 * 1024 * 1024
 DETAIL_MAX = 300
 
 
@@ -104,7 +105,7 @@ class _StdioSession:
         env = {k: v for k, v in os.environ.items() if (k in ENV_ALLOW or k.startswith("LC_") or k in self.env_names) and not k.startswith("FORMSUBSTRATE_")}
         argv = stdio_argv(self.command, env)
         cwd = ws.current() or os.path.expanduser("~")
-        self.proc = await asyncio.create_subprocess_exec(*argv, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL, env=env, cwd=cwd)
+        self.proc = await asyncio.create_subprocess_exec(*argv, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL, env=env, cwd=cwd, limit=LINE_LIMIT)
 
     async def stop(self) -> None:
         if self.proc and self.proc.returncode is None:

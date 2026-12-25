@@ -70,3 +70,11 @@ A provider that is not configured (no key for a hosted preset) now answers `ok: 
 - logged: v0.27.0 · 2026-12-11
 
 A Claude Code turn read standard output to its end and only then read standard error. A turn that wrote more than a pipe holds to standard error (a long warning or a stack trace) blocked there while its output was still being waited for, and ended as a timeout after `CLAUDE_TURN_TIMEOUT` instead of with its error. Standard error is now read in a task started beside the output loop, and its text is what an exit with no answer reports. A turn that times out is killed and now waited for, so it leaves no zombie process behind, and the standard error read is cancelled.
+
+### backend/app/services/cogentics/turns.py · CLAUDE_LINE_LIMIT, _claude_turn, _end_claude; runs/agent.py · _talk; library/mcp_client.py · LINE_LIMIT
+
+- refers-to: backend/app/services/cogentics/model.py :: CLAUDE_LINE_LIMIT; backend/app/services/cogentics/turns.py :: _claude_turn, _end_claude, _claude_io; backend/app/services/runs/agent.py :: LINE_LIMIT, _talk; backend/app/services/library/mcp_client.py :: LINE_LIMIT, _StdioSession.start
+- kind: warning-context
+- logged: v0.31.1 · 2026-12-25
+
+`stream-json` puts a whole tool result on one line, and asyncio's reader refuses a line over 64 KiB unless it is started with `limit`. The refusal is a `ValueError`, which nothing caught: the message stayed "running", Claude Code went on unseen and the group round waited for good. The process now gets 8 MiB a line, as graph runs had, and any other failure while its answer is read kills it and closes the message with the reason. A cancelled turn (the engine is closing) kills it too. A graph run now also kills its process when a line is over the limit; before, only a timeout and a cancel did. A stdio MCP server's answer had the same 64 KiB limit.

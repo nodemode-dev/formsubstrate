@@ -1,4 +1,5 @@
 import asyncio
+import contextlib
 import json
 import os
 import time
@@ -9,7 +10,7 @@ from app.core import binres
 from app.services.agent_lookup import CommandLineRefused
 from app.services.cogentics import agent as agent_mod
 from app.services.cogentics import checkpoints
-from app.services.cogentics.model import ACK, CLAUDE_TURN_TIMEOUT, Channel, Member, parse_body
+from app.services.cogentics.model import ACK, CLAUDE_LINE_LIMIT, CLAUDE_TURN_TIMEOUT, Channel, Member, parse_body
 from app.services.cogentics.paths import root as ws_root, valid_ref
 
 
@@ -141,7 +142,7 @@ class TurnsMixin:
         try:
             proc = await asyncio.create_subprocess_exec(
                 *cmd, cwd=str(ws_root()), env=env, stdin=asyncio.subprocess.PIPE,
-                stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
+                stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE, limit=CLAUDE_LINE_LIMIT)
         except OSError as err:
             binres.drop_note(note)
             self._finalize_run(ch, run, "", error=f"Claude Code did not start: {err}")
@@ -149,8 +150,20 @@ class TurnsMixin:
             return
         try:
             await self._claude_io(ch, m, run, proc, payload)
+        except BaseException as err:
+            await self._end_claude(proc)
+            if not isinstance(err, Exception) or run["status"] != "running":
+                raise
+            self._finalize_run(ch, run, "", error=f"the answer of Claude Code could not be read, and it was stopped: {err}")
+            self._system(ch, f"@{m.handle} turn was stopped: the answer of Claude Code could not be read: {err}")
         finally:
             binres.drop_note(note)
+
+    async def _end_claude(self, proc: Any) -> None:
+        if proc.returncode is None:
+            with contextlib.suppress(ProcessLookupError):
+                proc.kill()
+        await proc.wait()
 
     async def _claude_io(self, ch: Channel, m: Member, run: dict, proc: Any, payload: str) -> None:
         try:
@@ -175,11 +188,12 @@ class TurnsMixin:
                 if isinstance(ev, dict):
                     self._claude_event(ch, run, ev, state)
             await asyncio.wait_for(proc.wait(), timeout=30)
-        except asyncio.TimeoutError:
-            proc.kill()
-            await proc.wait()
+        except BaseException as err:
             if errors is not None:
                 errors.cancel()
+            if not isinstance(err, asyncio.TimeoutError):
+                raise
+            await self._end_claude(proc)
             self._finalize_run(ch, run, "", error=f"timeout after {CLAUDE_TURN_TIMEOUT}s, killed")
             self._system(ch, f"@{m.handle} turn timed out after {CLAUDE_TURN_TIMEOUT}s and was killed")
             return
