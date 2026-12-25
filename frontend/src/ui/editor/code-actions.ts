@@ -1,5 +1,5 @@
 import { RangeSet, StateEffect, StateField, type Extension } from '@codemirror/state';
-import { EditorView, GutterMarker, ViewPlugin, gutter, tooltips, type ViewUpdate } from '@codemirror/view';
+import { EditorView, GutterMarker, ViewPlugin, getDialog, gutter, showDialog, tooltips, type ViewUpdate } from '@codemirror/view';
 import { forEachDiagnostic, type Diagnostic } from '@codemirror/lint';
 import { LSPPlugin } from '@codemirror/lsp-client';
 import { Commands } from '../commands';
@@ -235,6 +235,29 @@ async function runFirst(view: EditorView, kind: string): Promise<void> {
 export const quickFix = (view: EditorView): boolean => { void ask(view, undefined); return true; };
 export const sourceActions = (view: EditorView): boolean => { void ask(view, ['source']); return true; };
 export const organizeImports = (view: EditorView): boolean => { void runFirst(view, 'source.organizeImports'); return true; };
+
+const RENAME_PANEL = 'cm-lsp-rename-panel';
+
+export const renameSymbol = (view: EditorView): boolean => {
+  const here = (): { from: number; to: number } | null => view.state.wordAt(view.state.selection.main.head);
+  const word = here();
+  if (!word || !lsp.canRename(view)) return false;
+  const old = view.state.sliceDoc(word.from, word.to);
+  const shown = getDialog(view, RENAME_PANEL)?.dom.querySelector<HTMLInputElement>('[name=name]');
+  if (shown) {
+    shown.value = old;
+    shown.select();
+    return true;
+  }
+  const { close, result } = showDialog(view, { label: view.state.phrase('New name'), input: { name: 'name', value: old }, focus: true, submitLabel: view.state.phrase('rename'), class: RENAME_PANEL });
+  void result.then((form) => {
+    view.dispatch({ effects: close });
+    view.focus();
+    const target = here(), field = form?.elements.namedItem('name');
+    if (target && field instanceof HTMLInputElement) void lsp.renameSymbol(view, target, field.value.trim());
+  });
+  return true;
+};
 
 let appCommands: Commands | null = null;
 let contextMenu: PopupMenu | null = null;

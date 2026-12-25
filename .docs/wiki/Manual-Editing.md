@@ -12,7 +12,7 @@ Part of the [[User-Manual]]. On macOS read Ctrl as Cmd and Alt as Option.
 
 ## Language features
 
-TypeScript, JavaScript and Python servers are found on your computer. With a server you get hover, completion, diagnostics, Go to Definition (F12), Find All References (Shift+F12), Rename Symbol (F2) and Format Document (Shift+Alt+F). Go, Show Outline and Show Problems open those lists.
+TypeScript, JavaScript and Python servers are found on your computer. With a server you get hover, completion, diagnostics, Go to Definition (F12), Find All References (Shift+F12), Rename Symbol (F2) and Format Document (Shift+Alt+F). Go, Show Outline and Show Problems open those lists. Rename Symbol changes every file that uses the symbol; it asks before it writes files that are not open, because undo does not take those back.
 
 **Quick fixes.** A light bulb in the gutter, Ctrl+., or right-click, Quick Fix... lists the server's fixes; Source Action... and Organize Imports (Alt+Shift+O) appear when offered. A fix is one undo in each open file; a fix that changes files you do not have open writes them on disk.
 
