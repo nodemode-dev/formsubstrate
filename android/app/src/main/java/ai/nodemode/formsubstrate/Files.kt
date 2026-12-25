@@ -41,7 +41,7 @@ object Files {
 
     private fun within(context: Context, path: String): File? {
         val file = runCatching { File(path).canonicalFile }.getOrNull() ?: return null
-        return file.takeIf { listOf(home(context), outbox(context)).any { root -> it.path.startsWith(root.path + File.separator) } }
+        return file.takeIf { it.path == home(context).path || listOf(home(context), outbox(context)).any { root -> it.path.startsWith(root.path + File.separator) } }
     }
 
     fun inside(context: Context, path: String): File? = within(context, path)?.takeIf { it.isFile }
