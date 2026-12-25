@@ -178,6 +178,12 @@ def _entry(session_id: str) -> dict:
     return item
 
 
+def running(item: dict) -> bool:
+    if item.get("state") == "needs-input" and item.get("kind") != RUN_KIND:
+        return bool(item.get("terminalId"))
+    return item.get("state") in LIVE_STATES
+
+
 def _publish(event: str, payload: dict) -> None:
     for queue in list(_subscribers):
         queue.put_nowait((event, payload))
@@ -766,6 +772,9 @@ def _finish_exit(session_id: str, terminal_id: str, code: object) -> None:
         if stream["result"]:
             if item["state"] == "working":
                 _set_state(item, "done")
+            else:
+                item["terminalId"] = None
+                _changed(item)
             return
         tail = stream["tail"].strip()
         if code == 0:
@@ -961,7 +970,7 @@ async def send_feedback(session_id: str, text: str) -> str:
             return "terminal"
         except Exception:
             return "stored"
-    if item["mode"] == "headless" and item["state"] not in LIVE_STATES and item.get("claudeSessionId") and os.path.isdir(item["worktree"]):
+    if item["mode"] == "headless" and not running(item) and item.get("claudeSessionId") and os.path.isdir(item["worktree"]):
         before = item["state"]
         item["state"] = "working"
         try:
@@ -1012,12 +1021,17 @@ async def stop(session_id: str) -> dict:
 
 async def resume(session_id: str) -> dict:
     item = _entry(session_id)
-    if item["state"] in LIVE_STATES:
+    if running(item):
         raise Refused(409, "the session is already running")
     if not os.path.isdir(item["worktree"]):
         raise Refused(409, "the worktree of this session no longer exists")
     _discover_claude_session(item)
+    if item["mode"] == "headless":
+        item["made"] = "headless"
     args = ["--resume", item["claudeSessionId"]] if item.get("claudeSessionId") else ["--continue"]
+    mode = agent_programs.kept_mode(item)
+    if mode:
+        args += ["--permission-mode", mode]
     before = item["state"]
     item["state"] = "working"
     try:
@@ -1119,7 +1133,7 @@ async def reconcile() -> None:
     from app.services.runs import worktree
 
     worktree.start_sweeper()
-    live = [item for item in _sessions.values() if item["state"] in LIVE_STATES]
+    live = [item for item in _sessions.values() if running(item)]
     if not live:
         return
     known: dict[str, dict] = {}

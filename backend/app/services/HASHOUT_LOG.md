@@ -1187,3 +1187,13 @@ Looking at a diff or the log starts no fetch of objects that the repository lack
 - logged: v0.31.1 · 2026-12-25
 
 `git worktree add` had the 60 seconds of a status call, so a checkout that takes longer never succeeded, and killing git alone left its checkout programs running. Adding and removing a worktree now has 15 minutes. `_run` starts every command in a group of its own and ends it with SIGTERM first: git then removes its half-made worktree and lock files itself, which SIGKILL prevents. Whatever fails after the add began, a cancel included, goes through `_undo_worktree`: `remove` takes `--force` twice because a worktree in the making is locked, the folder is deleted if git no longer knows it, and the branch goes with `-D`. That is only safe because the branch and folder are checked to be new before the add; keep that check first.
+
+### backend/app/services/sessions.py · running, _finish_exit, resume; agent_programs.py · kept_mode, interactive_argv; gitops.py · _running
+
+- refers-to: backend/app/services/sessions.py :: running, _finish_exit, _on_exit, send_feedback, resume, reconcile; backend/app/services/agent_programs.py :: kept_mode, interactive_argv; backend/app/services/gitops.py :: _running, _not_live, rewind
+- kind: rationale
+- logged: v0.31.1 · 2026-12-25
+
+A headless run that ends with denied permissions stays in `needs-input`, which counted as live, so a comment was only stored and resume, rewind and stash were refused although no process was left. Its exit now clears `terminalId`, and `running()` is the one test for a live session: `working`, or `needs-input` with a terminal. A graph run's item has no terminal of its own, so for it the state alone decides. Use `running()`, not the state, wherever a process matters.
+
+`made: headless` is set on the record when a headless session is resumed, because its `mode` then becomes interactive. `kept_mode` gives such a session the permission mode it was made with: `--permission-mode` for Claude Code and the words `headless_argv` uses for the others (`--sandbox` is a global option of Codex and goes before `resume`; `--mode` is a global option of Cursor and a mode option of Antigravity, on the pages named above). A session made interactive stores a mode too, but nobody chose it, so it is not passed on.

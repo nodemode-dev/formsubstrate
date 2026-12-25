@@ -120,3 +120,11 @@ New filled rounded square for the Stop action. The Sessions rail icon is the exi
 - logged: v0.25.0 · 2026-11-22
 
 A row's mode text is prefixed with the program's name when it is not Claude Code ("Codex interactive"); the name is a product name and is not translated. The command label "New Claude Code Session" was left as it is, because its key is in the language tables.
+
+### frontend/src/extensions/sessions/index.ts · the resume action, dialog.show
+
+- refers-to: frontend/src/extensions/sessions/index.ts :: SessionsPanel.update, setup; backend/app/services/sessions.py :: running, resume
+- kind: rationale
+- logged: v0.31.1 · 2026-12-25
+
+Resume was offered only with a conversation id, which is never looked up for an interactive session of Codex, Cursor, Antigravity or Grok, although the engine resumes those with "the last conversation in this folder". It now shows for every interactive session that has ended; a headless one still needs its id. A session in needs-input without a terminal has no process any more and can be resumed as well; Stop stays beside it to set it aside. The New Session dialog opens with an empty base, so the placeholder "HEAD (the current commit)" holds: the branch in the store is only read when Source Control is shown and was wrong after a `git switch` in a terminal.

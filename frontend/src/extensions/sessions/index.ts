@@ -178,10 +178,11 @@ class SessionsPanel {
     setText(q(n, '.cv-ss-last'), last);
     setTitle(q(n, '.cv-ss-last'), last);
     const live = LIVE.has(s.state);
+    const ended = !live || (s.state === 'needs-input' && s.terminalId === null);
     const shown: Record<string, boolean> = {
       open: s.terminalId !== null && live && terminalHook !== null,
       review: true,
-      resume: !live && s.claudeSessionId !== null,
+      resume: ended && (s.claudeSessionId !== null || s.mode === 'interactive'),
       stop: live,
       remove: !live,
     };
@@ -352,13 +353,13 @@ register({
       id: 'sessions',
       title: 'Sessions',
       icon: 'agent',
-      render: (host) => { panel = new SessionsPanel(host, shell, () => dialog.show(ctx.store.workspace?.branch ?? '')); },
+      render: (host) => { panel = new SessionsPanel(host, shell, () => dialog.show()); },
     });
     const skills: { panel: SkillsPanel | null } = { panel: null };
     shell.sidebarSection({ id: 'skills', title: 'Skills', icon: 'pfPlugins', render: (host) => { skills.panel = new SkillsPanel(host); } });
 
     ctx.commands.add(
-      { id: 'agent-new', label: 'New Claude Code Session', keys: ['Shift+Mod+A'], enabled: () => !!ctx.store.workspace, run: () => dialog.show(ctx.store.workspace?.branch ?? '') },
+      { id: 'agent-new', label: 'New Claude Code Session', keys: ['Shift+Mod+A'], enabled: () => !!ctx.store.workspace, run: () => dialog.show() },
       { id: 'agent-sessions', label: 'Agent Sessions', run: () => section?.reveal() },
     );
 

@@ -43,7 +43,6 @@ MARKER_RE = re.compile(rb"^(?:<{7}|>{7})(?:[ \t]|\r?$)", re.MULTILINE)
 TRAILER_RE = re.compile(r"^(Co-Authored-By|Claude-Session|Generated with|Signed-off-by: Claude)\b", re.IGNORECASE)
 GENERATED_MARK = "Generated with [Claude Code]"
 STALE = "the file changed; reload the review"
-LIVE_STATES = ("working", "needs-input")
 DIFF_FLAGS = ["--diff-algorithm=histogram", "-U3", "--no-color", "--no-ext-diff", "--no-textconv"]
 SNAP_IDENT = {"GIT_AUTHOR_NAME": "formsubstrate", "GIT_AUTHOR_EMAIL": "formsubstrate@localhost", "GIT_COMMITTER_NAME": "formsubstrate", "GIT_COMMITTER_EMAIL": "formsubstrate@localhost"}
 HOOK_SCRIPT = """#!/bin/sh
@@ -1312,7 +1311,7 @@ async def snapshot_for_item(item: dict, label: str) -> dict:
 async def rewind(t: Target, n: object) -> dict:
     if not isinstance(n, int) or isinstance(n, bool):
         raise Refused(400, "n must be a snapshot number")
-    if t.item is not None and t.item.get("state") in LIVE_STATES:
+    if _running(t):
         raise Refused(409, "the session is running; stop it before rewinding")
     snaps = await snapshot_list(t)
     target = next((s for s in snaps if s["n"] == n), None)
@@ -1508,8 +1507,14 @@ def _no_session(t: Target, what: str) -> None:
         raise Refused(409, SESSION_SIDE.format(what=what))
 
 
+def _running(t: Target) -> bool:
+    from app.services import sessions as sv
+
+    return t.item is not None and sv.running(t.item)
+
+
 def _not_live(t: Target, what: str) -> None:
-    if t.item is not None and t.item.get("state") in LIVE_STATES:
+    if _running(t):
         raise Refused(409, f"the session is running; stop it before you {what}")
 
 
