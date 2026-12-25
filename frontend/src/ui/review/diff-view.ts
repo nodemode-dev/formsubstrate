@@ -336,7 +336,13 @@ ${PROVENANCE_HTML}
     }
   }
 
+  private keepEdits(): void {
+    setHidden(this.stale, false);
+    this.paint();
+  }
+
   private failed(text: string): void {
+    if (this.dirty && this.modifiedView()) { this.keepEdits(); return; }
     this.diff = null;
     this.destroyViews();
     setHidden(this.splitHost, true);
@@ -352,6 +358,7 @@ ${PROVENANCE_HTML}
     this.diff = d;
     const kept = could === this.editable;
     if (d.binary || d.tooLarge) {
+      if (this.dirty && this.modifiedView()) { this.diff = prev; this.keepEdits(); return; }
       this.destroyViews();
       this.saved = null;
       setHidden(this.splitHost, true);
@@ -369,8 +376,7 @@ ${PROVENANCE_HTML}
     if (same) { if (mtime !== null) this.mtime = mtime; this.paint(); return; }
     if (view && this.dirty) {
       this.diff = prev;
-      setHidden(this.stale, false);
-      this.paint();
+      this.keepEdits();
       return;
     }
     if (mtime !== null) this.mtime = mtime;
