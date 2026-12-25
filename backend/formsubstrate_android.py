@@ -1,7 +1,6 @@
 import logging
 import os
 import secrets
-import socket
 import threading
 import time
 from pathlib import Path
@@ -11,14 +10,12 @@ TOKEN_ENV = "FORMSUBSTRATE_WINDOW_TOKEN"
 _HELD: dict = {}
 
 
-def _free_port() -> int:
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
-        probe.bind(("127.0.0.1", 0))
-        return probe.getsockname()[1]
+def _environment(home: str, dist: str) -> tuple[Path, int]:
+    from app.core import runtime
 
-
-def _environment(home: str, dist: str, port: int) -> Path:
     data = Path(home) / "FormSubstrate"
+    data.mkdir(parents=True, exist_ok=True)
+    port = runtime.steady_port(data)
     projects = Path(home) / "Projects"
     projects.mkdir(parents=True, exist_ok=True)
     os.environ["HOME"] = home
@@ -29,7 +26,7 @@ def _environment(home: str, dist: str, port: int) -> Path:
     os.environ["FORMSUBSTRATE_CORS_ORIGINS"] = f"http://127.0.0.1:{port}"
     if dist and os.path.isfile(os.path.join(dist, "index.html")):
         os.environ["FORMSUBSTRATE_DIST"] = dist
-    return data
+    return data, port
 
 
 class _Reasons(logging.Handler):
@@ -47,8 +44,7 @@ def start(home: str, key: bytes, notices: str = "", dist: str = "") -> str:
     if _HELD.get("address"):
         return _HELD["address"]
     here = Path(__file__).resolve().parent
-    port = _free_port()
-    data = _environment(home, dist or str(here / "formsubstrate_dist"), port)
+    data, port = _environment(home, dist or str(here / "formsubstrate_dist"))
     if notices or (here / "THIRD-PARTY-NOTICES.txt").is_file():
         os.environ["FORMSUBSTRATE_NOTICES"] = notices or str(here / "THIRD-PARTY-NOTICES.txt")
     window = _HELD.setdefault("window", secrets.token_urlsafe(32))
@@ -98,8 +94,18 @@ def start(home: str, key: bytes, notices: str = "", dist: str = "") -> str:
     finally:
         logging.getLogger("uvicorn.error").removeHandler(reasons)
     log.info("android engine serving on 127.0.0.1:%s with data in %s", port, data)
-    _HELD.update(server=server, thread=thread, address=f"http://127.0.0.1:{port}\n{window}")
+    _HELD.update(server=server, thread=thread, data=data, address=f"http://127.0.0.1:{port}\n{window}")
     return _HELD["address"]
+
+
+def window_script() -> str:
+    """What the shell runs at document start in each new web view: it puts the window's saved settings back and sends
+    later changes to the engine. Empty while no engine runs."""
+    if not _HELD.get("address"):
+        return ""
+    from app.services import window_store
+
+    return window_store.script(_HELD["data"], _HELD["address"].split("\n", 1)[0])
 
 
 def stop() -> None:

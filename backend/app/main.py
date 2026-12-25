@@ -42,6 +42,7 @@ from app.services import sessions as session_service
 from app.routers import tasks as tasks_router
 from app.routers import keybindings as keybindings_router
 from app.services import tasks as task_service
+from app.routers import window_store as window_store_router
 
 
 def _end_streams_on_signal() -> list[tuple[int, object]]:
@@ -147,6 +148,7 @@ app.include_router(mcp_clients_router.router, prefix="/api")
 app.include_router(ide_router.router, prefix="/api", dependencies=[Depends(desktop_only)])
 app.include_router(tasks_router.router, prefix="/api", dependencies=[Depends(desktop_only)])
 app.include_router(keybindings_router.router, prefix="/api")
+app.include_router(window_store_router.router, prefix="/api")
 app.include_router(mcp_router.router)
 
 _dist = config.dist_dir()
