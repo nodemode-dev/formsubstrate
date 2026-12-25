@@ -58,6 +58,7 @@ mkdir -p "$STAGE/wheels" "$STAGE/python"
 
 say "3 of 5: the engine and the window, staged for Chaquopy"
 tar -C backend --exclude='__pycache__' --exclude='*.pyc' -cf - app formsubstrate_android.py | tar -C "$STAGE/python" -xf -
+tar -C backend --exclude='__pycache__' --exclude='*.pyc' -cf - presets | tar -C "$STAGE/python/app" -xf -
 mkdir -p "$STAGE/python/formsubstrate_dist"
 tar -C frontend/dist --exclude='*.map' -cf - . | tar -C "$STAGE/python/formsubstrate_dist" -xf -
 
@@ -69,6 +70,7 @@ say "4 of 5: the notices for what the APK carries"
   -r backend/requirements_android.txt
 "$STAGE/venv/bin/python" setup/notices_android.py --site "$STAGE/site" --python "$CHAQUOPY_PYTHON" --out "$STAGE/python/THIRD-PARTY-NOTICES.txt"
 cp LICENSE NOTICE.md "$STAGE/python/"
+setup/android_start_check "$STAGE/python"
 
 say "5 of 5: the APK"
 export ANDROID_SDK_ROOT="$SDK" ANDROID_HOME="$SDK"
