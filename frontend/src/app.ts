@@ -184,6 +184,7 @@ export async function startApp(): Promise<void> {
   let preview: PreviewApi | null = null;
   const openInEditor = async (path: string, line?: number, col?: number): Promise<void> => {
     if (!editor) return;
+    if (document.documentElement.dataset.form === 'phone') wb.toggleSidebar(false);
     if (preview?.openMedia(path)) return;
     if (!(await editor.open(path, line, col))) return;
     store.openDoc({ id: path, path, name: path.split('/').pop() || path, modified: editor.isDirty(path) });
@@ -346,7 +347,9 @@ export async function startApp(): Promise<void> {
       const folder = path.slice(0, path.lastIndexOf('/'));
       const ws = store.workspace?.path;
       if (folder && (!ws || (path !== ws && !path.startsWith(`${ws}/`)))) await openFolderAt(folder);
-      await openInEditor(path);
+      home.hide();
+      const root = store.workspace?.path ?? '';
+      await openInEditor(path.startsWith(`${root}/`) ? path.slice(root.length + 1) : path.slice(folder.length + 1));
     }
   })().catch((err: unknown) => toast(err instanceof Error ? err.message : String(err), 'error')); });
   new TrustBanner(document.getElementById('overlay-root') ?? stage, store);

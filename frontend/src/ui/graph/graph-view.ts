@@ -4,6 +4,7 @@ import { el, q, setClass, setHidden, setText, setTitle } from '../dom';
 import { enhanceSelect } from '../dropdown';
 import { t } from '../i18n';
 import { icon } from '../icons';
+import { FINGER_REACH, isFinger, reach, slop } from '../typing';
 import type { EditorPrefs, ViewDoc } from '../review/views';
 import type { LayoutIn, LayoutOut } from './graph-layout';
 
@@ -13,6 +14,7 @@ const MAX_K = 8;
 const GRID = 22;
 const RECHECK_MS = 6000;
 const CLICK_SLOP = 4;
+const HIT_SLOP = 3;
 const SETTLE_MS = 110;
 const LIVE_MS = 350;
 const CATS = ['code', 'lang', 'style', 'doc', 'data', 'other', 'slot'] as const;
@@ -749,10 +751,10 @@ export class GraphTab implements ViewDoc {
     for (let i = 0; i < this.n; i++) this.radius[i] = this.radBase[i] * f;
   }
 
-  private hit(sx: number, sy: number): number {
+  private hit(sx: number, sy: number, within = HIT_SLOP): number {
     this.scaleRadii();
     const wx = (sx - this.view.x) / this.view.k, wy = (sy - this.view.y) / this.view.k;
-    const slop = 3 / this.view.k;
+    const slop = within / this.view.k;
     let best = -1, bestD = Infinity;
     for (let i = this.n - 1; i >= 0; i--) {
       if (!this.visible[i]) continue;
@@ -765,6 +767,15 @@ export class GraphTab implements ViewDoc {
     return best;
   }
 
+  private alone(node: number, sx: number, sy: number): boolean {
+    for (let i = 0; i < this.n; i++) {
+      if (i === node || !this.visible[i] || (!this.placed && this.inDeg[i] + this.outDeg[i] === 0)) continue;
+      const dx = this.pos[i * 2] * this.view.k + this.view.x - sx, dy = this.pos[i * 2 + 1] * this.view.k + this.view.y - sy;
+      if (Math.hypot(dx, dy) <= this.radius[i] * this.view.k + FINGER_REACH) return false;
+    }
+    return true;
+  }
+
   private local(e: PointerEvent): { x: number; y: number } {
     const r = this.canvas.getBoundingClientRect();
     const s = r.width > 0 ? this.w / r.width : 1;
@@ -772,11 +783,12 @@ export class GraphTab implements ViewDoc {
   }
 
   private onDown(e: PointerEvent): void {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || (this.drag && isFinger(e) && !e.isPrimary)) return;
     this.canvas.focus({ preventScroll: true });
     const p = this.local(e);
-    const node = this.hit(p.x, p.y);
-    this.drag = { mode: node >= 0 ? 'node' : 'pan', x: p.x, y: p.y, vx: this.view.x, vy: this.view.y, node, moved: false, id: e.pointerId };
+    const node = this.hit(p.x, p.y, reach(e, HIT_SLOP));
+    const grab = node >= 0 && (!isFinger(e) || this.hit(p.x, p.y) === node || this.alone(node, p.x, p.y));
+    this.drag = { mode: grab ? 'node' : 'pan', x: p.x, y: p.y, vx: this.view.x, vy: this.view.y, node, moved: false, id: e.pointerId };
     this.canvas.setPointerCapture(e.pointerId);
   }
 
@@ -785,8 +797,9 @@ export class GraphTab implements ViewDoc {
     this.mouse = { x: p.x, y: p.y, in: true };
     const d = this.drag;
     if (!d) { this.setHover(this.hit(p.x, p.y)); return; }
+    if (e.pointerId !== d.id) return;
     const dx = p.x - d.x, dy = p.y - d.y;
-    if (!d.moved && Math.hypot(dx, dy) < CLICK_SLOP) return;
+    if (!d.moved && Math.hypot(dx, dy) < slop(e, CLICK_SLOP)) return;
     d.moved = true;
     if (d.mode === 'pan') {
       this.view.x = d.vx + dx;
@@ -809,10 +822,10 @@ export class GraphTab implements ViewDoc {
 
   private onUp(e: PointerEvent): void {
     const d = this.drag;
+    if (!d || e.pointerId !== d.id) return;
     this.drag = null;
-    if (!d) return;
     if (this.canvas.hasPointerCapture(d.id)) this.canvas.releasePointerCapture(d.id);
-    if (d.mode === 'node' && !d.moved) {
+    if (d.node >= 0 && !d.moved && e.type !== 'pointercancel') {
       const i = d.node;
       this.selected = i;
       const path = this.cats[i] === 6 ? this.firstFileOf(i) : this.paths[i];
@@ -823,7 +836,6 @@ export class GraphTab implements ViewDoc {
     this.remember();
     if (this.hide >= 0) this.hide = -1;
     this.refreshScene();
-    void e;
   }
 
   private firstFileOf(slot: number): string {
