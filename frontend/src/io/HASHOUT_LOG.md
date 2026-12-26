@@ -131,3 +131,25 @@ The engine now asks for the window token on every git, workspace and session cha
 - logged: v0.25.0 · 2026-11-22
 
 `agents.list()` reads `GET /api/agents` and keeps the last answer (`cached()`), so New Session and Preferences paint what is known at once and patch when the fresh answer comes; concurrent callers share one request. `setPath` and `formnet.save` go through `owner` (the window key). `AGENT_PROGRAMS` and `AGENT_MODES` repeat the engine's order and `CAPS` modes so the dialog is complete before any answer; the engine still refuses what it does not allow.
+
+### frontend/src/io/save-file.ts · saveBlob, saveFile, saveFolder, systemPlaces, placeOf
+
+- refers-to: frontend/src/io/save-file.ts (whole file); frontend/src/io/android.ts :: AndroidBridge; frontend/src/ui/save-copy.ts (whole file)
+- kind: rationale
+- logged: v0.31.0 · 2026-12-25
+
+The one place that may use `<a download>`, and only without a bridge. On Android everything that leaves the app ends in the shell's `save` or `saveFolder`. The notice waits for the answer and uses the name in it, because the person can change the name in Android's sheet. '' means cancelled or failed; the shell has already said so when it failed, so the window says nothing. No private path is shown: `placeOf` starts at `Projects`.
+
+Projects live in private storage and nothing could bring them out, so Save a Copy (File menu, tab menu, file tree; a file, a folder or the workspace) exists only with a bridge. An edited file is copied as it stands in the editor and the original is not written; a folder with unsaved files asks first. A folder that came out short is shown as an error with both counts. A project folder on the device still cannot be brought in, only single files.
+
+### frontend/src/io/live.ts · onReturn, WatchedStream
+
+- refers-to: frontend/src/io/live.ts (whole file); frontend/src/io/sessions.ts; frontend/src/ui/ide-link.ts
+- kind: rationale
+- logged: v0.31.0 · 2026-12-25
+
+Android freezes an app in the background, and its connection can come back dead without an error: `readyState` stays open and nothing arrives. `WatchedStream` asks for a ping every 20 seconds while visible, and at once on return (`form-resume`, `focus`, `pageshow`, `online`, visibility), and replaces a stream that is silent for 3 seconds. Several return events at once make one check. It runs on the desktop too.
+
+On Android the session and Claude Code streams are not opened: one answered 409 and was asked again every 10 seconds for ever, the other can never be on, and a page may hold only six connections.
+
+Left open: ordinary requests have no time limit (`io/api.ts`), so one in flight when the app freezes can wait for ever. The desktop's session and Claude Code streams still have keepalives the page cannot see.

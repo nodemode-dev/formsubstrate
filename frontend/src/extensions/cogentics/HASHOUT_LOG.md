@@ -44,3 +44,11 @@ All reads use `request`; every call that changes state uses `owner` (window toke
 - logged: v0.15.0 · 2026-11-01
 
 Console tabs carry ids and `aria-controls`, the panels are `tabpanel` with `aria-labelledby`, only the selected tab is in the tab order (`tabindex` 0, others -1) and Arrow keys, Home and End move selection and focus. The 7 and 30 day buttons keep `aria-pressed` in step with `is-on`.
+
+### frontend/src/extensions/cogentics/panel.ts, ledger.ts, members.ts · catching up
+
+- refers-to: frontend/src/extensions/cogentics/panel.ts; frontend/src/extensions/cogentics/ledger.ts; frontend/src/extensions/cogentics/members.ts :: settle
+- kind: fix
+- logged: v0.31.0 · 2026-12-25
+
+Every open of the channel stream loads the channel again and adds what is missing, so what happened while the link was dead shows, and a turn that ended meanwhile ends in the window. A late message goes in its place by number, not at the end. After the person's own post the panel loads the channel from the engine's answer and does not wait for the stream. An answer for a channel that is no longer shown is dropped; before, it was painted into the wrong channel.

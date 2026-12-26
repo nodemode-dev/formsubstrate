@@ -36,3 +36,11 @@ Every install is a window-token route. A plugin preset is code that runs in the 
 - logged: v0.21.0 · 2026-11-22
 
 The two descriptions were 55 and 64 characters ("A reviewer's checklist for critic and evaluator agents." and "The surgical edit doctrine for agents working in this workspace."), which name the skill but not the situations that should load it, so an agent rarely picked them. Each now opens with what the skill is, then the situations (a critic, evaluator or reviewer node, a diff or pull request to review, an accept or revise verdict; any edit to existing files, a bug fix, the urge to rewrite), then what it covers: 342 and 383 characters. Both folders pass the god-tier-skill-creator validator with 0 FAIL and 0 WARN, and its description linter scores each 10 of 11 (the one note is the 200-character guidance for claude.ai; the first sentence stands alone). Copies already installed into a workspace's `.claude/skills` keep their old text until installed again with replace.
+
+### backend/app/services/presets/store.py; setup/build_android · the presets inside the APK
+
+- refers-to: backend/app/services/presets/store.py; setup/build_android
+- kind: fix
+- logged: v0.31.0 · 2026-12-25
+
+`backend/presets` never reached the APK, so two preset plugins, two preset skills and four graph presets were missing on Android. The build stages them as `app/presets`: Chaquopy leaves `.py` files on disk only for the package it is told to extract, which is `app`. The store reads them there.

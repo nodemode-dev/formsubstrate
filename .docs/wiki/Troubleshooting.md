@@ -21,7 +21,9 @@ Real failure modes from the CHANGELOG, `docs/GUIDE.md`, the HASHOUT logs and the
 | Preferences showed English labels in other languages | strings were not keys | fixed in v0.27.1; `./formsubstrate i18n` now fails on a missing one |
 | the Android build failed fetching Chaquopy's runtime (429 or 404 from Maven Central) | many family builds at once | fixed in v0.29.1: Google's mirror and a pinned fingerprint |
 | the Android build stopped at the notices step | the build venv lacked `packaging` | fixed in v0.29.1 |
-| on Android there is no way to save a copy to another folder | the shell's `ACTION_CREATE_DOCUMENT` save is not wired to a window command in v0.29.1 | files stay in the app's own storage; there is no supported way to save a copy out yet (a code change, not covered here) |
+| on Android: "Substrate could not start its engine: ModuleNotFoundError: No module named 'keyring'" | a part of the engine that Android does not have was loaded at the start | fixed in v0.31.0; install the newer APK over the old one |
+| on Android there was no way to save a copy to another folder | the save sheet was not reached from the window | fixed in v0.31.0: File, Save a Copy |
+| on Android the theme and language were lost at each start | the engine took a new address each time | fixed in v0.31.0 |
 | CI `engine` fails at `agents sync --check` | the tool reference is stale, or `backend/app/services/agent_lookup.py` was edited | run `./formsubstrate agents sync`; restore the shared finder |
 
 ## Related
