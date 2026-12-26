@@ -4,6 +4,34 @@ Versions follow `v*.*.*` with dots. Dates are US Eastern. The newest version is 
 
 The app was renamed Substrate (family name FormSubstrate, machine name `formsubstrate`) at 0.17.0. The entries below read with the new name throughout; the git history keeps the former one.
 
+## 0.31.0 · 2026-12-25
+
+Substrate starts on Android again, and files can be saved out of the app there. The Android changes were checked on a computer that imitates Android, not on a phone or tablet.
+
+### Added
+
+- Android: File, Save a Copy puts a file where you choose, with Android's own save sheet. The menu of a tab and the file tree have it too, and from the tree it also takes a folder or the whole workspace.
+- Android: when Substrate cannot start, the screen says why, the text can be selected, and Try again starts it anew.
+- Android: the two example plugins, the two example skills and the graph examples that were missing from the app.
+
+### Changed
+
+- Android: a finger catches panel edges, graph nodes and Studio's ports from a little beside them, and buttons and fields are larger.
+- Android: the folder picker opens in Projects, and one tap opens a folder. The app's private paths are no longer shown there.
+- Android: a regular expression search that could run for ever is refused with a reason, and such a search skips lines over 2000 characters.
+- Android: the web view's own usage statistics, which Google can collect, are turned off.
+
+### Fixed
+
+- Android: Substrate did not start and showed "No module named 'keyring'". A check now starts the engine with only Android's packages before each build.
+- Android: the theme, the language and the layout are kept when the app is closed or restarted.
+- Android: Export harness did nothing. It now ends in Android's save sheet, and the notice names the file as you saved it.
+- Android: menus and lists no longer close when the keyboard opens, and the field you type in stays in view.
+- Android: a file opened from another app opens in the editor instead of being refused.
+- Android: searching with a regular expression and Clone Repo no longer end in an error of the engine; Clone Repo says that it needs a desktop computer.
+- Cogentics: a channel whose connection had gone silent, for example after the app was in the background, connects again and shows what it missed, in the right order.
+- Cogentics: an answer that came late could show up in another channel.
+
 ## 0.30.1 · 2026-12-23
 
 A small fix release.
