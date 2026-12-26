@@ -22,7 +22,12 @@ Terminals, agent sessions in worktrees, agent programs started by Substrate, git
 
 - Text and code files open from other apps (View and Send): they are copied into the app's Projects/Inbox folder, at most 32 MB each.
 - Your folders live in the app's own storage, and Save writes there.
-- In v0.29.1 there is no menu command yet to save a copy out of the app to another folder.
+- File, Save a Copy puts the open file anywhere Android's save sheet offers. It is also in the menu of a tab and in the file tree, where it takes a folder or, from the empty space, the whole workspace.
+- The folder picker opens in Projects, and one tap opens a folder.
+
+## If Substrate does not start
+
+The screen says why and has Try again. The text can be selected, so you can copy it into a report. Your theme, language and layout are kept when the app is closed or restarted.
 
 ## Agents through Termux
 

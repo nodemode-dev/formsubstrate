@@ -510,3 +510,10 @@ Checked for the family's terminal rule: the shell tab starts the person's shell 
 - logged: v0.27.0 · 2026-12-11
 
 `POST /api/agents/install {kind, cols, rows}` needs the window token and takes only a program name from `agent_programs.ORDER` (404 otherwise). It opens an ordinary shell-kind terminal titled "Install <Program>" in the home folder that runs the finder's `install_argv(kind)`: the maker's line from the shared table, PowerShell on Windows and the login shell elsewhere, with no word from the request. A program with no line for this system is refused with 409. So that the person sees what runs, the line is printed first: `echo '<line>'; echo;` before it in the shell (left out if the line ever holds a single quote), `Write-Host '<line>'` with doubled quotes in PowerShell. The answer is the terminal record plus `install` (the line). `GET /api/agents?fresh=true` clears the finder's remembered PATH and checks first (`agent_lookup.forget`), which the window asks for after an install tab ends so a program that has just appeared is found.
+
+### backend/app/routers/workspace.py · browse on Android
+- refers-to: backend/app/routers/workspace.py :: browse
+- kind: fix
+- logged: v0.31.0 · 2026-12-25
+
+The folder picker started in the app's private files folder, beside the engine's own data folder. On Android it starts in `Projects` and answers 403 for anything outside it.

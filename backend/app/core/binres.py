@@ -40,14 +40,20 @@ def find_bin(name: str) -> str | None:
 
 
 def wide_path() -> str:
+    from app.core import config
     from app.services import agent_lookup
 
+    if config.is_android():
+        return os.environ.get("PATH", "")
     return agent_lookup.child_env(None, shell_timeout=SHELL_WAIT)["PATH"]
 
 
 def find_agent(program: str = "claude") -> str | None:
+    from app.core import config
     from app.services import agent_programs
 
+    if config.is_android():
+        return None
     return agent_programs.locate(program).path
 
 

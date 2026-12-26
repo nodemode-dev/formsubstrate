@@ -139,3 +139,11 @@ To find the function whose parameter reaches t(), enclosing skips the return typ
 - logged: v0.27.1 · 2026-12-11
 
 The Preferences row helpers showed their label as given, so the check never saw it and the labels stayed English in every language. With the labels and the choices of four selects going through t(), the key list grew from 1692 to 1733: 41 keys, from "Sign commits" and "Route through FormNET" to the font sizes, the auto save delays, "Choose when starting" and "value" (the slider's number box is named "<label> value"). Each was added to the `extra` part of the 27 full tables; es-MX and fr-CA take them from es and fr. They are machine translations, not reviewed by native speakers, and reuse each table's wording where it had it ("Custom Title Bar", "Menus in Window", "Word Wrap", "Commits", the language's word for workspace and headless).
+
+### frontend/src/ui/i18n/extra · Save a Copy
+
+- refers-to: frontend/src/ui/i18n/extra/ (27 tables)
+- kind: rationale
+- logged: v0.31.0 · 2026-12-25
+
+The one new string of 0.31.0. es-MX and fr-CA take it from their parents. The translations were written by an agent and not read by native speakers.

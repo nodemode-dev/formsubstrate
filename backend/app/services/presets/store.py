@@ -7,7 +7,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from app.core import workspace_root as ws
+from app.core import config, workspace_root as ws
 from app.services.presets import GROUPS
 from app.services.recipes import store as recipes
 
@@ -28,7 +28,9 @@ class PresetError(Exception):
 
 def _root() -> Path:
     bundled = getattr(sys, "_MEIPASS", "")
-    return Path(bundled) / "presets" if bundled else BACKEND / "presets"
+    if bundled:
+        return Path(bundled) / "presets"
+    return APP / "presets" if config.is_android() and (APP / "presets").is_dir() else BACKEND / "presets"
 
 
 def _name(value: str) -> str:

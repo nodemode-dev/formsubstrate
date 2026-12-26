@@ -417,3 +417,26 @@ A command that is not registered yet leaves its row out, so the View menu drew t
 - logged: v0.30.1 · 2026-12-23
 
 The window is a web page, so a right-click opened the browser's menu (Back, Refresh, Save as, Print) wherever no menu of ours answered. `browser-menu.ts` is the family's shared file, the same in every app. It listens on `document` in the bubble phase, so Substrate's own menus run first. The browser's menu stays only where text is typed: `closest("input")` alone would also keep it on sliders, checkboxes and colour swatches, so those input types are left out by name. The terminal is kept because xterm moves its text box under the pointer, so the menu there is Cut, Copy, Paste. Android is skipped: a long press selects text there and no browser menu exists. A frame is a page of its own, so the PDF preview's frame gets the same listener on every load; the web view's own PDF viewer inside that frame cannot be reached from the window and keeps its menu. The splash has no module of ours and carries one line of its own.
+
+### frontend/src/ui/typing.ts; menu.ts; dropdown.ts; number-fields.ts; dialogs.ts; editor/code-actions.ts · Android's keyboard
+- refers-to: frontend/src/ui/typing.ts (whole file); frontend/src/ui/menu.ts; frontend/src/ui/dropdown.ts; frontend/src/ui/number-fields.ts; frontend/src/ui/dialogs.ts; frontend/src/ui/editor/code-actions.ts; frontend/src/main.ts :: followKeyboard
+- kind: fix
+- logged: v0.31.0 · 2026-12-25
+
+On Android the on-screen keyboard makes the window shorter, and everything that closed on resize closed under the finger. On Android a change of height alone now places menus, lists and the number slider again; a change of width still closes them. `followKeyboard` scrolls the focused field into view, or in the code editor the line with the caret, and does it twice, a frame apart, because the find panel takes its height one frame late. A dialog that was moved goes to the middle while a field in it is typed in and then back to its place. On a computer nothing changes.
+
+### frontend/src/ui/finger-seams.ts; graph/graph-view.ts; studio/canvas.ts; panels/controls.ts · reach of a finger
+- refers-to: frontend/src/ui/finger-seams.ts (whole file); frontend/src/ui/typing.ts :: reach, slop; frontend/src/ui/graph/graph-view.ts; frontend/src/ui/studio/canvas.ts; frontend/src/ui/panels/controls.ts
+- kind: decision
+- logged: v0.31.0 · 2026-12-25
+
+A finger reaches 22 px, by `pointerType` and not by the form factor, because a tablet can have a mouse; the mouse keeps its reach. The nearest handle wins. A drag that starts beside a panel seam moves the seam, while a tap or a scroll there still goes to what is under it. Sliding a number from its label needs 10 px with a finger, so scrolling the page from a label no longer changes the number.
+
+### frontend/src/app.ts · files handed over by Android
+- refers-to: frontend/src/app.ts :: takeIncoming
+- kind: fix
+- logged: v0.31.0 · 2026-12-25
+
+A file opened from another app was asked for by its absolute path, which the engine answers with 403. It now opens relative to the workspace, and Home gives way. On a phone the side panel closes when a file opens, because it covered the editor.
+
+Left open: on a phone an open side or right panel covers the code editor by design. The status bar's position text sits about 5 px above its neighbours on every system, because `styles/studio.css` has a `.cv-st-hint` of its own with a bottom margin. Graph and Studio have no pinch zoom.

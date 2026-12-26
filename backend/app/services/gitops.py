@@ -82,7 +82,7 @@ class Target:
 def _git_bin() -> str:
     found = find_bin("git")
     if not found:
-        raise Refused(404, "git was not found on this computer")
+        raise Refused(404, "git is not part of the app on Android; it needs a desktop computer" if config.is_android() else "git was not found on this computer")
     return found
 
 

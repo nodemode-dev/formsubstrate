@@ -6,6 +6,7 @@ import { customLsp, type CustomPreset, type CustomServer, type CustomServerField
 import { debugAdapters, debugSettings, saveDebugSettings } from '../io/debug';
 import { systemStatus } from '../io/api';
 import { DOCK_PROGRAMS, agents, formnet as formnetApi, ideLink, type AgentInfo, type DockProgram, type FormnetStatus, type IdeLinkStatus } from '../io/agents';
+import { systemPlaces } from '../io/save-file';
 import { detailOf } from '../io/workspace';
 import { setTrusted } from '../io/trust';
 import type { Commands } from './commands';
@@ -349,7 +350,7 @@ export class SettingsDialog {
       ],
       Workspace: [
         grp('Startup', this.reopen.el, this.recovery.el),
-        grp('Folders and files', this.typedPaths.el, nt('Off by default. Open Folder and Open File use the pickers; turning this on also shows a field for typing an absolute path.')),
+        ...(systemPlaces() ? [] : [grp('Folders and files', this.typedPaths.el, nt('Off by default. Open Folder and Open File use the pickers; turning this on also shows a field for typing an absolute path.'))]),
         grp('Trusted workspaces', this.trustList, this.trustNone, nt('A trusted workspace may run its own language servers and its Python environment. Revoke to stop.')),
         grp('Hidden folders', this.hiddenRow(), nt('Folder names separated by commas stay out of the file tree.')),
       ],

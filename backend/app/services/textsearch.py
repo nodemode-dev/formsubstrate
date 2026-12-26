@@ -4,11 +4,14 @@ import os
 import re
 import time
 
+from app.core import config
+
 SNIFF_BYTES = 8192
 TEXT_MAX = 240
 REGEX_BUDGET = 8.0
 LITERAL_BUDGET = 15.0
 APPLY_TEXT_MAX = 64 * 1024 * 1024
+INLINE_LINE_MAX = 2000
 
 
 class BadPattern(Exception):
@@ -19,9 +22,45 @@ class Stopped(Exception):
     pass
 
 
-def compile_pattern(q: str, regex: bool, case: bool) -> re.Pattern:
+class _Inline:
+    def __init__(self, pattern: re.Pattern) -> None:
+        self.pattern = pattern
+        self.groups = pattern.groups
+        self.groupindex = pattern.groupindex
+
+    def search(self, text: str) -> re.Match | None:
+        return self.pattern.search(text) if len(text) <= INLINE_LINE_MAX else None
+
+    def subn(self, expand, text: str) -> tuple[str, int]:
+        return self.pattern.subn(expand, text)
+
+
+def _inner(value: object):
+    if isinstance(value, re._parser.SubPattern):
+        yield value
+    elif isinstance(value, (tuple, list)):
+        for item in value:
+            yield from _inner(item)
+
+
+def _runaway(tree, repeated: bool = False) -> bool:
+    for op, value in tree:
+        loop = str(op) in ("MAX_REPEAT", "MIN_REPEAT")
+        if repeated and (str(op) == "BRANCH" or loop and value[0] != value[1]):
+            return True
+        if any(_runaway(part, repeated or loop and value[1] > 1) for part in _inner(value)):
+            return True
+    return False
+
+
+def compile_pattern(q: str, regex: bool, case: bool) -> re.Pattern | _Inline:
     try:
-        return re.compile(q if regex else re.escape(q), 0 if case else re.IGNORECASE)
+        made = re.compile(q if regex else re.escape(q), 0 if case else re.IGNORECASE)
+        if not regex or not config.is_android():
+            return made
+        if _runaway(re._parser.parse(q)):
+            raise BadPattern("bad pattern: a repeat inside a repeated group can run without end, and Android cannot stop it; use a simpler pattern")
+        return _Inline(made)
     except re.error as err:
         raise BadPattern(f"bad pattern: {err}")
     except (OverflowError, RecursionError):
@@ -324,9 +363,9 @@ def _child(conn, job: str, args: tuple, kwargs: dict, budget: float) -> None:
 
 
 def run(job: str, args: tuple, kwargs: dict, guarded: bool) -> tuple[list, bool]:
-    if not guarded:
+    if not guarded or config.is_android():
         parts: list = []
-        stopped = JOBS[job](*args, deadline=time.monotonic() + LITERAL_BUDGET, emit=parts.append, **kwargs)
+        stopped = JOBS[job](*args, deadline=time.monotonic() + (REGEX_BUDGET if guarded else LITERAL_BUDGET), emit=parts.append, **kwargs)
         return parts, stopped
     ctx = multiprocessing.get_context("spawn")
     reader, writer = ctx.Pipe(duplex=False)

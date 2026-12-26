@@ -3,6 +3,7 @@ import { icon } from './icons';
 import type { Commands } from './commands';
 import { onLanguage, t } from './i18n';
 import { anyDialogOpen } from './dialogs';
+import { closeUnlessKeyboard } from './typing';
 
 export type MenuItem = string | '-' | SubMenu;
 export interface SubMenu { label: string; items: MenuItem[] }
@@ -157,6 +158,15 @@ export class PopupMenu {
     this.panel.style.visibility = '';
   }
 
+  refit(): void {
+    this.closeSub();
+    if (!this.isOpen || this.floor === null) return;
+    this.panel.style.maxHeight = `${menuCap(this.floor)}px`;
+    const r = this.panel.getBoundingClientRect(), top = Math.max(this.floor, Math.min(r.top, window.innerHeight - r.height - MENU_PAD));
+    if (Math.round(top) !== Math.round(r.top)) this.panel.style.top = `${Math.round(top)}px`;
+    this.showMore(true);
+  }
+
   private openBeside(row: DOMRect): void {
     this.refresh();
     this.panel.style.visibility = 'hidden';
@@ -257,7 +267,7 @@ export class MenuBar {
       if (!m.menu.contains(target) && !m.btn.contains(target)) this.close();
     }, true);
     window.addEventListener('blur', () => this.close());
-    window.addEventListener('resize', () => this.close());
+    closeUnlessKeyboard(() => this.close(), () => this.bars[this.openIndex]?.menu.refit());
     document.addEventListener('keydown', (e) => this.key(e), true);
     document.addEventListener('keyup', (e) => this.altUp(e), true);
     document.addEventListener('pointerdown', () => { this.altLone = false; }, true);

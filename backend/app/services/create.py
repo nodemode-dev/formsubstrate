@@ -174,7 +174,10 @@ async def start_clone(url_raw: object, dest_raw: object, folder_raw: object) -> 
     _purge()
     if sum(1 for j in _jobs.values() if j["state"] == "running") >= CLONE_MAX_RUNNING:
         raise Refused(429, "too many clones are running; wait for one to finish")
-    git = gitops._git_bin()
+    try:
+        git = gitops._git_bin()
+    except gitops.Refused as err:
+        raise Refused(err.status, err.detail)
     try:
         os.mkdir(target)
     except FileExistsError:

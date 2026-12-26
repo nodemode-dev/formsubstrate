@@ -1,4 +1,6 @@
 import { deletePath, detailOf, listDir, makeDir, renamePath, writeFile, type DirEntry } from '../../io/workspace';
+import { systemPlaces } from '../../io/save-file';
+import { askSaveCopy } from '../../ui/save-copy';
 import { confirmAction, promptName } from '../../ui/dialogs';
 import { el, patchList, q, setClass, setHidden, setStyleVar, setText, setTitle } from '../../ui/dom';
 import { FOCUS_EVENT } from '../../ui/workbench';
@@ -315,6 +317,7 @@ class FilesTree {
       { id: 'ft-new-folder', label: 'New Folder...', run: () => { void this.create('dir', this.targetDir()); } },
       { id: 'ft-rename', label: 'Rename...', enabled: notRoot, run: () => { void this.rename(this.target); } },
       { id: 'ft-delete', label: 'Delete', enabled: notRoot, run: () => { void this.remove(this.target); } },
+      { id: 'ft-save-copy', label: 'Save a Copy...', run: () => { askSaveCopy({ path: this.target.path, kind: this.target.kind === 'file' ? 'file' : 'dir' }); } },
       { id: 'ft-history', label: 'Open File History', enabled: () => this.target.kind === 'file', run: () => { window.dispatchEvent(new CustomEvent('formsubstrate:open-history', { detail: { path: this.target.path, session: null } })); } },
     );
   }
@@ -325,7 +328,8 @@ class FilesTree {
 
   private showMenu(x: number, y: number, target: { path: string; kind: 'file' | 'dir' | 'root' }): void {
     this.target = target;
-    this.menu.setItems(target.kind === 'root' ? ['ft-new-file', 'ft-new-folder'] : target.kind === 'file' ? ['ft-new-file', 'ft-new-folder', '-', 'ft-rename', 'ft-delete', '-', 'ft-history'] : ['ft-new-file', 'ft-new-folder', '-', 'ft-rename', 'ft-delete']);
+    const copy = systemPlaces() && this.ws ? ['-', 'ft-save-copy'] : [];
+    this.menu.setItems(target.kind === 'root' ? ['ft-new-file', 'ft-new-folder', ...copy] : target.kind === 'file' ? ['ft-new-file', 'ft-new-folder', '-', 'ft-rename', 'ft-delete', ...copy, '-', 'ft-history'] : ['ft-new-file', 'ft-new-folder', '-', 'ft-rename', 'ft-delete', ...copy]);
     this.menu.openAt(x, y);
   }
 

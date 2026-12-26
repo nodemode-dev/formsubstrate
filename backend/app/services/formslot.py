@@ -10,7 +10,7 @@ from pathlib import Path
 
 import httpx
 
-from app.core import formportal_paths, runtime, workspace_root as ws
+from app.core import config, formportal_paths, runtime, workspace_root as ws
 from app.core.binres import find_bin
 
 SERVICE_FILE = "service.json"
@@ -109,7 +109,7 @@ async def _run(argv: list[str], timeout: int = COMMAND_TIMEOUT) -> tuple[int, st
 def _need_binary() -> str:
     found = binary()
     if not found:
-        raise Refused(404, "formslot was not found on this computer; install formslot or set FORMSLOT_BIN")
+        raise Refused(404, "formslot is a desktop program; it needs a desktop computer" if config.is_android() else "formslot was not found on this computer; install formslot or set FORMSLOT_BIN")
     return found
 
 

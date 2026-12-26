@@ -2,6 +2,9 @@
 <resources>
     <string name="app_name">Substrate</string>
     <string name="engine_failed">Substrate could not start its engine: %1$s</string>
+    <string name="try_again">Try again</string>
+    <string name="save_failed">Substrate could not save %1$s where you chose.</string>
+    <string name="download_unhandled">This file was not saved. Please report it to the makers of Substrate.</string>
     <string name="webview_old">Substrate needs a newer Android System WebView. Update it from the Play Store, then open Substrate again.</string>
     <string name="open_failed">Substrate could not read that file.</string>
     <string name="open_too_big">That file is larger than Substrate opens from another app (32 MB).</string>

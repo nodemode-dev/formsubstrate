@@ -314,3 +314,12 @@ Another app (FormAT, to open a chat's folder) needs to start Substrate on a fold
 - logged: v0.29.0 · 2026-12-15
 
 `form_secrets.py` is the sprint's shared key store and must stay byte-identical to the family's shared copy; fixes go there first and are copied in whole. `formportal_paths.py` is FormCraft's copy of the family resolution of FormPortal's root and apps folder (contract C1, as FormPortal's `portal.rs`), with `cli()` added to name the program inside an install, a macOS bundle's `Contents/MacOS` included; `formslot.binary()` and `formslot.formmcp_binary()` look there before the PATH, after `FORMSLOT_BIN` and `FORMMCP_BIN`. `is_android()` reads `FORMSUBSTRATE_PLATFORM`, which only the Android entry sets. `desktop_only` is added to the terminal, sessions, runs, tasks and ide routers in `main.py` and to agent installs: those need programs an Android app may not run, so they answer 409 with one sentence instead of failing deeper. `FORMSUBSTRATE_NOTICES` lets the Android entry point the notices route at the APK's own file.
+
+### backend/app/core/runtime.py · steady_port; binres.py on Android
+- refers-to: backend/app/core/runtime.py :: steady_port; backend/app/core/binres.py
+- kind: fix
+- logged: v0.31.0 · 2026-12-25
+
+A WebView keeps localStorage by address, and the Android engine took a new port at each start, so the theme, the language and the layout were lost every time. `steady_port` takes the last start's port again (`window-port.txt` in the data folder) when it is free, else a new one that it keeps. When the port did change, the kept settings come back through `services/window_store.py`.
+
+On Android no login shell is started to look for programs, and Claude Code is not looked for.

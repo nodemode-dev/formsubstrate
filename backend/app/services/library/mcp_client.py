@@ -101,6 +101,8 @@ class _StdioSession:
         self._lock = asyncio.Lock()
 
     async def start(self) -> None:
+        if config.is_android():
+            raise RuntimeError("a stdio server runs a program, which needs a desktop computer; on Android use a server with an http address")
         env = {k: v for k, v in os.environ.items() if (k in ENV_ALLOW or k.startswith("LC_") or k in self.env_names) and not k.startswith("FORMSUBSTRATE_")}
         argv = stdio_argv(self.command, env)
         cwd = ws.current() or os.path.expanduser("~")
