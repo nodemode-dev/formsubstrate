@@ -1109,3 +1109,26 @@ Contract C3 without touching the hash-locked `agent_lookup.py`: OpenCode and Oll
 - logged: v0.30.0 · 2026-12-21
 
 Listing the saved keys read an entry in the system keychain each time, which on a Mac can ask for a password when Preferences or the Console opens. `keys.json` in the data folder (0600) now holds the names and the last four characters, never a key. `adopt()` lists the names once per install and marks the file with `.adopted`; it goes by the marker and not by whether the file exists, because using one key first also writes the file and the others would show as missing. When the keychain refuses, nothing is marked and the next look asks again. A value that is a JSON object (an MCP server's headers) gets no last four. `form_secrets.py` is unchanged and no saved key moves.
+
+### backend/app/services/window_store.py; backend/app/routers/window_store.py · the window's settings on Android
+- refers-to: backend/app/services/window_store.py (whole file); backend/app/routers/window_store.py (whole file)
+- kind: rationale
+- logged: v0.31.0 · 2026-12-25
+
+The window sends its localStorage to `PUT /api/window/store` (window token, 404 off Android) a quarter of a second after a change and when it is hidden. The engine keeps it in `window-store.json` (0600, at most 8 MB, replaced in one move) and `script()` writes the document start script that puts it back before the page's own first script, so the first paint already has the theme. The script restores once for each engine start: a reload inside one start keeps what the page has. Each message carries a page id and a number, so a late older one is refused. Names that look like a secret, and values that hold the window token or an MCP client token, are not kept.
+
+### backend/app/services/outbox.py; backend/app/routers/outbox.py · bytes made in the window
+- refers-to: backend/app/services/outbox.py (whole file); backend/app/routers/outbox.py (whole file); backend/app/main.py (clear at start)
+- kind: rationale
+- logged: v0.31.0 · 2026-12-25
+
+Android's save sheet copies from a file, and a WebView does nothing with `<a download>`, so bytes made in the window go through `POST /api/android/outbox?name=` first (raw body, window token, 404 off Android, 256 MB). Each file has a random folder of its own under `Outbox`, so the name stays the one the person sees. The outbox is emptied at each start.
+
+### backend/app/services/textsearch.py; create.py; gitops.py; formslot.py; library/mcp_client.py · answers on Android
+- refers-to: backend/app/services/textsearch.py; backend/app/services/create.py; backend/app/services/gitops.py; backend/app/services/formslot.py; backend/app/services/library/mcp_client.py
+- kind: fix
+- logged: v0.31.0 · 2026-12-25
+
+A regular expression search runs in a second Python process on the desktop, so a pattern that never ends can be stopped. Android has no Python program to start, and the search answered 500. There it runs inside the engine. Python cannot stop a running expression, so a pattern with a repeat or a choice inside a repeated group is refused in words, and a regular expression search skips lines over 2000 characters. Known gap: the answer does not say that lines were skipped.
+
+Clone repo answered 500 without git and now passes git's refusal on. On Android the refusals for git, formslot and stdio MCP servers say that a desktop computer is needed, not "not found on this computer". They are engine texts in English. The debugger and the language servers still use the old words.

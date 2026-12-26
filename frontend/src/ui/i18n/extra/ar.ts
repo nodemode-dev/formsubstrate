@@ -87,6 +87,7 @@ export const ar: Record<string, string> = {
   'The key store cannot be read': 'لا يمكن قراءة مخزن المفاتيح',
   'This app may not run commands in Termux yet.': 'لا يُسمح لهذا التطبيق بتشغيل الأوامر في Termux بعد.',
   'Use Ollama for API Agents': 'استخدام Ollama لوكلاء API',
-  'Graphite': 'غرافيت', 'Dusk': 'الغسق', 'Fjord': 'مضيق بحري', 'Aurora': 'الشفق القطبي', 'Cocoa': 'كاكاو', 'More looks': 'مظاهر أخرى',
+  'Save a Copy': 'حفظ نسخة',
+  'Graphite':'غرافيت', 'Dusk': 'الغسق', 'Fjord': 'مضيق بحري', 'Aurora': 'الشفق القطبي', 'Cocoa': 'كاكاو', 'More looks': 'مظاهر أخرى',
   'Hide the side panel': 'إخفاء اللوحة الجانبية', 'Show the side panel': 'إظهار اللوحة الجانبية', 'Drag to resize, double-click to reset': 'اسحب لتغيير الحجم، وانقر مرتين لإعادة التعيين',
 };

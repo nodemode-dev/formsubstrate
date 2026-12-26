@@ -6,6 +6,7 @@ import { Commands } from '../commands';
 import { t } from '../i18n';
 import { PopupMenu, trimMenu, type MenuItem } from '../menu';
 import { toast } from '../toast';
+import { closeUnlessKeyboard, isFinger } from '../typing';
 import { lsp, type ActionChoice } from './lsp';
 
 const REST_MS = 300;
@@ -56,7 +57,7 @@ const steer = (menu: PopupMenu, back: () => void): void => {
     else if (e.key === 'Escape' || e.key === 'Tab') { stop(); menu.close(); back(); }
   }, true);
   window.addEventListener('blur', () => menu.close());
-  window.addEventListener('resize', () => menu.close());
+  closeUnlessKeyboard(() => menu.close(), () => menu.refit());
 };
 
 class ChoiceMenu {
@@ -266,7 +267,7 @@ const contextHandler = EditorView.domEventHandlers({
   contextmenu(e, view) {
     if (!appCommands || (e.target instanceof Element && e.target.closest('.cm-gutters, .cm-panels, .cm-tooltip'))) return false;
     e.preventDefault();
-    const byKey = e.button !== 2 && !e.ctrlKey;
+    const byKey = e.button !== 2 && !e.ctrlKey && !isFinger(e);
     let x = e.clientX, y = e.clientY;
     if (byKey) {
       const at = view.coordsAtPos(view.state.selection.main.head), box = view.dom.getBoundingClientRect();

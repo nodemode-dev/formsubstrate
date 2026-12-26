@@ -2,7 +2,6 @@ import json
 import logging
 import re
 
-import keyring
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 
 from app.core import config
@@ -82,6 +81,8 @@ def migrate_keyring() -> list[str]:
     marker = config.data_dir() / KEYRING_MARKER
     if marker.exists() or config.is_android():
         return []
+    import keyring
+
     notes: list[str] = []
     copied: list[str] = []
     for service, name in _candidates():

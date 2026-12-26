@@ -52,6 +52,7 @@ import { REOPENED_EVENT, reopenLastWorkspace } from './ui/reopen';
 import { applyUiFontSize, followSystemTheme, loadPrefs, updatePrefs, type Prefs } from './ui/prefs';
 import { readScale, scaleChord, UI_SCALE_EVENT, UI_SCALE_MAX, UI_SCALE_MIN, zoomIn, zoomOut, zoomReset } from './ui/ui-scale';
 import { SettingsDialog } from './ui/settings';
+import { installSaveCopy } from './ui/save-copy';
 import { StatusBar } from './ui/status';
 import { Tabs } from './ui/tabs';
 import { loadXterm, TerminalDock } from './ui/terminal-dock';
@@ -183,6 +184,7 @@ export async function startApp(): Promise<void> {
   let preview: PreviewApi | null = null;
   const openInEditor = async (path: string, line?: number, col?: number): Promise<void> => {
     if (!editor) return;
+    if (document.documentElement.dataset.form === 'phone') wb.toggleSidebar(false);
     if (preview?.openMedia(path)) return;
     if (!(await editor.open(path, line, col))) return;
     store.openDoc({ id: path, path, name: path.split('/').pop() || path, modified: editor.isDirty(path) });
@@ -204,6 +206,7 @@ export async function startApp(): Promise<void> {
   const android = onAndroid();
   commands.blocked = (cmd) => (later.has(cmd.id) ? t('Not available yet') : android && DESKTOP_ONLY.test(cmd.id) ? t('Not available on Android') : '');
   installAndroidDock(commands);
+  installSaveCopy({ store, commands, unsaved: (path) => editor?.unsavedText(path) ?? null });
   const dock = new TerminalDock(root, commands);
 
   let lastField: HTMLElement | null = null;
@@ -324,7 +327,7 @@ export async function startApp(): Promise<void> {
   const keysReady = adoptSavedKeys(commands);
 
   const menus: MenuDef[] = [
-    { label: 'File', items: ['open-folder', 'open-file', 'open-recent', 'clone-repo', 'new-form-app', '-', 'save', 'save-all', '-', 'close-tab', '-', 'workspace-trust', 'settings', '-', 'quit'] },
+    { label: 'File', items: ['open-folder', 'open-file', 'open-recent', 'clone-repo', 'new-form-app', '-', 'save', 'save-all', ...(commands.get('save-copy') ? ['save-copy'] : []), '-', 'close-tab', '-', 'workspace-trust', 'settings', '-', 'quit'] },
     { label: 'Edit', items: ['undo', 'redo', '-', 'cut', 'copy', 'paste', '-', 'select-all', '-', 'find', 'search-in-files'] },
     { label: 'Selection', items: ['select-all', '-', 'select-next', 'select-all-occurrences'] },
     { label: 'View', items: ['home-toggle', 'command-palette', '-', 'toggle-sidebar', 'toggle-right-panel', 'toggle-split', 'focus-files', 'focus-search', 'view-graph', 'view-studio', 'studio-new', '-', 'toggle-word-wrap', '-', 'md-preview-toggle', 'md-preview-side', '-', 'toggle-theme', 'desktop-titlebar', '-', 'zoom-in', 'zoom-out', 'zoom-reset'] },
@@ -344,7 +347,9 @@ export async function startApp(): Promise<void> {
       const folder = path.slice(0, path.lastIndexOf('/'));
       const ws = store.workspace?.path;
       if (folder && (!ws || (path !== ws && !path.startsWith(`${ws}/`)))) await openFolderAt(folder);
-      await openInEditor(path);
+      home.hide();
+      const root = store.workspace?.path ?? '';
+      await openInEditor(path.startsWith(`${root}/`) ? path.slice(root.length + 1) : path.slice(folder.length + 1));
     }
   })().catch((err: unknown) => toast(err instanceof Error ? err.message : String(err), 'error')); });
   new TrustBanner(document.getElementById('overlay-root') ?? stage, store);

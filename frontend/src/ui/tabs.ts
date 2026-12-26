@@ -1,8 +1,10 @@
+import { systemPlaces } from '../io/save-file';
 import { Commands } from './commands';
 import { el, patchList, q, setClass, setText, setTitle } from './dom';
 import { PopupMenu } from './menu';
 import { icon } from './icons';
 import { t } from './i18n';
+import { askSaveCopy } from './save-copy';
 import type { OpenDoc, WorkspaceStore } from './workspace-store';
 
 const APP = 'Substrate';
@@ -39,14 +41,14 @@ export class Tabs {
       if (tab?.dataset.key) this.requestClose(tab.dataset.key);
     });
     this.menu.panel.classList.add('cv-wb-context');
-    this.menuCommands.add({ id: 'tab-history', label: 'Open File History', enabled: () => !!this.menuPath, run: () => { window.dispatchEvent(new CustomEvent('formsubstrate:open-history', { detail: { path: this.menuPath, session: null } })); } });
+    this.menuCommands.add({ id: 'tab-save-copy', label: 'Save a Copy...', run: () => { askSaveCopy({ path: this.menuPath, kind: 'file' }); } }, { id: 'tab-history',label: 'Open File History', enabled: () => !!this.menuPath, run: () => { window.dispatchEvent(new CustomEvent('formsubstrate:open-history', { detail: { path: this.menuPath, session: null } })); } });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.menu.isOpen) this.menu.close(); });
     strip.addEventListener('contextmenu', (e) => {
       e.preventDefault();
       const d = this.store.docs.find((x) => x.id === tabOf(e)?.dataset.key);
       if (!d || d.id !== d.path || !this.store.workspace) return;
       this.menuPath = d.path;
-      this.menu.setItems(['tab-history']);
+      this.menu.setItems(systemPlaces() ? ['tab-save-copy', '-', 'tab-history'] : ['tab-history']);
       this.menu.openAt(e.clientX, e.clientY);
     });
     strip.addEventListener('keydown', (e) => this.onKey(e, tabOf(e)));

@@ -70,3 +70,11 @@ A provider that is not configured (no key for a hosted preset) now answers `ok: 
 - logged: v0.27.0 · 2026-12-11
 
 A Claude Code turn read standard output to its end and only then read standard error. A turn that wrote more than a pipe holds to standard error (a long warning or a stack trace) blocked there while its output was still being waited for, and ended as a timeout after `CLAUDE_TURN_TIMEOUT` instead of with its error. Standard error is now read in a task started beside the output loop, and its text is what an exit with no answer reports. A turn that times out is killed and now waited for, so it leaves no zombie process behind, and the standard error read is cancelled.
+
+### backend/app/services/cogentics/roster.py; backend/app/routers/cogentics.py · ping
+
+- refers-to: backend/app/services/cogentics/roster.py; backend/app/routers/cogentics.py :: ping and the stream's keepalive
+- kind: decision
+- logged: v0.31.0 · 2026-12-25
+
+The stream's keepalive was an SSE comment, which a page cannot see, so the window could not tell a quiet channel from a dead link. It is now a `{"type":"ping"}` message. An EventSource cannot send, so `POST /api/cogentics/channels/{name}/ping` (window token) asks for one and it comes down the channel's streams.

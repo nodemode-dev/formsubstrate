@@ -3,6 +3,7 @@ import { promptName } from '../dialogs';
 import { el, q, setClass, setHidden, setStyleVar, setText, setTitle } from '../dom';
 import { t } from '../i18n';
 import { icon } from '../icons';
+import { FINGER_REACH, isFinger, slop } from '../typing';
 import { studio } from './api';
 import { CtxMenu, type CtxItem } from './context-menu';
 import { KIND_LIST, kindMeta, NODE_H, NODE_W } from './kinds';
@@ -26,6 +27,8 @@ type Gesture =
   | { mode: 'pan'; sx: number; sy: number; vx: number; vy: number }
   | { mode: 'node'; id: string; dx: number; dy: number; moved: boolean }
   | { mode: 'wire'; from: string; x: number; y: number };
+
+interface Touch { id: number; x: number; y: number; moved: boolean; edge: string }
 
 const snap = (n: number): number => Math.round(n / GRID) * GRID;
 
@@ -69,6 +72,7 @@ export class StudioCanvas {
   private readonly resizer: ResizeObserver;
   private view: View = { x: 40, y: 40, k: 1 };
   private gesture: Gesture | null = null;
+  private touch: Touch | null = null;
   private miniOpen = true;
   private needFit = true;
   private frame = 0;
@@ -555,33 +559,42 @@ export class StudioCanvas {
       const target = e.target instanceof Element ? e.target : null;
       if (!target || target.closest('.cv-st-ui')) return;
       if (e.button === 2) return;
+      if (isFinger(e) && !e.isPrimary && this.gesture) return;
       stage.focus({ preventScroll: true });
       const port = target.closest('.cv-st-port.is-out');
       const nodeEl = target.closest<HTMLElement>('.cv-st-node');
       const edgeEl = target.closest<Element>('[data-edge]');
-      if (port && nodeEl?.dataset.key) {
+      const wireFrom = isFinger(e) ? this.portNear(e.clientX, e.clientY, 'out') : port ? nodeEl?.dataset.key : '';
+      this.touch = isFinger(e) ? { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, edge: '' } : null;
+      if (wireFrom) {
         const w = this.toWorld(e.clientX, e.clientY);
-        this.gesture = { mode: 'wire', from: nodeEl.dataset.key, x: w.x, y: w.y };
-        studio.select({ kind: 'node', id: nodeEl.dataset.key });
+        this.gesture = { mode: 'wire', from: wireFrom, x: w.x, y: w.y };
+        studio.select({ kind: 'node', id: wireFrom });
       } else if (nodeEl?.dataset.key) {
         const id = nodeEl.dataset.key;
         const p = this.pos.get(id) ?? { x: 0, y: 0 };
         const w = this.toWorld(e.clientX, e.clientY);
         this.gesture = { mode: 'node', id, dx: w.x - p.x, dy: w.y - p.y, moved: false };
         studio.select({ kind: 'node', id });
-      } else if (edgeEl instanceof Element && edgeEl.getAttribute('data-edge')) {
+      } else if (!this.touch && edgeEl instanceof Element && edgeEl.getAttribute('data-edge')) {
         studio.select({ kind: 'edge', id: edgeEl.getAttribute('data-edge') as string });
         return;
       } else {
-        studio.select(null);
+        if (this.touch) this.touch.edge = this.edgeNear(e.clientX, e.clientY);
+        if (!this.touch?.edge) studio.select(null);
         this.gesture = { mode: 'pan', sx: e.clientX, sy: e.clientY, vx: this.view.x, vy: this.view.y };
         setClass(stage, 'is-panning', true);
       }
       try { stage.setPointerCapture(e.pointerId); } catch { return; }
     });
     stage.addEventListener('pointermove', (e) => {
-      const g = this.gesture;
+      const g = this.gesture, finger = this.touch;
       if (!g) return;
+      if (finger) {
+        if (e.pointerId !== finger.id) return;
+        if (!finger.moved && Math.hypot(e.clientX - finger.x, e.clientY - finger.y) < slop(e, 0)) return;
+        finger.moved = true;
+      }
       if (g.mode === 'pan') {
         this.view = { ...this.view, x: g.vx + (e.clientX - g.sx), y: g.vy + (e.clientY - g.sy) };
         this.applyView();
@@ -603,19 +616,25 @@ export class StudioCanvas {
       }
     });
     const finish = (e: PointerEvent, cancelled: boolean): void => {
-      const g = this.gesture;
+      const g = this.gesture, finger = this.touch;
+      if (finger && e.pointerId !== finger.id) return;
       this.gesture = null;
+      this.touch = null;
       setClass(stage, 'is-panning', false);
       setClass(this.wirePath, 'is-off', true);
       if (!g) return;
       this.release(e.pointerId);
       if (cancelled) { this.sync(); return; }
+      if (finger && !finger.moved) {
+        if (finger.edge) studio.select({ kind: 'edge', id: finger.edge });
+        return;
+      }
       if (g.mode === 'node' && g.moved) {
         const p = this.pos.get(g.id);
         if (p) studio.engine.dispatch({ type: 'move_node', id: g.id, x: p.x, y: p.y }, 'canvas');
       } else if (g.mode === 'wire') {
         const under = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('.cv-st-node');
-        const to = under?.dataset.key;
+        const to = under?.dataset.key ?? (finger ? this.portNear(e.clientX, e.clientY, 'in') : '');
         if (to && to !== g.from) this.connect(g.from, to);
         else if (!under) {
           const r = stage.getBoundingClientRect();
@@ -720,6 +739,31 @@ export class StudioCanvas {
       this.view = { ...this.view, x: r.width / 2 - wx * this.view.k, y: r.height / 2 - wy * this.view.k };
       this.applyView();
     });
+  }
+
+  private portNear(x: number, y: number, side: 'in' | 'out'): string {
+    let best = '', least = FINGER_REACH;
+    for (const [id, nv] of this.nodes) {
+      const port = nv.el.querySelector(`.cv-st-port.is-${side}`)?.getBoundingClientRect();
+      if (!port?.width) continue;
+      const dx = x - port.left - port.width / 2, far = Math.hypot(dx, y - port.top - port.height / 2);
+      const inward = side === 'out' ? -dx : dx;
+      if (far > least || inward > nv.el.getBoundingClientRect().width / 4) continue;
+      least = far;
+      best = id;
+    }
+    return best;
+  }
+
+  private edgeNear(x: number, y: number): string {
+    for (const far of [0, 8, 15, FINGER_REACH]) {
+      for (let i = 0; i < (far ? 12 : 1); i += 1) {
+        const a = (i * Math.PI) / 6;
+        const id = document.elementFromPoint(x + Math.cos(a) * far, y + Math.sin(a) * far)?.closest('.cv-st-stage [data-edge]')?.getAttribute('data-edge');
+        if (id) return id;
+      }
+    }
+    return '';
   }
 
   private release(pointerId: number): void {

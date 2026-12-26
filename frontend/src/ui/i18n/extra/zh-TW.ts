@@ -87,6 +87,7 @@ export const zhTW: Record<string, string> = {
   'The key store cannot be read': '無法讀取金鑰儲存區',
   'This app may not run commands in Termux yet.': '此應用程式尚不能在 Termux 中執行指令。',
   'Use Ollama for API Agents': '為 API 代理程式使用 Ollama',
-  'Graphite': '石墨', 'Dusk': '黃昏', 'Fjord': '峽灣', 'Aurora': '極光', 'Cocoa': '可可', 'More looks': '更多外觀',
+  'Save a Copy': '儲存副本',
+  'Graphite':'石墨', 'Dusk': '黃昏', 'Fjord': '峽灣', 'Aurora': '極光', 'Cocoa': '可可', 'More looks': '更多外觀',
   'Hide the side panel': '隱藏側邊面板', 'Show the side panel': '顯示側邊面板', 'Drag to resize, double-click to reset': '拖曳可調整大小，按兩下可重設',
 };

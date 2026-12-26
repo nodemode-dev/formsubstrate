@@ -1,3 +1,4 @@
+import { placeOf, systemPlaces } from '../io/save-file';
 import { browseDir, type BrowseEntry, type BrowseListing } from '../io/workspace';
 import { Dialog } from './dialogs';
 import { el, patchList, q, setClass, setDisabled, setHidden, setText, setTitle } from './dom';
@@ -39,6 +40,7 @@ class PathPicker extends Dialog {
   private mode: PickMode = 'folder';
   private listing: BrowseListing | null = null;
   private selected = '';
+  private tapped = false;
   private run = 0;
   private rowId = 0;
   private buffer = '';
@@ -78,9 +80,13 @@ class PathPicker extends Dialog {
     this.typedInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); void this.goTyped(); } });
     this.list.addEventListener('click', (e) => {
       const row = e.target instanceof Element ? e.target.closest<HTMLElement>('.cv-pp-row') : null;
-      if (row?.dataset.key) this.select(row.dataset.key, false);
+      if (!row?.dataset.key) return;
+      this.tapped = systemPlaces() && (e as PointerEvent).pointerType !== 'mouse';
+      if (this.tapped && this.entry(row.dataset.key)?.kind === 'dir') this.activate(row.dataset.key);
+      else this.select(row.dataset.key, false);
     });
     this.list.addEventListener('dblclick', (e) => {
+      if (this.tapped) return;
       const row = e.target instanceof Element ? e.target.closest<HTMLElement>('.cv-pp-row') : null;
       if (row?.dataset.key) this.activate(row.dataset.key);
     });
@@ -96,7 +102,7 @@ class PathPicker extends Dialog {
     setText(this.choose, t(mode === 'folder' ? 'Open folder' : 'Open file'));
     this.choose.dataset.en = mode === 'folder' ? 'Open folder' : 'Open file';
     this.choose.dataset.shown = this.choose.textContent ?? '';
-    setHidden(this.typed, !loadPrefs().allowTypedPaths);
+    setHidden(this.typed, systemPlaces() || !loadPrefs().allowTypedPaths);
     this.selected = '';
     if (!(await this.load(this.last[mode], true)) && !(await this.load('', true))) return null;
     const done = new Promise<string | null>((resolve) => { this.resolve = resolve; });
@@ -160,7 +166,7 @@ class PathPicker extends Dialog {
   private paint(): void {
     const l = this.listing;
     if (!l) return;
-    patchList(this.crumbs, crumbsOf(l.path), {
+    patchList(this.crumbs, crumbsOf(l.path).filter((c) => !systemPlaces() || c.path === l.home || c.path.startsWith(`${l.home}/`)), {
       key: (c) => c.path,
       create: (c) => { const b = el<HTMLButtonElement>('<button class="cv-pp-crumb" type="button"></button>'); setText(b, c.label); b.dataset.path = c.path; return b; },
       update: (n, c) => { setText(n, c.label); n.dataset.path = c.path; },
@@ -191,7 +197,7 @@ class PathPicker extends Dialog {
     if (!l) return;
     setClass(this.status, 'is-error', false);
     const e = this.selected ? this.entry(this.selected) : null;
-    setText(this.status, e ? e.path : l.truncated ? `${l.path} · ${t('showing the first entries only')}` : l.path);
+    setText(this.status, e ? placeOf(e.path) : l.truncated ? `${placeOf(l.path)} · ${t('showing the first entries only')}` : placeOf(l.path));
     const folder = this.mode === 'folder';
     setDisabled(this.choose, folder ? false : !(e && e.kind === 'file'));
   }

@@ -19,6 +19,8 @@ backend/
   app/routers/terminal.py      terminals and the multiplexed websocket (same log)
   app/routers/sessions.py      agent sessions and their event stream (same log)
   app/routers/skills.py        read-only installed skills (same log)
+  app/routers/window_store.py, app/services/window_store.py  the window's settings kept on Android (same log)
+  app/routers/outbox.py, app/services/outbox.py  bytes made in the window, for Android's save sheet (same log)
   requirements.txt             pinned engine packages, each with its licence
   requirements_macos.txt       unpinned list used by oc_install on macOS
   HASHOUT_LOG.md               this log
@@ -665,3 +667,19 @@ FormPortal and FormMCP read this file to start an app's tools, and Substrate had
 - logged: v0.30.0 · 2026-12-21
 
 Inside an AppImage the engine runs from a mount that goes away when it ends, and a window opened from that mount loses its files with it. When `APPIMAGE` and `APPDIR` say the engine is inside the mount, the AppImage itself is opened in place of the program beside the engine.
+
+### backend/formsubstrate_android.py; app/routers/secrets.py; app/services/ide_link.py · packages Android does not have, and the reason of a failed start
+- refers-to: backend/formsubstrate_android.py :: _environment, _Reasons, start, window_script; backend/app/routers/secrets.py :: migrate_keyring; backend/app/services/ide_link.py :: enabled and its imports
+- kind: fix
+- logged: v0.31.0 · 2026-12-25
+
+Android stopped with "No module named 'keyring'": `routers/secrets.py` imported it when it was loaded, and `requirements_android.txt` leaves it out because Android has no system keychain. Behind it `ide_link.py` did the same with `websockets`. Both imports now happen only where a desktop needs them. A module that `app.main` loads may import at its top only what `requirements_android.txt` lists.
+
+uvicorn ends with exit code 3 for every failure at start, which tells nobody anything. `start()` listens to `uvicorn.error` while it waits and puts the first real line in the error. A start that runs past its limit tells its server to stop, so a second try does not leave two engines.
+
+### setup/android_start_check; setup/build_android; .github/workflows/ci.yml · android-start
+- refers-to: setup/android_start_check (whole file); setup/build_android :: the check before the APK, app/presets; .github/workflows/ci.yml :: android-start
+- kind: rationale
+- logged: v0.31.0 · 2026-12-25
+
+CI installed the desktop's packages only, so an import that Android lacks went unseen until a person opened the app. The check starts the engine through `formsubstrate_android.py` with only the Android packages and Android's limits imitated: `sys.platform` is "android", no `sys.executable`, no other programs, no hard links. It reads every GET route that needs no argument, searches with a regular expression, previews a replace, tries a clone and saves a key, leaves a lock behind, kills itself and starts again. A failed start or a 500 fails it. The released 0.30.1 fails it at `keyring`. It is an imitation on Linux: it says nothing about the Kotlin, the WebView or the wheels built for Arm.

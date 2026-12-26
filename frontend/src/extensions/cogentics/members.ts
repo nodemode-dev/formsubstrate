@@ -27,6 +27,11 @@ export class MemberRail {
     this.paint();
   }
 
+  settle(members: Member[], running: Set<string>): void {
+    for (const h of Array.from(this.live.keys())) if (!running.has(h)) this.live.delete(h);
+    this.set(members);
+  }
+
   setLive(handle: string, live: Live): void {
     this.live.set(handle, { ...this.live.get(handle), ...live });
     this.paint();
