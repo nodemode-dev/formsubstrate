@@ -29,7 +29,7 @@ description: Work on formsubstrate's agent sessions, worktrees, review pane, hun
 
 ## Git safety for agents working on this repo
 
-- Do not commit, checkout, reset, stash, rebase, branch or force anything unless the brief says so; the main session commits as `nodemode-ai <mackin@nodemode.ai>` with no trailers.
+- Do not commit, checkout, reset, stash, rebase, branch or force anything unless the brief says so; the main session commits nodemode-ai's own work as `nodemode-ai <mackin@nodemode.ai>` with no trailers. A contributor, and any chat or agent working for one, commits under the contributor's own name and GitHub email, and nobody else's commits are re-authored, re-signed, squashed or rebased.
 - Never `git add -A` over other agents' files; stage named paths only when told to commit.
 - Never run `git clean` or `git checkout -- .` in the live tree: other agents have uncommitted work there.
 - Never write to `frontend/dist` or `src-tauri/target`.

@@ -25,7 +25,7 @@ Agent sessions inside Substrate make their own `sf/<id>` and `sf/run-<id>` branc
 ## Workflow
 
 1. `git switch main && git pull`, then `git switch -c feat/[topic]-[x.y.z]`.
-2. Commit in small steps in the family style. Author and committer are `nodemode-ai <mackin@nodemode.ai>`, with no co-author or attribution trailer and no "Generated with" line.
+2. Commit in small steps in the family style. On nodemode-ai's own work, author and committer are `nodemode-ai <mackin@nodemode.ai>`; a contributor, and any chat or agent working for one, commits under the contributor's own name and GitHub email, and nobody else's commits are re-authored, re-signed, squashed or rebased. No co-author or attribution trailer and no "Generated with" line.
 3. For a release, the last commit bumps every version site: `chore(release): x.y.z` (the list is on the wiki's Releasing page).
 4. `fpush` signs the commits, pushes, opens the pull request into `main` and merges it with a merge commit when the checks pass.
 5. Delete the branch after the merge.
