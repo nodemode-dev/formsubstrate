@@ -59,6 +59,20 @@ jobs:
             bash -n "$f"
           done
 
+  android-start:
+    name: the engine starts as on Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: backend/requirements_android.txt
+      - name: Start the engine twice with only the Android packages
+        run: setup/android_start_check
+
   shell:
     name: shell (${{ matrix.os }})
     runs-on: ${{ matrix.os }}

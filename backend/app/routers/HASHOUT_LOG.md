@@ -518,3 +518,10 @@ Checked for the family's terminal rule: the shell tab starts the person's shell 
 - logged: v0.31.1 · 2026-12-25
 
 On a disk that ignores letter case the new name of `readme.md` to `README.md` "exists": it is the file itself. The rename goes ahead when both names lead to the same entry and the folder does not list the new spelling. The listing is what tells this from two hard links to one file, where a rename would silently do nothing; it also covers names that differ only in how an accent is written, as macOS allows. Checked with a stand-in for such a disk, not on macOS or Windows.
+
+### backend/app/routers/workspace.py · browse on Android
+- refers-to: backend/app/routers/workspace.py :: browse
+- kind: fix
+- logged: v0.31.0 · 2026-12-25
+
+The folder picker started in the app's private files folder, beside the engine's own data folder. On Android it starts in `Projects` and answers 403 for anything outside it.

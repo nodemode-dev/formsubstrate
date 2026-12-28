@@ -147,3 +147,11 @@ The Preferences row helpers showed their label as given, so the check never saw 
 - logged: v0.31.1 · 2026-12-25
 
 "the folder, if it is empty" takes the place of "the folder and everything in it" in each table, with three new sentences beside it. The first and "no longer on disk. The text stays in the tab." follow a file name and a colon, and "Git repositories without a commit are not in the snapshot" is followed by a colon and names. They are machine translations with each table's own words for workspace, snapshot, commit, hook, tool and task, not reviewed by native speakers.
+
+### frontend/src/ui/i18n/extra · Save a Copy
+
+- refers-to: frontend/src/ui/i18n/extra/ (27 tables)
+- kind: rationale
+- logged: v0.31.0 · 2026-12-25
+
+The one new string of 0.31.0. es-MX and fr-CA take it from their parents. The translations were written by an agent and not read by native speakers.

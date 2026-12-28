@@ -13,7 +13,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 
-from app.core import gitsafe, trust, workspace_root as ws
+from app.core import config, gitsafe, trust, workspace_root as ws
 from app.core.binres import find_bin
 from app.core.local_guard import require_window
 from app.services import textsearch as ts
@@ -190,11 +190,14 @@ def _browse_roots() -> list[str]:
 
 @router.get("/workspace/browse")
 def browse(path: str = "", files: bool = False, hidden: bool = False) -> dict:
-    home = os.path.expanduser("~")
+    inner = config.is_android()
+    home = os.path.join(os.path.expanduser("~"), "Projects") if inner else os.path.expanduser("~")
     target = path or home
     if "\0" in target or not os.path.isabs(target):
         raise HTTPException(status_code=400, detail="path must be absolute")
     real = os.path.normpath(target)
+    if inner and real != home and not real.startswith(home + os.sep):
+        raise HTTPException(status_code=403, detail="only the Projects folder can be opened on Android")
     if not os.path.isdir(real):
         raise HTTPException(status_code=404, detail="not a directory")
     entries: list[dict] = []
@@ -217,8 +220,8 @@ def browse(path: str = "", files: bool = False, hidden: bool = False) -> dict:
     except PermissionError:
         raise HTTPException(status_code=403, detail="permission denied")
     entries.sort(key=lambda e: (e["kind"] != "dir", e["name"].lower(), e["name"]))
-    parent = os.path.dirname(real)
-    return {"path": real, "parent": parent if parent != real else None, "home": home, "roots": _browse_roots(), "entries": entries, "truncated": truncated}
+    parent = real if inner and real == home else os.path.dirname(real)
+    return {"path": real, "parent": parent if parent != real else None, "home": home, "roots": [home] if inner else _browse_roots(),"entries": entries, "truncated": truncated}
 
 
 @router.delete("/workspace/recent", dependencies=OWNER)

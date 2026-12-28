@@ -11,11 +11,16 @@ Since v0.29.0 these parts follow the Form suite contracts. Keep their shapes whe
 
 - `android/` is FormPDF's Kotlin and Chaquopy shell with Substrate's names (`ai.nodemode.formsubstrate`, minSdk 34, arm64-v8a). `setup/build_android [version]` writes `release-dist/formsubstrate-[version]-android-arm64.apk`; `setup/android_wheels.py` builds pydantic-core, `setup/notices_android.py` writes the APK's notices.
 - `Termux.kt`, `EngineProvider.kt` and `SecretKey.kt` are shared family files: copy new versions unchanged except the package line. No manifest permission of its own; `EngineProvider.clear()` on stop, failed start and when the engine's thread ends.
-- `backend/formsubstrate_android.py` starts the engine on a free loopback port, data in `files/FormSubstrate`, the person's folders in `files/Projects`, and puts the window key in `FORMSUBSTRATE_WINDOW_TOKEN` before the engine is imported. The shell injects `window.__FORMSUBSTRATE_WINDOW_KEY` and `window.__FORM_PLATFORM__` for the engine's origin only.
+- `backend/formsubstrate_android.py` starts the engine on its last loopback port when that is free (`runtime.steady_port`), data in `files/FormSubstrate`, the person's folders in `files/Projects`, and puts the window key in `FORMSUBSTRATE_WINDOW_TOKEN` before the engine is imported. The shell injects `window.__FORMSUBSTRATE_WINDOW_KEY` and `window.__FORM_PLATFORM__` for the engine's origin only.
 - `config.is_android()` gates the engine: terminals, sessions, tasks, graph runs, the Claude Code connection and agent installs answer 409 through `local_guard.desktop_only`. The window greys the same commands with Not available on Android (`DESKTOP_ONLY` in `app.ts`).
 - The window reads the form factor before the first paint (`data-os`, `data-form` on the root): touch sizes on tablet and phone, one column on phone with the side panels over the editor, the full menu row on every form factor scrolling sideways (`styles/android.css`).
 - The dock on Android opens the Agents pane (`ui/android-dock.ts`): Termux agents found, or the two setup steps, plus Providers and Use Ollama for API Agents.
 - View and Send take `content:` addresses only, text types, at most 32 MB, copied into `Projects/Inbox`.
+- Imports: a module that `app.main` loads may import at its top only what `backend/requirements_android.txt` lists. After an engine change run `setup/android_start_check` (Python 3.13; CI job `android-start`): it starts the engine twice with Android's packages and limits and fails on a 500.
+- Saving out: use `saveBlob`, `saveFile` and `saveFolder` in `io/save-file.ts`, never a download link of your own. Wait for the answer, use the name it gives, say nothing on an empty one. The bridge is `FormsubstrateAndroid.save(token, path, name, mime)` and `saveFolder(token, path)`; bytes made in the window go through `POST /api/android/outbox` first.
+- Settings: `localStorage` is kept by `PUT /api/window/store` (`services/window_store.py`), and `window_script()` puts it back at document start. Names that look like a secret are not kept.
+- Live links: use `WatchedStream` and `onReturn` in `io/live.ts`; a keepalive must be a message the page can see. The shell sends `form-resume` in onResume.
+- Keyboard and fingers: a popup that closes on resize goes through `closeUnlessKeyboard`; hit areas use `reach` and `slop` (`ui/typing.ts`).
 
 ## Providers and keys
 

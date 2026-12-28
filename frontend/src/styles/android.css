@@ -1,4 +1,39 @@
-:root[data-form="tablet"], :root[data-form="phone"] { --ctl-sm: 32px; --ctl-md: 40px; }
+:root[data-form="tablet"], :root[data-form="phone"] { --ctl-sm: 36px; --ctl-md: 40px; --ctl: 40px; --ctl-lg: 44px; --size-field: 40px; --cv-titlebar-h: 48px; --cv-tabs-h: 44px; --cv-status-h: 36px; }
+:where(:root[data-os="android"]) button { align-items: normal; }
+:root:is([data-form="tablet"], [data-form="phone"]) .cv-tb-app { display: none; }
+:root[data-os="android"] .cv-wb-rail { overflow-y: auto; overscroll-behavior: contain; }
+:root[data-os="android"] .cv-wb-act { flex: none; }
+:root[data-os="android"] :is(.cv-dbg, .cv-rc, .cv-tg, .cv-ap, .cv-au, .cx) { overflow-y: auto; overscroll-behavior: contain; }
+:root[data-os="android"] .cv-sg-row { height: var(--ctl-sm); }
+:root[data-os="android"] { --ft-dock-cap: min(70vh, max(var(--ctl-md), calc(100vh - var(--cv-titlebar-h) - var(--cv-status-h) - var(--ft-dock-reserve)))); }
+:root[data-os="android"] .cm-panels { max-height: 40vh; overflow-y: auto; overscroll-behavior: contain; }
+:root[data-os="android"] .cm-panels .cm-search { padding-right: var(--ctl-md); }
+:root[data-os="android"] .cm-panels .cm-search :is(.cm-button, [name="close"]) { min-width: var(--ctl-sm); min-height: var(--ctl-sm); }
+:root[data-os="android"] .cv-wb-right-tabs { flex: 0 1 auto; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; }
+:root[data-os="android"] .cv-wb-rtab { flex: none; }
+:root[data-os="android"] :is(.cv-gr-bar, .cv-st-top) { overflow-x: auto; overscroll-behavior-x: contain; }
+:root[data-os="android"] :is(.cv-gr-bar, .cv-st-top) > * { flex-shrink: 0; }
+:root[data-os="android"] .cv-gr-count { min-width: max-content; }
+:root[data-os="android"] :is(.cv-gr-mm, .cv-st-mm) { width: var(--ctl-sm); height: var(--ctl-sm); }
+:root[data-os="android"] .cv-st-mm { bottom: calc(var(--space-3) + var(--ctl-md) + var(--space-2)); }
+:root[data-os="android"] .cv-st-mini { bottom: calc(var(--space-3) + var(--ctl-md) + var(--space-2) + var(--ctl-sm)); }
+@media (max-width: 900px) {
+  :root[data-os="android"] .cv-st-main { flex-direction: column; }
+  :root[data-os="android"] .cv-st-palette { width: auto; overflow-x: auto; overflow-y: hidden; border-right: 0; border-bottom: 1px solid var(--line-1); }
+  :root[data-os="android"] .cv-st-pal-list { flex-direction: row; }
+  :root[data-os="android"] .cv-st-pal-item { flex: none; width: auto; min-height: var(--ctl-md); }
+  :root[data-os="android"] :is(.cv-st-pal-h, .cv-st-pal-help, .cv-st-pal-tip) { display: none; }
+  :root[data-os="android"] :is(.cv-st-side, .cv-st-codepane:not(.is-wide)) { flex: 0 1 40%; width: auto; border-left: 0; border-top: 1px solid var(--line-1); }
+}
+:root[data-form="phone"] .cv-prefs-dlg :is(.cv-field:not(.cv-toggle-row, .cv-check), .cv-dialog-row) { display: flex; flex-wrap: wrap; row-gap: var(--space-1); }
+:root[data-form="phone"] .cv-prefs-dlg :is(.cv-field:not(.cv-toggle-row, .cv-check), .cv-dialog-row) > * { flex: 1 1 100%; min-width: 0; }
+:root[data-form="phone"] .cv-prefs-dlg :is(.cv-field, .cv-dialog-row) > :is(.cv-btn, .cv-icon-btn, input[type="color"], input[type="checkbox"], input[type="radio"]) { flex: 0 0 auto; }
+:root[data-os="android"] :is(.cv-tab-close, .cv-toast-close) { width: var(--ctl-sm); height: var(--ctl-sm); }
+:root[data-os="android"] .cv-toast-action { height: var(--ctl-sm); padding: 0 var(--space-3); }
+:root[data-os="android"] .cv-dialog-foot .cv-btn { height: var(--ctl-md); }
+:root[data-os="android"] input[type="range"] { min-height: var(--ctl-sm); }
+:root[data-os="android"] :is(.cv-scrub, .cv-scrubnum) { touch-action: pan-y; }
+:root[data-os="android"] .cv-numpop { height: var(--ctl-sm); touch-action: none; }
 :root[data-os="android"] .cv-menubar { min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
 :root[data-os="android"] .cv-menubar::-webkit-scrollbar { display: none; }
 :root[data-form="tablet"] .cv-menu-btn, :root[data-form="phone"] .cv-menu-btn { flex: none; padding: 0 var(--space-3); font-size: var(--fs-13); }

@@ -379,6 +379,13 @@ export class EditorHost {
     return d ? this.liveState(d).doc.toString() : null;
   }
 
+  unsavedText(path: string): string | null {
+    const d = this.docs.get(path);
+    if (!d?.dirty) return null;
+    const doc = this.liveState(d).doc;
+    return doc.sliceString(0, doc.length, d.eol);
+  }
+
   dirtyPaths(): string[] {
     return [...this.docs.values()].filter((d) => d.dirty).map((d) => d.path);
   }

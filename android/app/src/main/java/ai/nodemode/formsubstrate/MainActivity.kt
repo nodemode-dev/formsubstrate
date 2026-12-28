@@ -8,6 +8,7 @@ import android.graphics.Color
 import android.hardware.input.InputManager
 import android.net.Uri
 import android.os.Bundle
+import android.util.Log
 import android.view.InputDevice
 import android.view.View
 import android.view.ViewGroup
@@ -18,7 +19,10 @@ import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.Button
 import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
@@ -45,6 +49,7 @@ class MainActivity : AppCompatActivity() {
     private val io = Executors.newSingleThreadExecutor()
     private var choosing: ValueCallback<Array<Uri>>? = null
     private var saving: Pair<String, File>? = null
+    private var savingFolder: Pair<String, File>? = null
     private var form = ""
     private var platform: ScriptHandler? = null
     private var asking: String? = null
@@ -84,8 +89,23 @@ class MainActivity : AppCompatActivity() {
         }
         io.execute {
             val ok = Files.copyOut(this, file, uri)
-            val label = if (ok) Files.displayName(this, uri) ?: file.name else ""
-            runOnUiThread { done(token, label) }
+            val label = Files.displayName(this, uri) ?: file.name
+            runOnUiThread { if (ok) done(token, label) else saveFailed(token, label) }
+        }
+    }
+
+    private val folderSaver = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val (token, folder) = savingFolder ?: return@registerForActivityResult
+        savingFolder = null
+        val tree = result.data?.data
+        if (result.resultCode != RESULT_OK || tree == null) {
+            done(token, "")
+            return@registerForActivityResult
+        }
+        io.execute {
+            val got = Files.copyTree(this, folder, tree)
+            val answer = JSONObject().put("files", got.done).put("of", got.of).put("name", got.name).toString()
+            runOnUiThread { done(token, answer) }
         }
     }
 
@@ -109,9 +129,17 @@ class MainActivity : AppCompatActivity() {
             say(getString(R.string.webview_old))
             return
         }
-        (application as FormsubstrateApp).engine.whenReady { result ->
-            result.onSuccess { open(it) }.onFailure {
-                say(if (it is SecretKeyError) it.message.orEmpty() else getString(R.string.engine_failed, it.message ?: it.javaClass.simpleName))
+        begin()
+    }
+
+    private fun begin() {
+        root.removeAllViews()
+        val engine = (application as FormsubstrateApp).engine
+        engine.whenReady { result ->
+            result.onSuccess { address ->
+                engine.windowScript { kept -> if (!isDestroyed && web == null) open(address, kept) }
+            }.onFailure {
+                if (!isDestroyed) say(if (it is SecretKeyError) it.message.orEmpty() else getString(R.string.engine_failed, it.message ?: it.javaClass.simpleName), ::begin)
             }
         }
     }
@@ -129,16 +157,27 @@ class MainActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         (getSystemService(INPUT_SERVICE) as InputManager).registerInputDeviceListener(devices, null)
+        web?.onResume()
         reform()
     }
 
+    override fun onResume() {
+        super.onResume()
+        web?.evaluateJavascript("window.dispatchEvent(new CustomEvent('form-resume'));", null)
+    }
+
     override fun onStop() {
+        web?.onPause()
         (getSystemService(INPUT_SERVICE) as InputManager).unregisterInputDeviceListener(devices)
         super.onStop()
     }
 
+    // A pen screen can list itself as a mouse too, so whatever is also a screen or a pen does not count.
     private fun pointer(): Boolean = InputDevice.getDeviceIds().any { id ->
-        InputDevice.getDevice(id)?.let { !it.isVirtual && (it.supportsSource(InputDevice.SOURCE_MOUSE) || it.supportsSource(InputDevice.SOURCE_TOUCHPAD)) } == true
+        InputDevice.getDevice(id)?.let {
+            !it.isVirtual && (it.supportsSource(InputDevice.SOURCE_TOUCHPAD) ||
+                it.supportsSource(InputDevice.SOURCE_MOUSE) && !it.supportsSource(InputDevice.SOURCE_TOUCHSCREEN) && !it.supportsSource(InputDevice.SOURCE_STYLUS))
+        } == true
     }
 
     private fun formFactor(): String {
@@ -150,17 +189,21 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun platformScript(): String = "window.__FORM_PLATFORM__ = Object.freeze({os: \"android\", form: \"$form\"});"
+    private fun keyboard(): Boolean = resources.configuration.keyboard == Configuration.KEYBOARD_QWERTY &&
+        resources.configuration.hardKeyboardHidden != Configuration.HARDKEYBOARDHIDDEN_YES
+
+    private fun platformScript(): String =
+        "window.__FORM_PLATFORM__ = Object.freeze({os: \"android\", form: \"${formFactor()}\", keyboard: ${keyboard()}});"
 
     private fun reform() {
-        val now = formFactor()
+        val now = platformScript()
         if (now == form) return
         form = now
         val view = web ?: return
         val here = origin ?: return
         platform?.remove()
-        platform = WebViewCompat.addDocumentStartJavaScript(view, platformScript(), setOf(here))
-        view.evaluateJavascript("${platformScript()}window.dispatchEvent(new CustomEvent('form-platform'));", null)
+        platform = WebViewCompat.addDocumentStartJavaScript(view, now, setOf(here))
+        view.evaluateJavascript("${now}window.dispatchEvent(new CustomEvent('form-platform'));", null)
     }
 
     override fun onDestroy() {
@@ -172,14 +215,27 @@ class MainActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
-    private fun say(text: String) {
+    private fun say(text: String, retry: (() -> Unit)? = null) {
         root.removeAllViews()
-        root.addView(TextView(this).apply {
+        val page = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(48, 48, 48, 48)
+        }
+        page.addView(TextView(this).apply {
             setTextColor(Color.rgb(237, 237, 237))
             textSize = 16f
-            setPadding(48, 48, 48, 48)
+            setTextIsSelectable(true)
             this.text = text
         })
+        if (retry != null) page.addView(
+            Button(this).apply {
+                setText(R.string.try_again)
+                isAllCaps = false
+                setOnClickListener { retry() }
+            },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = 48 },
+        )
+        root.addView(ScrollView(this).apply { addView(page) })
     }
 
     private fun take(intent: Intent?) {
@@ -211,7 +267,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     @SuppressLint("SetJavaScriptEnabled")
-    private fun open(address: Engine.Address) {
+    private fun open(address: Engine.Address, kept: String) {
         origin = address.origin
         val view = WebView(this)
         web = view
@@ -230,9 +286,10 @@ class MainActivity : AppCompatActivity() {
             mediaPlaybackRequiresUserGesture = true
             userAgentString = "$userAgentString FormSubstrate-Android/${BuildConfig.VERSION_NAME}"
         }
+        if (kept.isNotEmpty()) WebViewCompat.addDocumentStartJavaScript(view, kept, setOf(address.origin))
         WebViewCompat.addDocumentStartJavaScript(view, "window.__FORMSUBSTRATE_WINDOW_KEY = ${JSONObject.quote(address.key)};", setOf(address.origin))
-        form = formFactor()
-        platform = WebViewCompat.addDocumentStartJavaScript(view, platformScript(), setOf(address.origin))
+        form = platformScript()
+        platform = WebViewCompat.addDocumentStartJavaScript(view, form, setOf(address.origin))
         view.addJavascriptInterface(Bridge(), "FormsubstrateAndroid")
         view.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
@@ -283,6 +340,10 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+        view.setDownloadListener { _, _, _, mime, _ ->
+            Log.w("FormSubstrate", "a download nobody handles: $mime")
+            Toast.makeText(this, R.string.download_unhandled, Toast.LENGTH_LONG).show()
+        }
         root.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         view.loadUrl(address.origin + "/")
     }
@@ -307,36 +368,66 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun onPage(token: String, path: String, action: (File) -> Unit) = onOurs(token) {
+    private fun onPage(token: String, path: String, name: String, action: (File) -> Unit) = onOurs(token) {
         val file = Files.inside(this, path)
-        if (file == null) done(token, "") else action(file)
+        if (file == null) saveFailed(token, name) else action(file)
+    }
+
+    private fun saveFailed(token: String, name: String) {
+        Toast.makeText(this, getString(R.string.save_failed, name), Toast.LENGTH_LONG).show()
+        done(token, "")
     }
 
     inner class Bridge {
         @JavascriptInterface
-        fun save(token: String, path: String, name: String, mime: String) = onPage(token, path) { file ->
+        fun save(token: String, path: String, name: String, mime: String) = onPage(token, path, name) { file ->
             saving?.let { done(it.first, "") }
             saving = token to file
+            // Android appends an ending when the type does not match the name's own, so the type follows the name.
             val ask = Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-                .setType(mime.ifBlank { "application/octet-stream" })
+                .setType(Files.mimeOf(name))
                 .putExtra(Intent.EXTRA_TITLE, name)
             try {
                 saver.launch(ask)
             } catch (_: ActivityNotFoundException) {
                 saving = null
-                done(token, "")
+                saveFailed(token, name)
             }
         }
 
         @JavascriptInterface
-        fun share(token: String, path: String, name: String, mime: String) = onPage(token, path) { file ->
-            val uri = FileProvider.getUriForFile(this@MainActivity, "$packageName.files", file)
-            val send = Intent(Intent.ACTION_SEND).setType(mime.ifBlank { "application/octet-stream" })
-                .putExtra(Intent.EXTRA_STREAM, uri)
-                .putExtra(Intent.EXTRA_TITLE, name)
-                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            runCatching { startActivity(Intent.createChooser(send, getString(R.string.share_title))) }
-            done(token, name)
+        fun saveFolder(token: String, path: String) = onOurs(token) {
+            val folder = Files.insideFolder(this@MainActivity, path)
+            if (folder == null) {
+                saveFailed(token, File(path).name)
+                return@onOurs
+            }
+            savingFolder?.let { done(it.first, "") }
+            savingFolder = token to folder
+            try {
+                folderSaver.launch(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE))
+            } catch (_: ActivityNotFoundException) {
+                savingFolder = null
+                saveFailed(token, folder.name)
+            }
+        }
+
+        @JavascriptInterface
+        fun share(token: String, path: String, name: String, mime: String) = onPage(token, path, name) { file ->
+            io.execute {
+                val ready = Files.toShare(this@MainActivity, file)
+                runOnUiThread {
+                    val sent = ready != null && runCatching {
+                        val uri = FileProvider.getUriForFile(this@MainActivity, "$packageName.files", ready)
+                        val send = Intent(Intent.ACTION_SEND).setType(mime.ifBlank { Files.mimeOf(name) })
+                            .putExtra(Intent.EXTRA_STREAM, uri)
+                            .putExtra(Intent.EXTRA_TITLE, name)
+                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        startActivity(Intent.createChooser(send, getString(R.string.share_title)))
+                    }.isSuccess
+                    done(token, if (sent) name else "")
+                }
+            }
         }
 
         @JavascriptInterface

@@ -1215,3 +1215,26 @@ A note that cannot be delivered is appended to `hooks/notes/<session>.jsonl` and
 - logged: v0.31.1 · 2026-12-25
 
 git reads a path after `--` as a pattern: staging `app/[id].ts` also staged `app/i.ts`, and `:odd` was no path at all. `run` now adds `--literal-pathspecs`, but only to a call that has something after `--`. It must not go on every call: git hands the setting to the programs it starts, and `stash push --include-untracked` clears the folder with `git clean ... :/`, which then matches nothing, so the untracked files stay behind and the stash cannot be popped (tried with git 2.43). A call that needs a pattern of its own passes `literal=False`.
+
+### backend/app/services/window_store.py; backend/app/routers/window_store.py · the window's settings on Android
+- refers-to: backend/app/services/window_store.py (whole file); backend/app/routers/window_store.py (whole file)
+- kind: rationale
+- logged: v0.31.0 · 2026-12-25
+
+The window sends its localStorage to `PUT /api/window/store` (window token, 404 off Android) a quarter of a second after a change and when it is hidden. The engine keeps it in `window-store.json` (0600, at most 8 MB, replaced in one move) and `script()` writes the document start script that puts it back before the page's own first script, so the first paint already has the theme. The script restores once for each engine start: a reload inside one start keeps what the page has. Each message carries a page id and a number, so a late older one is refused. Names that look like a secret, and values that hold the window token or an MCP client token, are not kept.
+
+### backend/app/services/outbox.py; backend/app/routers/outbox.py · bytes made in the window
+- refers-to: backend/app/services/outbox.py (whole file); backend/app/routers/outbox.py (whole file); backend/app/main.py (clear at start)
+- kind: rationale
+- logged: v0.31.0 · 2026-12-25
+
+Android's save sheet copies from a file, and a WebView does nothing with `<a download>`, so bytes made in the window go through `POST /api/android/outbox?name=` first (raw body, window token, 404 off Android, 256 MB). Each file has a random folder of its own under `Outbox`, so the name stays the one the person sees. The outbox is emptied at each start.
+
+### backend/app/services/textsearch.py; create.py; gitops.py; formslot.py; library/mcp_client.py · answers on Android
+- refers-to: backend/app/services/textsearch.py; backend/app/services/create.py; backend/app/services/gitops.py; backend/app/services/formslot.py; backend/app/services/library/mcp_client.py
+- kind: fix
+- logged: v0.31.0 · 2026-12-25
+
+A regular expression search runs in a second Python process on the desktop, so a pattern that never ends can be stopped. Android has no Python program to start, and the search answered 500. There it runs inside the engine. Python cannot stop a running expression, so a pattern with a repeat or a choice inside a repeated group is refused in words, and a regular expression search skips lines over 2000 characters. Known gap: the answer does not say that lines were skipped.
+
+Clone repo answered 500 without git and now passes git's refusal on. On Android the refusals for git, formslot and stdio MCP servers say that a desktop computer is needed, not "not found on this computer". They are engine texts in English. The debugger and the language servers still use the old words.

@@ -1,6 +1,7 @@
 import { el, escapeHtml, q, setChecked, setText, setValue } from '../dom';
 import { enhanceSelect } from '../dropdown';
 import { onLanguage, t } from '../i18n';
+import { isFinger, slop } from '../typing';
 
 export interface Row<T> { el: HTMLElement; set(v: T): void }
 
@@ -58,7 +59,7 @@ export function sliderRow(label: string, min: number, max: number, step: number,
   lab.addEventListener('pointermove', (e) => {
     if (!scrub || e.pointerId !== scrub.id) return;
     const dx = e.clientX - scrub.x;
-    if (!scrub.on) { if (Math.abs(dx) < 3) return; scrub.on = true; }
+    if (!scrub.on) { if (Math.abs(dx) < slop(e, 3)) return; scrub.on = true; if (isFinger(e)) { scrub.x = e.clientX; return; } }
     const per = ((log ? 1000 : max - min) / 250) * (e.shiftKey ? 10 : e.altKey ? 0.1 : 1);
     range.value = log ? String(clamp(Math.round(scrub.v + dx * per), 0, 1000)) : String(clamp(Number((Math.round((scrub.v + dx * per) / step) * step).toFixed(6)), min, max));
     range.dispatchEvent(new Event('input', { bubbles: true }));

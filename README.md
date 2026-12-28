@@ -134,6 +134,7 @@ The HTTP endpoint is `POST /mcp`, behind a local guard and a bearer token. It wo
 Substrate also builds for Android 14 and newer (arm64), as `formsubstrate-[version]-android-arm64.apk`, built by FormCompiler with `setup/build_android`. The same engine runs inside the app and the same window shows in it: the desktop layout on a wide window with a mouse, touch sizes on a tablet, one column on a phone, and the full menu row on each, scrolling sideways when narrow.
 
 - **Works on Android:** the editor, the file tree, search, previews, the graph and Studio, Cogentics with API agents and every provider, the Console, and text and code files opened from other apps (View and Send).
+- **Saving:** your folders live in the app's own storage, and File, Save a Copy puts a file, a folder or the whole workspace where you choose with Android's own save sheet.
 - **Agents:** the dock lists the providers, Ollama by its address, and Claude Code, Codex, OpenCode and Grok Build when Termux has them, started inside Termux. Without Termux, or before you allow it, the dock shows the two steps that set it up.
 - **Not on Android:** terminals, agent sessions in worktrees, git, tasks, graph runs, language servers, the debugger and the Claude Code connection need a desktop computer; Substrate says so where they would appear.
 - **Keys** are sealed with a key the Android Keystore protects. Substrate's only GPU use is the terminal's WebGL renderer, and Android has no terminals, so nothing runs slower there for want of WebGPU or WebGL2.

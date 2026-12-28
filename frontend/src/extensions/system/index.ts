@@ -1,4 +1,5 @@
 import { ApiError, request, systemStatus, type SystemStatus } from '../../io/api';
+import { placeOf, saveBlob, systemPlaces } from '../../io/save-file';
 import { workspaceTrusted } from '../../io/trust';
 import { owner } from '../../io/window-token';
 import { Dialog } from '../../ui/dialogs';
@@ -113,7 +114,7 @@ class SystemDialog extends Dialog {
   private async refresh(): Promise<void> {
     const run = ++this.run;
     const ws = this.ctx.store.workspace;
-    this.put('workspace', ws?.path ?? t('None open'));
+    this.put('workspace', ws ? placeOf(ws.path) : t('None open'));
     this.put('mcp', `${location.origin}/mcp`);
     setDisabled(this.exportBtn, !ws);
     setDisabled(this.importBtn, !ws);
@@ -131,17 +132,15 @@ class SystemDialog extends Dialog {
   }
 
   private async exportHarness(): Promise<void> {
+    setDisabled(this.exportBtn, true);
     try {
       const data = await request<Exported>('/api/harness/export');
-      const blob = new Blob([JSON.stringify(data.harness, null, 1)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'formsubstrate-harness.json';
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-      toast(`${t('Harness exported')}: ${Object.keys(data.harness.files).length}${data.skipped.length ? `, ${data.skipped.length} ${t('skipped')}` : ''}`);
+      const saved = await saveBlob(new Blob([JSON.stringify(data.harness, null, 1)], { type: 'application/json' }), 'formsubstrate-harness.json');
+      if (saved) toast(`${t('Harness exported')}: ${systemPlaces() ? `${saved} · ` : ''}${Object.keys(data.harness.files).length}${data.skipped.length ? `, ${data.skipped.length} ${t('skipped')}` : ''}`);
     } catch (e) {
       toast(`${t('The harness was not exported')}: ${message(e)}`, 'error');
+    } finally {
+      setDisabled(this.exportBtn, !this.ctx.store.workspace);
     }
   }
 

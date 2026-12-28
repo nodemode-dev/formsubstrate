@@ -26,6 +26,7 @@ Each area keeps a living log beside its code: `backend/HASHOUT_LOG.md`, `fronten
 | --- | --- |
 | `frontend` | `npm ci`, `npm run build` (type check and build), `./formsubstrate i18n` |
 | `engine` | install `backend/requirements.txt`, `formsubstrate_engine.py --selfcheck`, `./formsubstrate agents sync --check`, `python setup/notices.py --check`, byte-compile, `bash -n` on every shell script |
+| `android-start` | `setup/android_start_check`: the engine starts twice with only Android's packages, and no core route answers 500 |
 | `shell` | `cargo check --locked` for the desktop shell on macOS and Windows, with stand-ins for the window and the engine |
 
 There is no automated test suite in the repository. `.github/workflows/wiki.yml` publishes `.docs/wiki/` (see [[Home]]).

@@ -1,5 +1,6 @@
 export interface AndroidBridge {
   save(token: string, path: string, name: string, mime: string): void;
+  saveFolder(token: string, path: string): void;
   share(token: string, path: string, name: string, mime: string): void;
   termuxState(): string;
   termuxAllow(token: string): void;

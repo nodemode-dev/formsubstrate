@@ -13,6 +13,8 @@ setup/build_android            # release-dist/formsubstrate-<version>-android-ar
 
 It needs Java 17, the Android SDK, Node 22, Python 3.13 as `python3.13` and Rust with the `aarch64-linux-android` target (pydantic-core is built from source by `setup/android_wheels.py`). The NDK 28.2.13676358 is installed unless `NDK_HOME` names one. Release signing uses `FORMAI_ANDROID_KEYSTORE`, `FORMAI_ANDROID_KEYSTORE_PASSWORD`, `FORMAI_ANDROID_KEY_ALIAS` and `FORMAI_ANDROID_KEY_PASSWORD` (the older `FORMPDF_ANDROID_*` names still work); without them the debug key signs.
 
+Before the APK is made, the build runs `setup/android_start_check`: it starts the engine twice with only the packages of `backend/requirements_android.txt` and stops the build when a start fails or a route answers 500. CI runs the same check. A module the engine loads at its start may import only what that file lists.
+
 ## What runs on Android
 
 - The editor, the file tree, search, previews, the graph, the Studio, Cogentics with API agents and the Console with its Providers page.
@@ -27,3 +29,16 @@ Terminals, agent programs started by Substrate itself, agent sessions in worktre
 ## Files from other apps
 
 Text and code files (any `text/*` type, JSON, JavaScript, XML, YAML, TOML, shell and SQL) open through View and Send. Only `content:` addresses are taken, copied into `Projects/Inbox` in the app's storage, at most 32 MB each.
+
+## Saving out of the app
+
+Folders and files live in the app's own storage (`files/Projects`), and Save writes there. File, Save a Copy puts a file where the person chooses with Android's own sheet; the tab menu and the file tree have it too, and there it also takes a folder or the whole workspace. The bridge `window.FormsubstrateAndroid` answers through `__formsubstrateAndroidDone(token, text)`:
+
+- `save(token, path, name, mime)` answers the final name, or '' when cancelled or failed; on a failure the shell shows its own notice.
+- `saveFolder(token, path)` answers `{"files", "of", "name"}`, or '' when cancelled.
+
+Both take files inside `Projects` and the app's outbox. Bytes made in the window reach the outbox through `POST /api/android/outbox`.
+
+## Settings and coming back
+
+The engine takes the same port again when it can, and keeps the window's settings in `window-store.json`, so the theme, the language and the layout stay after a restart. When the app comes back to the front the shell sends `form-resume`, and the window checks its live link. The manifest turns off the usage statistics that Android's WebView can send.

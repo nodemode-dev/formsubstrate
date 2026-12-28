@@ -94,3 +94,11 @@ A turn asked for the open workspace at every step. When the person opened anothe
 - logged: v0.31.1 · 2026-12-25
 
 A channel is read from disk only when no object for it is in memory, so no task can own a message that is still "running" or a card that is still "open" in the file: the engine was closed or died in the middle. Those are closed on load (the turn with an error, the card as denied by "restart"). The member counts as failed in its group round, but the next round is not started from a load; a round with no one left to wait for is closed. A round that still waits for a paused member stays open, because that delivery is saved.
+
+### backend/app/services/cogentics/roster.py; backend/app/routers/cogentics.py · ping
+
+- refers-to: backend/app/services/cogentics/roster.py; backend/app/routers/cogentics.py :: ping and the stream's keepalive
+- kind: decision
+- logged: v0.31.0 · 2026-12-25
+
+The stream's keepalive was an SSE comment, which a page cannot see, so the window could not tell a quiet channel from a dead link. It is now a `{"type":"ping"}` message. An EventSource cannot send, so `POST /api/cogentics/channels/{name}/ping` (window token) asks for one and it comes down the channel's streams.

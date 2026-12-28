@@ -87,6 +87,7 @@ export const ja: Record<string, string> = {
   'The key store cannot be read': 'キー ストアを読み取れません',
   'This app may not run commands in Termux yet.': 'このアプリはまだ Termux でコマンドを実行できません。',
   'Use Ollama for API Agents': 'API エージェントに Ollama を使う',
-  'Graphite': 'グラファイト', 'Dusk': '夕暮れ', 'Fjord': 'フィヨルド', 'Aurora': 'オーロラ', 'Cocoa': 'ココア', 'More looks': 'その他の外観',
+  'Save a Copy': 'コピーを保存',
+  'Graphite':'グラファイト', 'Dusk': '夕暮れ', 'Fjord': 'フィヨルド', 'Aurora': 'オーロラ', 'Cocoa': 'ココア', 'More looks': 'その他の外観',
   'Hide the side panel': 'サイドパネルを隠す', 'Show the side panel': 'サイドパネルを表示', 'Drag to resize, double-click to reset': 'ドラッグでサイズ変更、ダブルクリックでリセット',
 };

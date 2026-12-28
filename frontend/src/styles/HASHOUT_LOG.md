@@ -134,3 +134,11 @@ The Keys page rows are a three-column grid (name, shortcut, actions) with a mini
 - logged: v0.25.0 · 2026-11-22
 
 Agent rows are a fixed `--ctl-sm` high with a one-line ellipsis info cell, and the note under them reserves two lines, so nothing moves when text arrives. `cv-prefs-oneline` keeps a Preferences value on one line. The two status classes add `--space-0` to their reserved height: `.cv-prefs-status` reserves 1.45em under border-box while `.cv-prefs-dlg .cv-note` has `--space-0` of top padding, so a status line grows 2 px when its first text arrives; the older status lines (key, git, debug) still have that and were not touched here.
+
+### frontend/src/styles/android.css · small screens and short windows
+
+- refers-to: frontend/src/styles/android.css (whole file)
+- kind: rationale
+- logged: v0.31.0 · 2026-12-25
+
+Controls are 36 to 44 px. The rail, long panels, the right panel's tabs and the Graph and Studio bars scroll instead of being cut, and the find panel takes at most 40vh, so a short window (keyboard up, or a phone on its side) keeps a line of code in view. Studio stacks at 900 px or less. Buttons get `align-items: normal`: Chrome changed how a grid button lays out its content, and WebView 113 still has the old way. Rules hang on `data-os` and `data-form`, never on `pointer: coarse`.

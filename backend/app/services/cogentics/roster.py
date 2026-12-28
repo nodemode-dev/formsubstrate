@@ -71,6 +71,9 @@ class RosterMixin:
         for q in self._subs.get(self._key(name), set()):
             q.put_nowait(event)
 
+    def ping(self, name: str) -> None:
+        self._broadcast(name, {"type": "ping"})
+
     def _append(self, ch: Channel, msg: dict) -> dict:
         ch.seq += 1
         msg["seq"] = ch.seq

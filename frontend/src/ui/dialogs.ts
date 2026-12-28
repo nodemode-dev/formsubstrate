@@ -3,6 +3,8 @@ import { icon } from './icons';
 import { t } from './i18n';
 import { loadPrefs, updatePrefs, type DialogValue } from './prefs';
 import { DialogHistory, REMEMBERED } from './dialog-history';
+import { onAndroid } from '../io/android';
+import { revealField, typingIn } from './typing';
 
 export interface RememberedExtra { read(): Record<string, DialogValue>; write(values: Record<string, DialogValue>): void; onChange(notify: () => void): void }
 
@@ -57,6 +59,7 @@ export class Dialog {
     this.scrim.addEventListener('pointerdown', (e) => { if (e.target === this.scrim) this.close(); });
     this.fieldHistory = new DialogHistory(this.scrim, this.body, this.foot, () => this.isOpen);
     this.bindMove(frame);
+    window.addEventListener('resize', () => { if (onAndroid() && this.isOpen) requestAnimationFrame(() => this.refit(frame)); });
     this.scrim.addEventListener('keydown', (e) => {
       e.stopPropagation();
       if (e.key === 'Escape') { e.preventDefault(); this.close(); }
@@ -91,6 +94,15 @@ export class Dialog {
     this.frameOffset = { x: nx, y: ny };
     Dialog.spots[this.english] = { x: nx, y: ny };
     frame.style.translate = nx || ny ? `${nx}px ${ny}px` : '';
+  }
+
+  private refit(frame: HTMLElement): void {
+    const spot = Dialog.spots[this.english];
+    if (!spot) return;
+    if (!typingIn(frame)) { this.moveFrame(frame, spot.x, spot.y); return; }
+    this.frameOffset = { x: 0, y: 0 };
+    frame.style.translate = '';
+    revealField(frame);
   }
 
   private bindMove(frame: HTMLElement): void {

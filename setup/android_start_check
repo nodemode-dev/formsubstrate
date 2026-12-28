@@ -1,0 +1,131 @@
+#!/bin/bash
+# Starts the engine the way the Android app does, with only the packages of backend/requirements_android.txt:
+#
+#   setup/android_start_check [ENGINE_FOLDER]
+#
+# ENGINE_FOLDER holds formsubstrate_android.py and app (default: backend). It starts twice in a temporary folder. The
+# first engine is killed without a goodbye, as Android does, and leaves its data and a lock behind. Fails when a start
+# fails or a route answers 500. Needs python3.13; ANDROID_CHECK_PYTHON names a Python that has the packages already.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ENGINE="$(cd "${1:-$ROOT/backend}" && pwd)"
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+
+PYTHON="${ANDROID_CHECK_PYTHON:-}"
+if [ -z "$PYTHON" ]; then
+  command -v python3.13 >/dev/null || { echo "STOP: python3.13 is not on PATH" >&2; exit 1; }
+  python3.13 -m venv "$WORK/venv"
+  PYTHON="$WORK/venv/bin/python"
+  "$PYTHON" -m pip install -q --disable-pip-version-check -r "$ROOT/backend/requirements_android.txt"
+fi
+
+cat > "$WORK/start.py" <<'PY'
+import json
+import multiprocessing
+import os
+import pathlib
+import platform
+import shutil
+import signal
+import subprocess
+import sys
+import sysconfig
+import urllib.error
+import urllib.request
+
+engine, home, turn = sys.argv[1], sys.argv[2], sys.argv[3]
+sysconfig.get_config_vars()
+platform.uname()
+
+
+def refused(*_args, **_kwargs):
+    raise PermissionError(13, "Permission denied")
+
+
+class NoProgram(subprocess.Popen):
+    def __init__(self, *_args, **_kwargs):
+        raise FileNotFoundError(2, "No such file or directory")
+
+
+sys.platform = "android"
+sys.executable = ""
+os.link = refused
+shutil.which = lambda *_args, **_kwargs: None
+subprocess.Popen = NoProgram
+sys.path.insert(0, engine)
+
+import formsubstrate_android
+
+address, key = formsubstrate_android.start(home, b"k" * 32).split("\n", 1)
+bad = []
+
+
+def call(method, path, body=None):
+    request = urllib.request.Request(address + path, method=method, data=None if body is None else json.dumps(body).encode(),
+                                     headers={"X-FormSubstrate-Window": key, "Origin": address, "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(request, timeout=30) as answer:
+            stream = "event-stream" in answer.headers.get("content-type", "")
+            status, text = answer.status, "" if stream else answer.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as error:
+        status, text = error.code, error.read().decode("utf-8", "replace")
+    if status >= 500:
+        bad.append(f"{method} {path} answered {status}: {text[:200]}")
+    return status, text
+
+
+def expect(want, method, path, body=None):
+    status, text = call(method, path, body)
+    if status != want:
+        bad.append(f"{method} {path} answered {status}, not {want}: {text[:200]}")
+    return text
+
+
+from app.main import app
+
+plain = [path for path, ways in app.openapi()["paths"].items()
+         if "get" in ways and "{" not in path and not any(p.get("required") for p in ways["get"].get("parameters", []))]
+for path in plain:
+    call("GET", path)
+
+project = pathlib.Path(home) / "Projects" / "check"
+(project / ".git").mkdir(parents=True, exist_ok=True)
+(project / "a.py").write_text("hello = 1\n")
+expect(200, "GET", "/api/system/status")
+expect(200, "GET", "/api/workspace/browse")
+expect(200, "POST", "/api/workspace/open", {"path": str(project)})
+if "a.py" not in expect(200, "GET", "/api/workspace/search?q=hel%2Bo&regex=true"):
+    bad.append("a regular expression search found nothing")
+expect(200, "POST", "/api/workspace/replace/preview", {"q": "hel+o", "regex": True, "replace": "x"})
+expect(404, "POST", "/api/create/clone", {"url": "https://example.com/a/b.git", "dest": str(project), "folder": "b"})
+for path in plain:
+    call("GET", path)
+
+if turn == "1":
+    expect(200, "PUT", "/api/secrets/start-check", {"value": "kept"})
+    lock = pathlib.Path(home) / "FormSubstrate" / "engine.lock"
+    lock.write_text(json.dumps({"pid": os.getppid(), "started": 1, "token": "", "parent": 0, "parent_token": ""}))
+elif "start-check" not in expect(200, "GET", "/api/secrets"):
+    bad.append("a key saved at the first start is gone at the second")
+
+for line in bad:
+    print("FAULT:", line, file=sys.stderr)
+print(f"start {turn}: {len(plain)} plain routes read, {len(bad)} faults", flush=True)
+if bad:
+    os._exit(1)
+os.kill(os.getpid(), signal.SIGKILL)
+PY
+
+for turn in 1 2; do
+  code=0
+  { PYTHONDONTWRITEBYTECODE=1 "$PYTHON" "$WORK/start.py" "$ENGINE" "$WORK/home" "$turn" > "$WORK/out" 2>&1; } 2>/dev/null || code=$?
+  if [ "$code" != 137 ]; then
+    cat "$WORK/out" >&2
+    echo "STOP: the engine did not pass start $turn as on Android" >&2
+    exit 1
+  fi
+  grep '^start ' "$WORK/out"
+done
+echo "the engine starts as on Android"

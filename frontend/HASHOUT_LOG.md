@@ -24,6 +24,8 @@ frontend/
       api.ts              engine client (/api/health) for the status bar
       workspace.ts        workspace, files and search client (log: src/extensions/HASHOUT_LOG.md)
       secrets.ts          secret names and presence through the engine keyring
+      save-file.ts        saves out of the app: Android's sheets, else a download (log: src/io/HASHOUT_LOG.md)
+      live.ts             a stream that is checked and replaced, and the events of a return (same log)
     extensions/           registry, files tree, search (own log: src/extensions/HASHOUT_LOG.md)
     ui/
       dom.ts              zero-flash DOM helpers and revealApp
@@ -39,6 +41,9 @@ frontend/
       number-fields.ts    arithmetic, scrub and pop-up slider for number fields
       brand.ts            the three-bar mark and wordmark
       browser-menu.ts     keeps the browser's right-click menu to text fields and the terminal (log: src/ui/HASHOUT_LOG.md)
+      save-copy.ts        Save a Copy on Android (log: src/io/HASHOUT_LOG.md)
+      typing.ts           Android's keyboard, the reach of a finger (log: src/ui/HASHOUT_LOG.md)
+      finger-seams.ts     panel seams a finger can catch (same log)
       commands.ts         command registry and key bindings
       menu.ts             in-window menu bar and popup menus
       native-menu.ts      macOS menu bar in the desktop app

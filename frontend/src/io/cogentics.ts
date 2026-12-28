@@ -74,7 +74,7 @@ export const cogentics = {
   testProvider: () => owner<{ ok: boolean; detail?: string; models?: string[] }>('/api/cogentics/provider/test', { method: 'POST' }),
   channels: () => request<{ channels: ChannelInfo[] }>('/api/cogentics/channels'),
   create: (name: string) => owner<ChannelDoc>('/api/cogentics/channels', { method: 'POST', ...json({ name }) }),
-  channel: (name: string) => request<ChannelDoc>(base(name)),
+  channel: (name: string, signal?: AbortSignal) => request<ChannelDoc>(base(name), { signal }),
   remove: (name: string) => owner<{ ok: boolean }>(base(name), { method: 'DELETE' }),
   post: (name: string, body: string, trusted: boolean) => owner<Msg>(`${base(name)}/messages`, { method: 'POST', ...json({ body, trusted }) }),
   addMember: (name: string, body: { handle: string; role_prompt: string; kind: string; full_access: boolean; model: string }) =>
@@ -93,6 +93,7 @@ export const cogentics = {
   presets: () => request<{ presets: Preset[] }>('/api/cogentics/presets'),
   installPreset: (name: string, preset: string) => owner<{ added: string[]; skipped: string[] }>(`${base(name)}/presets/${encodeURIComponent(preset)}`, { method: 'POST' }),
   stream: (name: string) => new EventSource(`${base(name)}/stream`),
+  ping: (name: string, signal: AbortSignal) => owner<{ ok: boolean }>(`${base(name)}/ping`, { method: 'POST', signal }),
 };
 
 export interface UsageBucket { prompt_tokens: number; completion_tokens: number; cost: number; calls: number }

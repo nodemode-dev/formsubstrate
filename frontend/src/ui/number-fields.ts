@@ -1,4 +1,6 @@
 import { el } from './dom';
+import { onAndroid } from '../io/android';
+import { isFinger, slop } from './typing';
 
 const NUM = 'input[type="number"], input[data-numtext]';
 const originals = new WeakMap<HTMLInputElement, string>();
@@ -228,10 +230,11 @@ export function installNumberFields(): void {
     if (!scrub || e.pointerId !== scrub.id) return;
     const dx = e.clientX - scrub.x;
     if (!scrub.on) {
-      if (Math.abs(dx) < 3) return;
+      if (Math.abs(dx) < slop(e, 3)) return;
       scrub.on = true;
       scrub.span.setPointerCapture(e.pointerId);
       if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      if (isFinger(e)) { scrub.x = e.clientX; return; }
     }
     const { lo, hi, step } = limits(scrub.f), per = (lo !== null && hi !== null ? Math.max((hi - lo) / 250, step / 4) : step * 0.5) * (e.shiftKey ? 10 : e.altKey ? 0.1 : 1);
     put(scrub.f, scrub.v + dx * per, ['input', 'change'], false, true);
@@ -247,4 +250,7 @@ export function installNumberFields(): void {
   document.addEventListener('pointerup', end, true);
   document.addEventListener('pointercancel', end, true);
   window.addEventListener('blur', hidePop);
+  window.addEventListener('resize', () => {
+    if (onAndroid() && popFor) requestAnimationFrame(() => requestAnimationFrame(() => { if (popFor) showPop(popFor); }));
+  });
 }

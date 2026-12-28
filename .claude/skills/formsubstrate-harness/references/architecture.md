@@ -58,7 +58,7 @@ formsubstrate                  root dispatcher (install, boot, backend, frontend
 
 ## Data flow of an edit
 
-Window action, `io/[x].ts` request, router validates and translates, service does the work (git, files, processes), result patched into the DOM in place. Long-lived channels: SSE `/api/sessions/events` and `/api/ide/events`, WebSockets for terminals, LSP and debug. Task state is polled (`GET /api/tasks/state`) while a task runs.
+Window action, `io/[x].ts` request, router validates and translates, service does the work (git, files, processes), result patched into the DOM in place. Long-lived channels: SSE `/api/sessions/events`, `/api/ide/events` and `/api/cogentics/channels/{name}/stream` (the last one checked and replaced by `io/live.ts`, and the only one open on Android), WebSockets for terminals, LSP and debug. Task state is polled (`GET /api/tasks/state`) while a task runs.
 
 ## Files in the data folder
 

@@ -21,3 +21,24 @@ The family's Android builds all fetch the same Chaquopy runtime zip at once, and
 ## v0.29.1 · packaging in the build venv (Wed Dec 16 2026, Eastern)
 
 The notices step runs `setup/notices_android.py` with the staged venv's Python, and `setup/notices_python.py` reads requirement markers with `packaging`, falling back to pip's vendored copy. form.ext and FormPublisher, which have no fallback, stopped there with "No module named 'packaging'", so `setup/build_android` step 2 now installs `packaging==26.4` beside `maturin==1.16.0` here too and the notices no longer lean on pip's internals.
+
+## v0.31.0 · start, saving, waking and the web view (Fri Dec 25 2026, Eastern)
+
+The app did not start (issue 32): two modules imported packages that are not in `requirements_android.txt` (see `backend/HASHOUT_LOG.md`). The rest of this entry is the shell's own share.
+
+`Engine.kt`: only a good start is kept. A failed one used to stay for the life of the process, so opening the app again showed the same fault. The wait for the engine's end has a thread of its own (`waiter`): on the one worker thread it blocked every later call, and `windowScript()` would never have answered. `windowScript()` is asked for each new WebView and added before `loadUrl`; it puts the window's kept settings back.
+
+`MainActivity.kt`, the bridge:
+
+- `save` answers the name Android gave the file, and '' when the person cancels or the copy fails; on a failure the shell shows its own toast, so the window stays silent on ''. The type handed to the save sheet follows the file name. The `mime` argument is not used there on purpose: Android adds a second ending when the type does not match the one in the name (`a.ts` as `text/plain`).
+- `saveFolder` opens the folder sheet and answers `{"files", "of", "name"}`. Links in a folder are counted and not followed, so a folder with links answers fewer files than `of`.
+- `share` copies a project file to the outbox first, because `file_paths.xml` now names the outbox alone and no longer all of `Projects`.
+- `Files.within` wanted a path below `Projects`. The picker lets a person open `Projects` itself, so `insideFolder` takes the folder too.
+
+`form-resume` is sent in onResume; the WebView is resumed in onStart and paused in onStop. A touch or pen screen that also lists itself as a mouse no longer counts as one: such a tablet got the desktop layout. The start-failure screen scrolls, its text can be selected, and it has Try again. A download that no part of the window handles shows a toast instead of nothing.
+
+`AndroidManifest.xml` opts out of the usage statistics Google's WebView can send (`android.webkit.WebView.MetricsOptOut`). Nothing about a person's use leaves the device unless they turn it on; keep the line.
+
+Traps: Maven Central answered 429 for the Chaquopy plugin, so `./gradlew` did not resolve it in this workspace; the Kotlin was compiled with an init script outside the repository that points at Google's mirror. Two failed starts and a good one in the same Python process were tried on a desktop, not Try again after the 90 second limit, when the first engine thread may still be alive.
+
+Left open: no APK was built and nothing ran on a device or emulator. If the engine stops while the window is open, the window is not opened again until the activity is made anew. Text sent without a file (Send from a browser) is ignored without a word. `strings.xml` is English only.

@@ -1,5 +1,6 @@
 import { el, patchList, setHidden, setText } from './dom';
 import { icon } from './icons';
+import { onAndroid } from '../io/android';
 
 interface Entry { key: string; head: boolean; text: string; value: string; chosen: boolean }
 
@@ -81,16 +82,22 @@ export function enhanceSelect(select: HTMLSelectElement, opts: { search?: string
     picked = q ? 0 : Math.max(0, items().findIndex((i) => i.classList.contains('is-chosen')));
     mark();
   };
-  const close = (): void => { setHidden(pop, true); btn.setAttribute('aria-expanded', 'false'); opts.onHover?.(null); };
+  const place = (): void => {
+    const r = btn.getBoundingClientRect(), h = pop.offsetHeight;
+    const above = onAndroid() ? Math.min(r.top - 4 - h, window.innerHeight - 4 - h) : r.top - 4 - h;
+    pop.style.minWidth = `${Math.round(r.width)}px`;
+    pop.style.left = `${Math.round(Math.min(r.left, window.innerWidth - pop.offsetWidth - 4))}px`;
+    pop.style.top = `${Math.round(r.bottom + 4 + h <= window.innerHeight - 4 ? r.bottom + 4 : Math.max(4, above))}px`;
+  };
+  const resized = (): void => { if (onAndroid()) requestAnimationFrame(() => { if (!pop.hidden) place(); }); };
+  const close = (): void => { setHidden(pop, true); window.removeEventListener('resize', resized); btn.setAttribute('aria-expanded', 'false'); opts.onHover?.(null); };
   const open = (): void => {
     if (search) search.value = '';
     fill();
     setHidden(pop, false);
+    window.addEventListener('resize', resized);
     btn.setAttribute('aria-expanded', 'true');
-    const r = btn.getBoundingClientRect(), h = pop.offsetHeight;
-    pop.style.minWidth = `${Math.round(r.width)}px`;
-    pop.style.left = `${Math.round(Math.min(r.left, window.innerWidth - pop.offsetWidth - 4))}px`;
-    pop.style.top = `${Math.round(r.bottom + 4 + h <= window.innerHeight - 4 ? r.bottom + 4 : Math.max(4, r.top - 4 - h))}px`;
+    place();
     (search ?? (list.querySelector('.is-chosen') as HTMLElement | null) ?? btn).focus();
     (list.querySelector('.is-chosen') as HTMLElement | null)?.scrollIntoView({ block: 'nearest' });
   };
