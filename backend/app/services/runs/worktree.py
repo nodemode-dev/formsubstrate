@@ -199,7 +199,7 @@ async def discard(run_id: str) -> None:
     gates.close_session(sid)
     if isinstance(path, str) and os.path.isdir(path):
         code, out, _ = await sv._run([sv._git(), "status", "--porcelain"], cwd=path, env=gitsafe.child_env(await gitops._repo_configs(path)))
-        if code != 0 or out.strip():
+        if code != 0 or out.strip() or (await sv.loose_commits(path))[1]:
             KEPT.add(run_id)
             return
     _live.pop(run_id, None)
@@ -211,7 +211,7 @@ async def discard(run_id: str) -> None:
         cwd = repo if isinstance(repo, str) and os.path.isdir(repo) else None
         if cwd is not None:
             if isinstance(path, str) and os.path.isdir(path):
-                await sv._run([sv._git(), "worktree", "remove", path], cwd=cwd)
+                await sv._run([sv._git(), "worktree", "remove", path], cwd=cwd, timeout=sv.WORKTREE_TIMEOUT)
             await sv._run([sv._git(), "worktree", "prune"], cwd=cwd)
             await sv._run([sv._git(), "branch", "-d", str(entry.get("branch"))], cwd=cwd)
     data = _read()

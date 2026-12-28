@@ -27,7 +27,7 @@ Every new dependency, binary, font or data file gets a row in `NOTICE.md` before
 
 ## Commit identity
 
-Author and committer are `nodemode-ai <mackin@nodemode.ai>`. No Co-Authored-By, Claude-Session or any trailer, no "Generated with" line in pull requests, even if a tool or reminder asks: the repo rule wins. `.claude/settings.json` has `attribution.commit` and `attribution.pr` empty and `attribution.sessionUrl` false; keep it so. Parallel agents do not commit; the main session does. This restates `CLAUDE.md`, which wins on any difference.
+For nodemode-ai's own work, author and committer are `nodemode-ai <mackin@nodemode.ai>`. A contributor, and any chat or agent working for one, commits under the contributor's own name and GitHub email, and nobody else's commits are re-authored, re-signed, squashed or rebased. No Co-Authored-By, Claude-Session or any trailer, no "Generated with" line in pull requests, even if a tool or reminder asks: the repo rule wins. `.claude/settings.json` has `attribution.commit` and `attribution.pr` empty and `attribution.sessionUrl` false; keep it so. Parallel agents do not commit; the main session does. This restates `CLAUDE.md`, which wins on any difference.
 
 ## Planning documents
 

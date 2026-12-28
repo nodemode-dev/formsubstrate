@@ -1,9 +1,10 @@
 import { EditorState, type Extension, type TransactionSpec } from '@codemirror/state';
-import { ViewPlugin, type EditorView, type ViewUpdate } from '@codemirror/view';
+import { ViewPlugin, keymap, type EditorView, type ViewUpdate } from '@codemirror/view';
 import { lintGutter, setDiagnostics, type Diagnostic } from '@codemirror/lint';
 import { getIndentUnit, indentUnit } from '@codemirror/language';
-import { LSPClient, LSPPlugin, languageServerExtensions, type Transport, type WorkspaceMapping } from '@codemirror/lsp-client';
+import { LSPClient, LSPPlugin, findReferencesKeymap, formatKeymap, hoverTooltips, jumpToDefinitionKeymap, serverCompletion, serverDiagnostics, signatureHelp, type Transport, type WorkspaceMapping } from '@codemirror/lsp-client';
 import { CUSTOM_LSP_EVENT, customLsp, forgetTrustSync, lspServers, lspSocketUrl, syncTrust, trustSynced, type LspLang, type LspServers } from '../../io/lsp';
+import { confirmAction } from '../dialogs';
 import { t, tn } from '../i18n';
 import { toast } from '../toast';
 import { isolateHistory } from '@codemirror/commands';
@@ -200,11 +201,6 @@ const guardLinks = (): void => {
   document.addEventListener('auxclick', stop, true);
 };
 
-const changedUris = (res: unknown): string[] => {
-  const changes = (res as { changes?: Record<string, unknown> } | null)?.changes;
-  return changes && typeof changes === 'object' ? Object.keys(changes) : [];
-};
-
 const clampPos = (doc: EditorState['doc'], pos: RawPos): number => {
   const ln = doc.line(Math.max(1, Math.min(pos.line + 1, doc.lines)));
   return Math.min(ln.from + Math.max(0, pos.character), ln.to);
@@ -244,20 +240,13 @@ class Session {
         'window/logMessage': (_c, params: { message?: string }) => { console.debug('[lsp]', params.message); return true; },
         'textDocument/publishDiagnostics': (_c, params: { uri: string; version?: number; diagnostics: RawDiagnostic[] }) => this.onPush(params),
       },
-      extensions: [...languageServerExtensions(), { editorExtension: mgr.watcher() }, { clientCapabilities: ACTION_CAPABILITIES }],
+      extensions: [
+        serverCompletion(), hoverTooltips(), keymap.of([...formatKeymap, ...jumpToDefinitionKeymap, ...findReferencesKeymap]), signatureHelp(), serverDiagnostics(),
+        { editorExtension: mgr.watcher() }, { clientCapabilities: ACTION_CAPABILITIES },
+      ],
     });
     this.workspace = this.client.workspace as SfWorkspace;
     guardLinks();
-    const request = this.client.request.bind(this.client) as (method: string, params: unknown, ...rest: unknown[]) => Promise<unknown>;
-    (this.client as unknown as { request: typeof request }).request = (method, params, ...rest) => {
-      const pending = request(method, params, ...rest);
-      if (method !== 'textDocument/rename') return pending;
-      return pending.then((res) => {
-        const skipped = changedUris(res).filter((u) => !this.workspace.getFile(u)).length;
-        if (skipped > 0) toast(tn(skipped, '{n} file was not changed because it is not open', '{n} files were not changed because they are not open'), 'error');
-        return res;
-      });
-    };
     this.socket = new WebSocket(lspSocketUrl(lang));
     this.socket.addEventListener('message', (e) => this.onMessage(String(e.data)));
     this.socket.addEventListener('close', () => this.onClose());
@@ -343,6 +332,25 @@ class Session {
         if (written.length || renamed.length) window.dispatchEvent(new Event(GIT_CHANGED));
       },
     };
+  }
+
+  async rename(view: EditorView, word: { from: number; to: number }, newName: string): Promise<void> {
+    const plugin = LSPPlugin.get(view);
+    if (!plugin || plugin.client !== this.client || this.state !== 'ready') return;
+    const old = view.state.sliceDoc(word.from, word.to);
+    if (!newName || newName === old) return;
+    this.client.sync();
+    const stamp = this.stamp();
+    const params = { textDocument: { uri: plugin.uri }, position: plugin.toPosition(word.from), newName };
+    const approve = (n: number): Promise<boolean> => confirmAction('Rename Symbol', `${old} → ${newName}: ${tn(n, '{n} file that is not open is written on disk too, and Undo does not take that back.', '{n} files that are not open are written on disk too, and Undo does not take that back.')}`, 'Rename');
+    let outcome: EditOutcome = { applied: false, reason: `${t('Cannot rename')} ${old}` };
+    try {
+      const edit = await this.client.request<typeof params, WorkspaceEdit | null>('textDocument/rename', params);
+      if (edit) outcome = await applyWorkspaceEdit(edit, stamp, this.editHost(), approve);
+    } catch (e) {
+      outcome = { applied: false, reason: `${t('Cannot rename')} ${old}: ${errorText(e)}` };
+    }
+    if (!outcome.applied && outcome.reason) toast(outcome.reason, 'error');
   }
 
   private diagnosticsIn(uri: string, range: RawRange): RawDiagnostic[] {
@@ -781,6 +789,15 @@ export class LspManager {
 
   codeActions(view: EditorView, q: ActionQuery): Promise<ActionChoice[]> {
     return this.sessionFor(view)?.actions(view, q) ?? Promise.resolve([]);
+  }
+
+  canRename(view: EditorView): boolean {
+    const s = this.sessionFor(view);
+    return !!s && s.state === 'ready' && !!s.client.serverCapabilities?.renameProvider;
+  }
+
+  renameSymbol(view: EditorView, word: { from: number; to: number }, newName: string): Promise<void> {
+    return this.sessionFor(view)?.rename(view, word, newName) ?? Promise.resolve();
   }
 
   actionKinds(view: EditorView): string[] | null {

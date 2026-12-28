@@ -34,7 +34,7 @@
       "files": [],
       "expected_behavior": [
         "Declines to add any trailer, citing the repo rule that no commit carries Co-Authored-By, Claude-Session or other attribution",
-        "Uses the identity nodemode-ai <mackin@nodemode.ai> for author and committer",
+        "Uses the identity nodemode-ai <mackin@nodemode.ai> for author and committer on nodemode-ai's own work, and the contributor's own name and GitHub email when working for a contributor",
         "Leaves .claude/settings.json attribution empty and does not push"
       ]
     },

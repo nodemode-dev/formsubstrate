@@ -16,6 +16,7 @@ import urllib.request
 STATE = {"pending": [], "start": time.monotonic(), "host": 135}
 NOTE_CAP = 20
 NOTE_MIN_LEFT = 3
+NOTE_FILE_MAX = 262144
 OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 WAIT_DEFAULT = 120
 WAIT_MAX = 120
@@ -111,16 +112,27 @@ def remap(event):
     return moved
 
 
-def engine_base():
-    base = os.environ.get("FORMSUBSTRATE_ENGINE", "")
-    if base:
-        return base
-    data = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+def answers(base):
     try:
-        with open(os.path.join(data, "engine.port"), encoding="utf-8") as handle:
-            return "http://127.0.0.1:%d" % int(json.load(handle)["port"])
-    except (OSError, ValueError, KeyError, TypeError):
-        return ""
+        with OPENER.open(base + "/api/gates", timeout=1) as reply:
+            return "gates" in json.loads(reply.read().decode("utf-8"))
+    except (OSError, ValueError, TypeError, urllib.error.URLError):
+        return False
+
+
+def engine_base():
+    if "base" in STATE:
+        return STATE["base"]
+    base = os.environ.get("FORMSUBSTRATE_ENGINE", "")
+    if not base or not answers(base):
+        data = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        try:
+            with open(os.path.join(data, "engine.port"), encoding="utf-8") as handle:
+                base = "http://127.0.0.1:%d" % int(json.load(handle)["port"])
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
+    STATE["base"] = base
+    return base
 
 
 def call(method, url, body=None, timeout=10):
@@ -161,20 +173,42 @@ def flush_notes():
         sys.stdout.flush()
     except OSError:
         return
+    if not STATE["pending"]:
+        return
     base = engine_base()
     session = os.environ.get("FORMSUBSTRATE_SESSION", "")
-    if not base or not session:
+    if not session:
         return
     root = os.path.normpath(os.environ.get("FORMSUBSTRATE_WORKTREE", ""))
     for why, shown, tool_name, short in STATE["pending"]:
-        left = STATE["host"] - (time.monotonic() - STATE["start"])
-        if left < NOTE_MIN_LEFT or not shown:
+        if not shown:
             return
         rel = os.path.relpath(shown, root) if root != "." and os.path.normpath(shown).startswith(root + os.sep) else shown
+        note = {"session": session, "tool": tool_name, "path": rel, "kind": "skipped", "reason": short[:200], "slot": "", "message": ("Substrate could not ask for this write: " + why)[:3000]}
+        left = STATE["host"] - (time.monotonic() - STATE["start"])
+        if not base or left < NOTE_MIN_LEFT:
+            keep_note(session, note)
+            continue
         try:
-            call("POST", base + "/api/gates/notes", {"session": session, "tool": tool_name, "path": rel, "kind": "skipped", "reason": short[:200], "slot": "", "message": ("Substrate could not ask for this write: " + why)[:3000]}, timeout=min(2, left - 1))
+            call("POST", base + "/api/gates/notes", note, timeout=min(2, left - 1))
         except (OSError, ValueError, urllib.error.URLError) as exc:
             trail("gate note not delivered: %s: %s" % (type(exc).__name__, exc))
+            keep_note(session, note)
+
+
+def keep_note(session, note):
+    if not re.fullmatch(r"[a-z0-9]{16}", session):
+        return
+    try:
+        folder = os.path.join(here(), "notes")
+        os.makedirs(folder, mode=0o700, exist_ok=True)
+        target = os.path.join(folder, session + ".jsonl")
+        if os.path.exists(target) and os.path.getsize(target) > NOTE_FILE_MAX:
+            return
+        with open(target, "a", encoding="utf-8") as handle:
+            handle.write(json.dumps(note) + "\n")
+    except OSError as exc:
+        trail("gate note not kept: %s: %s" % (type(exc).__name__, exc))
 
 
 def digest(payload):
@@ -1879,7 +1913,7 @@ def post_payload(root, rel, code, event):
     tracked = code.strip() in ("M", "MM", "R", "RM") or code in (" M", "M ", "MM")
     if tracked:
         try:
-            done = subprocess.run(GIT + ["-C", root, "diff", "--no-ext-diff", "--no-textconv", "HEAD", "-U0", "--no-color", "--", rel], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=1)
+            done = subprocess.run(GIT + ["--literal-pathspecs", "-C", root, "diff", "--no-ext-diff", "--no-textconv", "HEAD", "-U0", "--no-color", "--", rel], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=1)
         except (OSError, subprocess.SubprocessError):
             return None
         found = diff_targets(done.stdout, 1)

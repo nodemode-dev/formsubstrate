@@ -85,7 +85,7 @@ On macOS and Windows the interpreter is a python.org or Homebrew build, so OpenS
 | marked | 15.0.12 | MIT | Markdown to HTML for the Markdown preview (already present through @codemirror/lsp-client; now a direct dependency); its output passes through the window's own allowlist sanitizer, and the preview pipeline is adapted from substrata's markdown-preview extension (MIT) |
 | @tauri-apps/cli | 2.12.4 | Apache-2.0 OR MIT | build tool only |
 | typescript | 7.0.2 | Apache-2.0 | build tool only |
-| vite | 8.3.5 | MIT | build tool only |
+| vite | 8.3.8 | MIT | build tool only |
 
 The npm packages not named above are all transitive (checked against `frontend/package-lock.json` on 2026-10-31). Those that end up in the built window are all MIT: the remaining `@codemirror/lang-*` packages, `@codemirror/legacy-modes` and `@codemirror/streamparser` that language-data loads, the `@lezer/*` parsers, crelt, style-mod, w3c-keyname, `@marijn/find-cluster-break`, and vscode-jsonrpc 10.0.0, vscode-languageserver-types 3.18.5 and vscode-languageserver-protocol 3.18.5 pulled by `@codemirror/lsp-client`.
 

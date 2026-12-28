@@ -1448,7 +1448,7 @@ Removed server.fs.allow ['..'] (formvis let the dev server read its repository d
 - kind: rationale
 - logged: v0.1.0 · 2026-10-30
 
-Runtime: @fontsource/inter 5.3.0, @fontsource/jetbrains-mono 5.3.0, @tauri-apps/api 2.12.4 (moved from formvis's 2.11.1 because `tauri dev` refuses a different minor from the tauri crate, 2.12.5). Dev: @tauri-apps/cli 2.12.4 (verified on npm), typescript 7.0.2, vite 8.3.5. No test runner and no test script by rule.
+Runtime: @fontsource/inter 5.3.0, @fontsource/jetbrains-mono 5.3.0, @tauri-apps/api 2.12.4 (moved from formvis's 2.11.1 because `tauri dev` refuses a different minor from the tauri crate, 2.12.5). Dev: @tauri-apps/cli 2.12.4 (verified on npm), typescript 7.0.2, vite 8.3.8 (8.3.5 until 2026-12-28, inside the range of GHSA-p4f5-76q4-ffq7, a development server open to the network; this one never was, `server.host` is false). No test runner and no test script by rule.
 
 ### package.json · removed dependencies
 

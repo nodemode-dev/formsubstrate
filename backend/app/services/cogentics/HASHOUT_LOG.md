@@ -71,6 +71,30 @@ A provider that is not configured (no key for a hosted preset) now answers `ok: 
 
 A Claude Code turn read standard output to its end and only then read standard error. A turn that wrote more than a pipe holds to standard error (a long warning or a stack trace) blocked there while its output was still being waited for, and ended as a timeout after `CLAUDE_TURN_TIMEOUT` instead of with its error. Standard error is now read in a task started beside the output loop, and its text is what an exit with no answer reports. A turn that times out is killed and now waited for, so it leaves no zombie process behind, and the standard error read is cancelled.
 
+### backend/app/services/cogentics/turns.py · CLAUDE_LINE_LIMIT, _claude_turn, _end_claude; runs/agent.py · _talk; library/mcp_client.py · LINE_LIMIT
+
+- refers-to: backend/app/services/cogentics/model.py :: CLAUDE_LINE_LIMIT; backend/app/services/cogentics/turns.py :: _claude_turn, _end_claude, _claude_io; backend/app/services/runs/agent.py :: LINE_LIMIT, _talk; backend/app/services/library/mcp_client.py :: LINE_LIMIT, _StdioSession.start
+- kind: warning-context
+- logged: v0.31.1 · 2026-12-25
+
+`stream-json` puts a whole tool result on one line, and asyncio's reader refuses a line over 64 KiB unless it is started with `limit`. The refusal is a `ValueError`, which nothing caught: the message stayed "running", Claude Code went on unseen and the group round waited for good. The process now gets 8 MiB a line, as graph runs had, and any other failure while its answer is read kills it and closes the message with the reason. A cancelled turn (the engine is closing) kills it too. A graph run now also kills its process when a line is over the limit; before, only a timeout and a cancel did. A stdio MCP server's answer had the same 64 KiB limit.
+
+### backend/app/services/cogentics/paths.py · hold, root, resolve; store.py · _key; turns.py · _spawn; hub.py · trusted
+
+- refers-to: backend/app/services/cogentics/paths.py :: hold, root, resolve, safe_target, is_sensitive; backend/app/services/cogentics/store.py :: _key, _dir, channel; backend/app/services/cogentics/turns.py :: _spawn; backend/app/services/cogentics/roster.py :: subscribe, unsubscribe, _broadcast; backend/app/services/cogentics/hub.py :: CodexHub.trusted
+- kind: rationale
+- logged: v0.31.1 · 2026-12-25
+
+A turn asked for the open workspace at every step. When the person opened another folder while a member was working, the rest of the turn read, wrote and ran commands there, and `_save` wrote the channel over one of the same name in the new workspace. `_spawn` now starts every turn with the folder of its channel held in a context variable, which `asyncio.to_thread` copies like the checkpoint scope; `paths.root()` answers with it, so everything a turn touches goes through that. Use `paths.root` and `paths.resolve` in this package, never `workspace_root` directly. Channels, inboxes, busy marks, approvals and stream queues are keyed by folder and are no longer dropped on a switch: coming back finds the same channel object the turn is writing to. Trust is a set of folders for the same reason; a turn asks for its own.
+
+### backend/app/services/cogentics/store.py · _settle_lost
+
+- refers-to: backend/app/services/cogentics/store.py :: _settle_lost, _load
+- kind: rationale
+- logged: v0.31.1 · 2026-12-25
+
+A channel is read from disk only when no object for it is in memory, so no task can own a message that is still "running" or a card that is still "open" in the file: the engine was closed or died in the middle. Those are closed on load (the turn with an error, the card as denied by "restart"). The member counts as failed in its group round, but the next round is not started from a load; a round with no one left to wait for is closed. A round that still waits for a paused member stays open, because that delivery is saved.
+
 ### backend/app/services/cogentics/roster.py; backend/app/routers/cogentics.py · ping
 
 - refers-to: backend/app/services/cogentics/roster.py; backend/app/routers/cogentics.py :: ping and the stream's keepalive

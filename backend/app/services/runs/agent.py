@@ -1,4 +1,5 @@
 import asyncio
+import contextlib
 import json
 import os
 from typing import Awaitable, Callable
@@ -65,12 +66,12 @@ def system_note(role: str, evaluator: bool) -> str:
     return system
 
 
-async def run_claude(*, role: str, task: str, context: str, cfg: dict, evaluator: bool, emit: Emit, procs: set) -> str:
+async def run_claude(*, role: str, task: str, context: str, cfg: dict, evaluator: bool, emit: Emit, procs: set, root: str) -> str:
     async with worktree.write_slot(procs, cfg):
-        return await _run_claude(role=role, task=task, context=context, cfg=cfg, evaluator=evaluator, emit=emit, procs=procs)
+        return await _run_claude(role=role, task=task, context=context, cfg=cfg, evaluator=evaluator, emit=emit, procs=procs, root=root)
 
 
-async def _run_claude(*, role: str, task: str, context: str, cfg: dict, evaluator: bool, emit: Emit, procs: set) -> str:
+async def _run_claude(*, role: str, task: str, context: str, cfg: dict, evaluator: bool, emit: Emit, procs: set, root: str) -> str:
     exe = claude_path()
     if not exe:
         raise AgentError("the claude command was not found on this computer; install Claude Code or run with the simulator")
@@ -80,7 +81,7 @@ async def _run_claude(*, role: str, task: str, context: str, cfg: dict, evaluato
     except (TypeError, ValueError):
         timeout = float(DEFAULT_TIMEOUT)
     try:
-        cwd, extra, env = await worktree.prepare(procs, ws.real_root())
+        cwd, extra, env = await worktree.prepare(procs, root)
     except worktree.WorktreeError as err:
         raise AgentError(str(err)[:400])
     env = await asyncio.to_thread(agent_env, env, exe)
@@ -176,9 +177,13 @@ async def _talk(proc, task: str, context: str, cfg: dict, timeout: float, emit: 
         proc.kill()
         await proc.wait()
         raise AgentError(f"the model run timed out after {int(timeout)}s")
-    except asyncio.CancelledError:
-        proc.kill()
+    except BaseException as err:
+        if proc.returncode is None:
+            with contextlib.suppress(ProcessLookupError):
+                proc.kill()
         await proc.wait()
+        if isinstance(err, ValueError):
+            raise AgentError(f"the answer of Claude Code could not be read, and it was stopped: {err}"[:400])
         raise
     finally:
         procs.discard(proc)

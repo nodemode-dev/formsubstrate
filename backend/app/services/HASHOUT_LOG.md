@@ -1110,6 +1110,112 @@ Contract C3 without touching the hash-locked `agent_lookup.py`: OpenCode and Oll
 
 Listing the saved keys read an entry in the system keychain each time, which on a Mac can ask for a password when Preferences or the Console opens. `keys.json` in the data folder (0600) now holds the names and the last four characters, never a key. `adopt()` lists the names once per install and marks the file with `.adopted`; it goes by the marker and not by whether the file exists, because using one key first also writes the file and the others would show as missing. When the keychain refuses, nothing is marked and the next look asks again. A value that is a JSON object (an MCP server's headers) gets no last four. `form_secrets.py` is unchanged and no saved key moves.
 
+### backend/app/services/gitops.py · diff_file, show, _lossy, _write_checked; backend/app/routers/workspace.py · write_file (text that is not UTF-8)
+
+- refers-to: backend/app/services/gitops.py :: diff_file, show, _lossy, _write_checked; backend/app/routers/workspace.py :: write_file; backend/app/core/workspace_root.py :: is_utf8, NOT_UTF8
+- kind: bug-context
+- logged: v0.31.1 · 2026-12-25
+
+`_pub` replaces bytes that are not UTF-8, which cannot be undone, so an answer made with it must never be written back. `diff_file` and `show` say `lossy` when the text on the right is not UTF-8, and `diff_file` reads the file time before the text, so a write in between is met as a conflict. Both routes that write a file refuse with 415 when the file on disk is not UTF-8, also with `expectedMtime` null. 415 and not 409, because the window answers 409 with the overwrite question.
+
+### backend/app/services/gitops.py · _fill_index, _on_disk, snapshot_create, rewind, discard (a snapshot holds what is removed)
+
+- refers-to: backend/app/services/gitops.py :: _names, _on_disk, _fill_index, snapshot_create, rewind, discard, hunks_action, take_side
+- kind: bug-context
+- logged: v0.31.1 · 2026-12-25
+
+`add -A` on an index made from HEAD leaves out a file that matches the ignore rules but was staged with `git add -f`, while rewind and reject removed it. The names in the real index that match an ignore rule (`ls-files --cached --ignored`) are now added with force. The real index is not copied as the start of the snapshot: a file marked skip-worktree or assume-unchanged keeps that mark in a copy, and its local edits would then be left out. Rewind also gives the names of the snapshot it goes back to, so a file that is ignored today and would be written over is in the safety snapshot; it removes only names which that snapshot holds and refuses, with nothing changed, when a file on disk could not be put into it.
+
+A repository inside the project that has no commit yet made `add -A` fail, and with it every snapshot. Such folders are found first (`ls-files --others` lists them with a `/` at the end) and left out by an exclude pattern; `--no-literal-pathspecs` keeps that pattern working if git is ever told to take paths literally. Their names are in `skipped` in the answers of snapshot, discard, reject and take side.
+
+Discard restores only entries that differ from the index, and names the old path of a rename only when the rename is in the working tree: the old name of a staged rename and a staged deletion are not in the index, and `git restore` refuses the whole call for one such name.
+
+### backend/app/services/gitops.py · commit, stash_apply, _stash_blocked, _in_the_way (conflicts and stashes)
+
+- refers-to: backend/app/services/gitops.py :: commit, stash_apply, _stash_blocked, _in_the_way, _would_overwrite, _overwrite_refusal; frontend/src/extensions/git/index.ts :: GitPanel.paintBar, conflicted, git-commit-all
+- kind: bug-context
+- logged: v0.31.1 · 2026-12-25
+
+`commit` looked for conflicts only during a merge, so `git commit -a` after a stash (or a cherry-pick, revert or rebase in a terminal) committed the markers. It now refuses while any file is in conflict, for an amend too, and Commit All is off in the window with the reason as its title.
+
+`git stash apply` puts the untracked files back even when it refuses the tracked part, and stops at the first untracked file that exists, so "Nothing was changed" was not true for a stash with untracked files. For such a stash everything in the way is now looked up before git runs: a tracked file with changes that the stash changes too, and an untracked file, or a file where the stash needs a folder. A file that the stash itself deletes is not in the way. The names come from that check; for a stash without untracked files they come from git's error text only, since its output also holds a status listing.
+
+### backend/app/services/gitops.py · BRANCH_RE, _remote_and_branch (names of branches and tags)
+
+- refers-to: backend/app/services/gitops.py :: BRANCH_RE, _ref_name, _remote_and_branch, _branch_base
+- kind: bug-context
+- logged: v0.31.1 · 2026-12-25
+
+The name check let through only `A-Z a-z 0-9 . _ / -`, so branches such as `feat/#12-c++` or `dependabot/npm/@types/node` were listed and could not be used. It now refuses what could change the meaning of a git command: `-`, `+` or `:` at the start, blanks, control characters, `: ? * [ \ ^ ~` anywhere, and `@` alone. `git check-ref-format` on the full `refs/...` name decides the rest, for push too; its `--branch` form is no longer used, because it reads `@{-1}` as another branch. Pushes send `refs/heads/x:refs/heads/x`, so a `+` inside a name never forces.
+
+### backend/app/services/gitops.py · run, _exec, _reap, _lock_left, pull, sign_and_push (time limits and what a stopped step leaves)
+
+- refers-to: backend/app/services/gitops.py :: LONG_TIMEOUT, LONG_STEPS, STOP_WAIT, TIMED_OUT, run, _exec, _reap, _lock_left, _as_before, _not_undone, pull, sign_and_push; backend/app/core/proctree.py :: kill_tree
+- kind: bug-context
+- logged: v0.31.1 · 2026-12-25
+
+A step that took longer than its limit was ended with SIGKILL, and git left `index.lock` behind, so nothing worked until that file was deleted by hand. `_reap` now sends SIGTERM to the process group, on which git takes its locks away, waits up to 5 seconds and only then kills what is left. Windows has no such signal: the whole tree is ended (the old call left hooks running) and, when the lock is still there, the message names the file. It is not deleted for the person, because another git may hold it by then.
+
+Steps that change the working tree or run hooks (`LONG_STEPS`) have 15 minutes instead of 1 or 2; a push is one of them, since a `pre-push` hook or Git LFS can take long. A fetch keeps 2 minutes: it takes no lock.
+
+After a merge pull or Sign and Push that fails, the answer says that the branch is as it was only when branch, commit and tracked files are checked to be so. `git merge --abort` finds no merge when the merge was stopped in its hook, so the pull then runs `reset --merge` to the commit it started from; the tree was clean before, and that form never drops an edit made meanwhile.
+
+### backend/app/services/gitops.py · _hold, _submodule_flags; backend/app/core/gitsafe.py · NETWORK, MERGE, named, in_folder, UNTRUSTED (programs named by a project's git settings)
+
+- refers-to: backend/app/services/gitops.py :: _hold, _submodule_flags, fetch, pull, push, sign_and_push, tag_push, stash_apply, _blob, _is_signed; backend/app/core/gitsafe.py :: NETWORK, MERGE, NAMED, QUERY, NO_FETCH, UNTRUSTED, named, in_folder, config_env; docs/GUIDE.md :: Opening a project and trusting it; SECURITY.md :: Workspace trust
+- kind: decision
+- logged: v0.31.1 · 2026-12-25
+
+Network git works in an untrusted project and is held only when the project's own settings can start a program with it. `_hold` asks git which such names stand in the `local` or `worktree` scope (`--show-scope`, so the person's own global settings never count) and refuses with 403 and `trust: true`, which the window turns into the trust question. When the settings cannot be read it refuses too. A remote that is a folder inside the project counts as such a setting, since that repository has settings and hooks of its own; its address is taken from `git remote get-url`, after `insteadOf`. Overriding the names instead was not possible: git takes the first value of some of them, and the repository's file is read before ours.
+
+Merge drivers hold only a merge pull, Sign and Push and Apply Stash; a fast-forward merges no contents. `--no-recurse-submodules` is given as a flag and not as a setting, because a setting of one submodule wins over the general one. `submodule.recurse=false` and `maintenance.auto=false` join the overrides for every git command of an untrusted project, so a switch or a commit stays with the settings that were checked.
+
+Looking at a diff or the log starts no fetch of objects that the repository lacks while such a setting stands. When a `NETWORK` name is found, `NO_FETCH` is among the overrides and `config_env` adds `NO_FETCH_ENV` for that command: `GIT_NO_LAZY_FETCH`, and `GIT_ALLOW_PROTOCOL` with a name that is no protocol, which every git version honours. The commands that do reach a remote never run with it, since `_hold` refuses them for the same names. Without such a name partial clones work as before.
+
+### backend/app/services/sessions.py · loose_commits, _keep_loose, _drop_branch, delete, _on_exit; runs/worktree.py · discard
+
+- refers-to: backend/app/services/sessions.py :: loose_commits, _keep_loose, _drop_branch, delete, _on_exit; backend/app/services/runs/worktree.py :: discard; backend/app/routers/sessions.py :: delete; frontend/src/extensions/sessions/index.ts :: SessionsPanel.remove
+- kind: rationale
+- logged: v0.31.1 · 2026-12-25
+
+`git status` is empty after a commit, so a worktree with commits on a detached HEAD (`checkout --detach`, a rebase in progress) looked clean, and `worktree remove` takes its reflog along. `delete` now counts what HEAD holds that is on no branch, remote branch or tag and answers 409 without `force`. After the terminal is killed it looks again and puts such commits on `sf/<id>-detached` before the folder goes, so nothing committed between the question and the removal is lost either. The gate token is dropped only after the checks, so a refused removal leaves a running session as it was. `branch -d` still keeps a branch with unmerged commits; the route now answers `{branchesKept: [...]}` instead of 204 and the window names them. A run's worktree with such commits is kept like one with changes. An interactive session gets its "after run" snapshot when its program ends by itself, as a headless one did. Snapshots of a removed session stay in the repository under `refs/formsubstrate/snapshots/<id>`.
+
+### backend/app/services/sessions.py · _run, _end, prepare_worktree, _undo_worktree
+
+- refers-to: backend/app/services/sessions.py :: WORKTREE_TIMEOUT, STOP_WAIT, _run, _end, prepare_worktree, _undo_worktree, delete; backend/app/services/runs/worktree.py :: discard
+- kind: rationale
+- logged: v0.31.1 · 2026-12-25
+
+`git worktree add` had the 60 seconds of a status call, so a checkout that takes longer never succeeded, and killing git alone left its checkout programs running. Adding and removing a worktree now has 15 minutes. `_run` starts every command in a group of its own and ends it with SIGTERM first: git then removes its half-made worktree and lock files itself, which SIGKILL prevents. Whatever fails after the add began, a cancel included, goes through `_undo_worktree`: `remove` takes `--force` twice because a worktree in the making is locked, the folder is deleted if git no longer knows it, and the branch goes with `-D`. That is only safe because the branch and folder are checked to be new before the add; keep that check first.
+
+### backend/app/services/sessions.py · running, _finish_exit, resume; agent_programs.py · kept_mode, interactive_argv; gitops.py · _running
+
+- refers-to: backend/app/services/sessions.py :: running, _finish_exit, _on_exit, send_feedback, resume, reconcile; backend/app/services/agent_programs.py :: kept_mode, interactive_argv; backend/app/services/gitops.py :: _running, _not_live, rewind
+- kind: rationale
+- logged: v0.31.1 · 2026-12-25
+
+A headless run that ends with denied permissions stays in `needs-input`, which counted as live, so a comment was only stored and resume, rewind and stash were refused although no process was left. Its exit now clears `terminalId`, and `running()` is the one test for a live session: `working`, or `needs-input` with a terminal. A graph run's item has no terminal of its own, so for it the state alone decides. Use `running()`, not the state, wherever a process matters.
+
+`made: headless` is set on the record when a headless session is resumed, because its `mode` then becomes interactive. `kept_mode` gives such a session the permission mode it was made with: `--permission-mode` for Claude Code and the words `headless_argv` uses for the others (`--sandbox` is a global option of Codex and goes before `resume`; `--mode` is a global option of Cursor and a mode option of Antigravity, on the pages named above). A session made interactive stores a mode too, but nobody chose it, so it is not passed on.
+
+### backend/app/services/gates.py · _mint, restore, holder, verify, _adopt_notes; gate_hook.py · answers, engine_base, keep_note; backend/formsubstrate_mcp.py · answers, engine_base
+
+- refers-to: backend/app/services/gates.py :: _hashes, _mint, restore, holder, verify, close_session, _adopt_notes, drop_kept_notes; backend/app/services/gate_hook.py :: answers, engine_base, flush_notes, keep_note; backend/formsubstrate_mcp.py :: answers, engine_base; backend/app/services/sessions.py :: reconcile; backend/app/services/mcp_tools.py :: principal
+- kind: rationale
+- logged: v0.31.1 · 2026-12-25
+
+Agent programs outlive the engine, but their token was only in the old engine's memory and their address was its port, so after a restart every write went ungated and even the note saying so had nowhere to go. The record now holds the SHA-256 of the token (`gateHash`, never sent to the window), and `reconcile` takes it up only for a session whose terminal is still there. `_tokens` keeps the plain tokens of this engine's own launches, for redaction only. The hook and the MCP launcher ask the address they were given first, without the token, and read `engine.port` when it does not answer as Substrate. A session that was waiting at a gate when Substrate closed goes back to working, since no gate survives a restart.
+
+A note that cannot be delivered is appended to `hooks/notes/<session>.jsonl` and read into `_notes` by `live_notes`. The agent could write that file, so it may only ever add "skipped" marks; never let anything in it pass a gate. Notes already in memory are still lost at a restart.
+
+### backend/app/services/gitops.py · run (literal)
+
+- refers-to: backend/app/services/gitops.py :: run; backend/app/services/gate_hook.py :: the diff of a changed file after a Bash call
+- kind: warning-context
+- logged: v0.31.1 · 2026-12-25
+
+git reads a path after `--` as a pattern: staging `app/[id].ts` also staged `app/i.ts`, and `:odd` was no path at all. `run` now adds `--literal-pathspecs`, but only to a call that has something after `--`. It must not go on every call: git hands the setting to the programs it starts, and `stash push --include-untracked` clears the folder with `git clean ... :/`, which then matches nothing, so the untracked files stay behind and the stash cannot be popped (tried with git 2.43). A call that needs a pattern of its own passes `literal=False`.
+
 ### backend/app/services/window_store.py; backend/app/routers/window_store.py · the window's settings on Android
 - refers-to: backend/app/services/window_store.py (whole file); backend/app/routers/window_store.py (whole file)
 - kind: rationale

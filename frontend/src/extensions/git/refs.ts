@@ -1,4 +1,4 @@
-import { git, GitError, type Branches, type GitStatus, type Stash, type Tag } from '../../io/git';
+import { git, GitError, needsTrust, type Branches, type GitStatus, type Stash, type Tag } from '../../io/git';
 import { Commands } from '../../ui/commands';
 import { confirmAction, Dialog } from '../../ui/dialogs';
 import { el, patchList, q, setDisabled, setHidden, setText, setTitle } from '../../ui/dom';
@@ -544,6 +544,7 @@ export class GitRefs {
         const r = await git.pushTag(name, remote, session);
         this.h.say(lastLine(r.output) || t('Pushed'), false);
       } catch (err) {
+        if (needsTrust(err)) throw err;
         this.h.say(message(err), true);
       }
     });

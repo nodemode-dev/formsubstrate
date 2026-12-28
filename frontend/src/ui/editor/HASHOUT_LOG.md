@@ -376,3 +376,21 @@ Checked in headless Chrome, CPU 4x: menu on an empty line, the input opened (lin
 - logged: v0.25.0 · 2026-11-22
 
 The window's Problems list and the status bar counts read `lsp.problems()`, which was built from the language-server sessions alone. `setExternal(owner, problems)` keeps one list per owner beside them, `problems()` appends those lists before sorting, and a change emits `diagnostics`, so the panel and the counts repaint through the path they already have. Task problems use the owner `tasks`. They are not merged with a language server's identical row: both are shown, each with its source, as VS Code does. `reset()` leaves them alone; the tasks module replaces them when the workspace changes.
+
+### frontend/src/ui/editor/follow-disk.ts · followDisk (open tabs follow git)
+
+- refers-to: frontend/src/ui/editor/follow-disk.ts :: followDisk; frontend/src/ui/editor/editor.ts :: EditorHost.cleanFiles, reload; frontend/src/app.ts :: startApp (GIT_CHANGED listener); frontend/src/extensions/git/index.ts :: GitPanel.fire, attempt
+- kind: bug-context
+- logged: v0.31.1 · 2026-12-25
+
+Discard, reject, rewind, a branch switch, pull and stash change files and send `formsubstrate:git-changed` only, while tabs reloaded on `formsubstrate:files-written` alone, so a clean tab kept the old text. One listener in `app.ts` now compares the file time of every clean open file with the disk on each `git-changed` that is not a session's, and calls `reload` where they differ. Stage and commit send the same event, so times are compared first: one listing per folder with an open file, no file text. A name that a listing does not show (the tree leaves some out) is asked for by itself before it counts as gone. A file that is gone keeps its tab and is named once in a notice; the set forgets it when it comes back. Calls that arrive during a pass run one more pass after it. The panel sends the event after a failed action too, since a step may have changed files before it stopped.
+
+### frontend/src/ui/editor/lsp.ts · Session.rename; code-actions.ts · renameSymbol; lsp-edits.ts · applyWorkspaceEdit (approve)
+
+- refers-to: frontend/src/ui/editor/lsp.ts :: Session.rename, Session constructor (extensions), LspManager.canRename, LspManager.renameSymbol; frontend/src/ui/editor/code-actions.ts :: renameSymbol; frontend/src/ui/editor/lsp-edits.ts :: applyWorkspaceEdit
+- kind: removed-code
+- logged: v0.31.1 · 2026-12-25
+
+The library's `renameSymbol` edits only files its workspace holds, which is the open tabs, so a rename left the rest of the project with the old name and a toast that counted those files. Removed: the wrapper around `client.request` that counted them (`changedUris`), and `languageServerExtensions()`, whose key map binds F2 to the library's command before the window sees the key. Its parts are listed one by one now, without `renameKeymap`; add a part there when a new version of the library has one.
+
+`renameSymbol` keeps the library's panel under the editor. The answer goes through `applyWorkspaceEdit` like a quick fix. `approve` is asked with the number of files that are not open, after they were read and before anything is changed, so a refusal changes nothing, and a file that somebody writes while the question is open is refused by its file time. Run in headless Chromium with TypeScript 7 as the server: two files open and two not, one of them with CRLF; Escape in the question changed nothing, Rename changed all four and `tsc` passed.

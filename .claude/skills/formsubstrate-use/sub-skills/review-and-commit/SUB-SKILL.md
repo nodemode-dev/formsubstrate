@@ -42,7 +42,7 @@ Git > Take Snapshot saves the current state; Rewind returns to a snapshot. Rewin
 ## Discard a session's work
 
 - Some of it: Reject the hunks or files in the review pane.
-- All of it: in the Sessions section choose remove on the row. Remove worktree deletes the worktree and its branch from disk; with uncommitted changes the window asks Remove it anyway. Commit anything worth keeping first.
+- All of it: in the Sessions section choose remove on the row. Remove worktree deletes the worktree from disk, with the files in it that git ignores; its branch is kept, and named, when it has commits that are not merged. With uncommitted changes, or commits on no branch, the window asks Remove it anyway. Commit anything worth keeping first.
 
 ## Gate
 

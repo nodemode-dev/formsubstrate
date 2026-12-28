@@ -192,11 +192,12 @@ export class SessionsClient {
     return s;
   }
 
-  async remove(id: string, force = false): Promise<void> {
-    await owner<void>(`/api/sessions/${encodeURIComponent(id)}?removeWorktree=1${force ? '&force=1' : ''}`, json('DELETE'));
+  async remove(id: string, force = false): Promise<string[]> {
+    const r = await owner<{ branchesKept: string[] }>(`/api/sessions/${encodeURIComponent(id)}?removeWorktree=1${force ? '&force=1' : ''}`, json('DELETE'));
     this.byId.delete(id);
     this.lines.delete(id);
     this.publish();
+    return r.branchesKept;
   }
 
   async refreshGates(): Promise<void> {

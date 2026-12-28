@@ -7,6 +7,7 @@ import { delayedIndicator, el, patchList, q, setClass, setDisabled, setHidden, s
 import { baseName } from '../editor/languages';
 import { onLanguage, t } from '../i18n';
 import { icon } from '../icons';
+import { leftOut } from '../snapshot-note';
 import { toast } from '../toast';
 import { GIT_CHANGED } from './diff-view';
 import { paintProvenance, PROVENANCE_HTML } from './provenance';
@@ -225,7 +226,7 @@ export class ReviewPane implements ViewDoc {
     this.paintNotice();
     try {
       const r = await git.signAndPush({ session: this.session });
-      this.say(r.check || (r.ok ? t('Pushed') : t('Refused')), r.ok ? 'info' : 'error');
+      this.say([r.check || (r.ok ? t('Pushed') : t('Refused')), r.ok ? '' : r.output].filter(Boolean).join(' '), r.ok ? 'info' : 'error');
     } catch (err) {
       this.say(detailOf(err), 'error');
     } finally {
@@ -251,7 +252,7 @@ export class ReviewPane implements ViewDoc {
         const files = r.review ? this.review.files.map((f) => (f.path === path ? r.review as FileReview : f)) : this.review.files.filter((f) => f.path !== path);
         this.review = { ...this.review, files };
       }
-      this.say(`${baseName(path)}: ${t(action === 'accept' ? 'accepted and staged' : 'rejected')} ${r.applied}`);
+      this.say(`${baseName(path)}: ${t(action === 'accept' ? 'accepted and staged' : 'rejected')} ${r.applied}${r.skipped?.length ? `.${leftOut(r.skipped)}` : ''}`);
       this.announce();
       return true;
     } catch (err) {

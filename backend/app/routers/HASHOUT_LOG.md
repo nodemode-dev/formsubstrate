@@ -511,6 +511,14 @@ Checked for the family's terminal rule: the shell tab starts the person's shell 
 
 `POST /api/agents/install {kind, cols, rows}` needs the window token and takes only a program name from `agent_programs.ORDER` (404 otherwise). It opens an ordinary shell-kind terminal titled "Install <Program>" in the home folder that runs the finder's `install_argv(kind)`: the maker's line from the shared table, PowerShell on Windows and the login shell elsewhere, with no word from the request. A program with no line for this system is refused with 409. So that the person sees what runs, the line is printed first: `echo '<line>'; echo;` before it in the shell (left out if the line ever holds a single quote), `Write-Host '<line>'` with doubled quotes in PowerShell. The answer is the terminal record plus `install` (the line). `GET /api/agents?fresh=true` clears the finder's remembered PATH and checks first (`agent_lookup.forget`), which the window asks for after an install tab ends so a program that has just appeared is found.
 
+### backend/app/routers/workspace.py · rename, _other_spelling
+
+- refers-to: backend/app/routers/workspace.py :: rename, _other_spelling
+- kind: rationale
+- logged: v0.31.1 · 2026-12-25
+
+On a disk that ignores letter case the new name of `readme.md` to `README.md` "exists": it is the file itself. The rename goes ahead when both names lead to the same entry and the folder does not list the new spelling. The listing is what tells this from two hard links to one file, where a rename would silently do nothing; it also covers names that differ only in how an accent is written, as macOS allows. Checked with a stand-in for such a disk, not on macOS or Windows.
+
 ### backend/app/routers/workspace.py · browse on Android
 - refers-to: backend/app/routers/workspace.py :: browse
 - kind: fix

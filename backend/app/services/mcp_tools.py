@@ -184,9 +184,9 @@ def principal(token: str | None) -> dict | None:
     raw = token.encode("utf-8")
     if secrets.compare_digest(raw, WINDOW_TOKEN.encode("utf-8")):
         return {"kind": "window", "session": None}
-    for session_id, known in list(gates._tokens.items()):
-        if secrets.compare_digest(raw, known.encode("utf-8")) and session_id in sv._sessions:
-            return {"kind": "session", "session": session_id}
+    session_id = gates.holder(token)
+    if session_id is not None:
+        return {"kind": "session", "session": session_id}
     from app.services import mcp_clients
 
     client = mcp_clients.find(token)

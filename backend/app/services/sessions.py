@@ -1,18 +1,21 @@
 import asyncio
 import base64
+import contextlib
 import hashlib
 import json
 import logging
 import os
 import random
 import re
+import shutil
+import signal
 import string
 import sys
 import threading
 from datetime import datetime, timezone
 from pathlib import Path
 
-from app.core import config, gitsafe, trust, workspace_root as ws
+from app.core import config, gitsafe, proctree, trust, workspace_root as ws
 from app.core.binres import find_agent, find_bin
 from app.services import agent_programs
 from app.services import formslot as formslot_service
@@ -39,6 +42,8 @@ TAIL_MAX = 4000
 LINE_MAX = 4 * 1024 * 1024
 TAIL_OFFSET = 1 << 62
 GIT_TIMEOUT = 60
+WORKTREE_TIMEOUT = 900
+STOP_WAIT = 10
 COLS = 200
 ROWS = 50
 ANSI_RE = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b[@-Z\\-_]")
@@ -173,6 +178,12 @@ def _entry(session_id: str) -> dict:
     return item
 
 
+def running(item: dict) -> bool:
+    if item.get("state") == "needs-input" and item.get("kind") != RUN_KIND:
+        return bool(item.get("terminalId"))
+    return item.get("state") in LIVE_STATES
+
+
 def _publish(event: str, payload: dict) -> None:
     for queue in list(_subscribers):
         queue.put_nowait((event, payload))
@@ -241,14 +252,26 @@ def new_id() -> str:
 
 
 async def _run(argv: list[str], cwd: str | None = None, timeout: int = GIT_TIMEOUT, env: dict | None = None) -> tuple[int, str, str]:
-    proc = await asyncio.create_subprocess_exec(*argv, cwd=cwd, env=env, stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
+    proc = await asyncio.create_subprocess_exec(*argv, cwd=cwd, env=env, stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE, **proctree.group_kwargs())
     try:
         out, err = await asyncio.wait_for(proc.communicate(), timeout)
     except asyncio.TimeoutError:
-        proc.kill()
-        await proc.wait()
+        await _end(proc)
         return 124, "", "timed out"
+    except BaseException:
+        await asyncio.shield(_end(proc))
+        raise
     return proc.returncode or 0, out.decode("utf-8", "replace"), err.decode("utf-8", "replace")
+
+
+async def _end(proc: asyncio.subprocess.Process) -> None:
+    if os.name == "posix" and proc.returncode is None:
+        with contextlib.suppress(ProcessLookupError, PermissionError, asyncio.TimeoutError):
+            os.killpg(proc.pid, signal.SIGTERM)
+            await asyncio.wait_for(proc.wait(), STOP_WAIT)
+    if proc.returncode is None:
+        await asyncio.to_thread(proctree.kill_tree, proc.pid)
+    await proc.wait()
 
 
 def _git() -> str:
@@ -716,8 +739,9 @@ def _on_exit(session_id: str, terminal_id: str, code: object) -> None:
     except RuntimeError:
         pass
     item = _sessions.get(session_id)
+    ended = item is not None and item.get("terminalId") == terminal_id
     _finish_exit(session_id, terminal_id, code)
-    if headless and item is not None and item.get("terminalId") == terminal_id:
+    if ended:
         try:
             asyncio.get_running_loop().create_task(_snapshot(item, "after run"))
         except RuntimeError:
@@ -748,6 +772,9 @@ def _finish_exit(session_id: str, terminal_id: str, code: object) -> None:
         if stream["result"]:
             if item["state"] == "working":
                 _set_state(item, "done")
+            else:
+                item["terminalId"] = None
+                _changed(item)
             return
         tail = stream["tail"].strip()
         if code == 0:
@@ -785,18 +812,35 @@ async def prepare_worktree(root: str, base: str, tag: str, branch: str) -> tuple
         raise Refused(400, f"base {base} is not a branch or commit of this repository")
     path = _worktree_path(top, name, tag)
     path.parent.mkdir(parents=True, exist_ok=True)
-    code, _, err = await _run([git, "worktree", "add", "-b", branch, str(path), base], cwd=top)
-    if code != 0:
-        raise Refused(409, "git could not create the worktree: " + (err.strip() or "unknown error"))
-    await _exclude_formsubstrate(top)
-    config_obj, notes = await _mcp_config()
-    _write_mcp(path, config_obj)
-    _write_settings(path)
+    code, _, _ = await _run([git, "show-ref", "--verify", "--quiet", f"refs/heads/{branch}"], cwd=top)
+    if code == 0 or os.path.lexists(path):
+        raise Refused(409, f"git could not create the worktree: the branch {branch} or its folder already exists")
     try:
-        await gitops.configure_worktree(top, str(path))
-    except gitops.Refused as err:
-        notes.append("the commit identity and hook could not be set up for this worktree: " + err.detail)
+        code, _, err = await _run([git, "worktree", "add", "-b", branch, str(path), base], cwd=top, timeout=WORKTREE_TIMEOUT)
+        if code != 0:
+            raise Refused(409, "git could not create the worktree: " + (err.strip() or "unknown error"))
+        await _exclude_formsubstrate(top)
+        config_obj, notes = await _mcp_config()
+        _write_mcp(path, config_obj)
+        _write_settings(path)
+        try:
+            await gitops.configure_worktree(top, str(path))
+        except gitops.Refused as err:
+            notes.append("the commit identity and hook could not be set up for this worktree: " + err.detail)
+    except BaseException:
+        await asyncio.shield(_undo_worktree(top, path, branch))
+        raise
     return top, name, path, notes
+
+
+async def _undo_worktree(top: str, path: Path, branch: str) -> None:
+    git = _git()
+    await _run([git, "worktree", "remove", "--force", "--force", str(path)], cwd=top, timeout=WORKTREE_TIMEOUT)
+    if os.path.lexists(path):
+        await asyncio.to_thread(shutil.rmtree, path, True)
+    await _run([git, "worktree", "unlock", str(path)], cwd=top)
+    await _run([git, "worktree", "prune"], cwd=top)
+    await _run([git, "branch", "-D", branch], cwd=top)
 
 
 def register_target(item: dict) -> None:
@@ -926,7 +970,7 @@ async def send_feedback(session_id: str, text: str) -> str:
             return "terminal"
         except Exception:
             return "stored"
-    if item["mode"] == "headless" and item["state"] not in LIVE_STATES and item.get("claudeSessionId") and os.path.isdir(item["worktree"]):
+    if item["mode"] == "headless" and not running(item) and item.get("claudeSessionId") and os.path.isdir(item["worktree"]):
         before = item["state"]
         item["state"] = "working"
         try:
@@ -977,12 +1021,17 @@ async def stop(session_id: str) -> dict:
 
 async def resume(session_id: str) -> dict:
     item = _entry(session_id)
-    if item["state"] in LIVE_STATES:
+    if running(item):
         raise Refused(409, "the session is already running")
     if not os.path.isdir(item["worktree"]):
         raise Refused(409, "the worktree of this session no longer exists")
     _discover_claude_session(item)
+    if item["mode"] == "headless":
+        item["made"] = "headless"
     args = ["--resume", item["claudeSessionId"]] if item.get("claudeSessionId") else ["--continue"]
+    mode = agent_programs.kept_mode(item)
+    if mode:
+        args += ["--permission-mode", mode]
     before = item["state"]
     item["state"] = "working"
     try:
@@ -1004,41 +1053,97 @@ async def _dirty(path: str) -> list[str]:
     return [line for line in out.splitlines() if line.strip()]
 
 
-async def delete(session_id: str, remove_worktree: bool, force: bool) -> None:
+async def loose_commits(path: str) -> tuple[str, int]:
+    code, out, _ = await gitops.run(path, ["rev-parse", "--verify", "--quiet", "HEAD^{commit}"])
+    sha = out.strip()
+    if code != 0 or not sha:
+        return "", 0
+    code, out, err = await gitops.run(path, ["rev-list", "--count", sha, "--not", "--branches", "--remotes", "--tags"])
+    if code != 0 or not out.strip().isdigit():
+        raise Refused(409, "could not read the commits of the worktree: " + (err.strip() or "unknown error"))
+    return sha, int(out.strip())
+
+
+async def _keep_loose(item: dict) -> str | None:
+    sha, count = await loose_commits(item["worktree"])
+    if not count:
+        return None
+    err = ""
+    for tail in ("", "-2", "-3", "-4", "-5"):
+        name = f"{item['branch']}-detached{tail}"
+        code, _, err = await gitops.run(item["worktree"], ["branch", "--no-track", name, sha])
+        if code == 0:
+            return name
+    raise Refused(409, "the worktree was not removed: its commits that are on no branch could not be put on one: " + (err.strip() or "unknown error"))
+
+
+async def _drop_branch(repo: str, branch: str) -> bool:
+    code, _, _ = await _run([_git(), "branch", "-d", branch], cwd=repo)
+    if code == 0:
+        return True
+    code, _, _ = await _run([_git(), "show-ref", "--verify", "--quiet", f"refs/heads/{branch}"], cwd=repo)
+    return code != 0
+
+
+def _not_removed(item: dict) -> None:
+    if item.get("state") in LIVE_STATES:
+        item["state"] = "stopped"
+        item["lastMessage"] = _clip("Stopped; the worktree could not be removed")
+        _changed(item)
+
+
+async def delete(session_id: str, remove_worktree: bool, force: bool) -> list[str]:
     from app.services import gates
 
     item = _entry(session_id)
-    gates.close_session(session_id)
     exists = os.path.isdir(item["worktree"])
+    kept: list[str] = []
     if remove_worktree and exists and not force:
+        found = []
         changes = await _dirty(item["worktree"])
         if changes:
-            raise Refused(409, f"the worktree has {len(changes)} uncommitted change(s); commit or discard them, or delete with force")
+            found.append(f"the worktree has {len(changes)} uncommitted change(s); commit or discard them, or delete with force.")
+        _, loose = await loose_commits(item["worktree"])
+        if loose:
+            found.append(f"the worktree has {loose} commit(s) that are on no branch; removing it puts them on the branch {item['branch']}-detached.")
+        if found:
+            raise Refused(409, " ".join(found))
+    gates.close_session(session_id)
     _forget(item.get("terminalId"))
     await _kill_terminal(item)
+    repo = item["repo"] if os.path.isdir(item["repo"]) else None
     if remove_worktree and exists:
+        try:
+            loose_branch = await _keep_loose(item)
+        except Refused:
+            _not_removed(item)
+            raise
+        if loose_branch:
+            kept.append(loose_branch)
         argv = [_git(), "worktree", "remove"] + (["--force"] if force else []) + [item["worktree"]]
-        code, _, err = await _run(argv, cwd=item["repo"] if os.path.isdir(item["repo"]) else None)
+        code, _, err = await _run(argv, cwd=repo, timeout=WORKTREE_TIMEOUT)
         if code != 0:
-            if item.get("state") in LIVE_STATES:
-                item["state"] = "stopped"
-                item["lastMessage"] = _clip("Stopped; the worktree could not be removed")
-                _changed(item)
+            _not_removed(item)
             raise Refused(409, "git could not remove the worktree: " + (err.strip() or "unknown error"))
-        await _run([_git(), "worktree", "prune"], cwd=item["repo"] if os.path.isdir(item["repo"]) else None)
-        await _run([_git(), "branch", "-d", item["branch"]], cwd=item["repo"] if os.path.isdir(item["repo"]) else None)
+    if remove_worktree and repo:
+        await _run([_git(), "worktree", "prune"], cwd=repo)
+        if not await _drop_branch(repo, item["branch"]):
+            kept.insert(0, item["branch"])
     with _lock:
         _sessions.pop(session_id, None)
     _save()
+    gates.drop_kept_notes(session_id)
     _publish("removed", {"id": session_id})
+    return kept
 
 
 async def reconcile() -> None:
     _load()
+    from app.services import gates
     from app.services.runs import worktree
 
     worktree.start_sweeper()
-    live = [item for item in _sessions.values() if item["state"] in LIVE_STATES]
+    live = [item for item in _sessions.values() if running(item)]
     if not live:
         return
     known: dict[str, dict] = {}
@@ -1059,6 +1164,9 @@ async def reconcile() -> None:
                 _streams[terminal_id] = _fresh_stream(item["id"])
             try:
                 await _watch(terminal_id, item["id"], 0 if headless else None)
+                gates.restore(item)
+                if not headless and item["state"] == "needs-input":
+                    _set_state(item, "working", "Working", notice=False)
                 continue
             except Exception:
                 _forget(terminal_id)

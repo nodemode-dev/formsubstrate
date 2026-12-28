@@ -5,6 +5,7 @@ from typing import Optional
 ACK = "<ACK_OK>"
 LEDGER_TAIL = 12
 CLAUDE_TURN_TIMEOUT = 600
+CLAUDE_LINE_LIMIT = 8 * 1024 * 1024
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,47}$")
 HANDLE_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,23}$")
 FENCE_RE = re.compile(r"```.*?```|`[^`\n]*`", re.S)

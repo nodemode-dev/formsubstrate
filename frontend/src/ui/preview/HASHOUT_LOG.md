@@ -76,3 +76,11 @@ review L5. The link is parsed with `new URL()`; anything with whitespace or a co
 - logged: v0.20.0 · 2026-11-22
 
 The placeholder for a missing dimension or size was an em dash: `const DASH = '<U+2014>';`, the character itself between the quotes (named here by its code point, since Markdown in this repository carries no em dash). The family writes no em dash and no en dash in UI text, and its own readouts show a missing value as a hyphen-minus (FormVis's ruler readouts, Substrate's console cards), so DASH is now `'-'`. After the change `git grep` finds no U+2014 anywhere in the repository.
+
+### frontend/src/ui/preview/media-tab.ts · Open as Text; media.ts · isTextMedia; frontend/src/app.ts · openText, openInEditor
+
+- refers-to: frontend/src/ui/preview/media-tab.ts :: MediaTab.constructor; frontend/src/ui/preview/media.ts :: isTextMedia; frontend/src/ui/preview/index.ts :: PreviewDeps.openText; frontend/src/app.ts :: openText, openInEditor, the PATHS_CHANGED listener; frontend/src/ui/editor/editor.ts :: BINARY_EXT
+- kind: rationale
+- logged: v0.31.1 · 2026-12-25
+
+An SVG is a picture and a text. It still opens as a picture, and its tab alone has the Open as Text button, made with the tab so nothing moves. A caller that names a line (a search hit, a symbol, a problem) gets the text. The two tabs share one path under different ids, `media:<path>` and `<path>`, so code that closes the editor's document for a tab must check that the tab is the editor's: closing the picture tab after a delete or rename would otherwise drop unsaved text.

@@ -12,7 +12,7 @@ Read `CLAUDE.md`, `AGENTS.md` and `CONTRIBUTING.md` at the repository root first
 6. **Versions** are `v*.*.*` with dots, bumped together at every version site (see [[Releasing]]).
 7. **Licences.** Substrate is GPL-3.0-only. Code ported from FormVis (Apache-2.0) and substrata (MIT) keeps its notices in `NOTICE.md`; every new dependency gets a `NOTICE.md` row and keeps `python setup/notices.py --check` passing.
 8. **Languages.** A new visible string gets a row in every language table; `./formsubstrate i18n` must pass.
-9. **Commits** are by `nodemode-ai <mackin@nodemode.ai>`, with no co-author or attribution trailer.
+9. **Commits** carry no co-author or attribution trailer. nodemode-ai's own work is committed as `nodemode-ai <mackin@nodemode.ai>`; a contributor, and any chat or agent working for one, commits under the contributor's own name and GitHub email, and nobody else's commits are re-authored, re-signed, squashed or rebased.
 
 ## HASHOUT logs
 

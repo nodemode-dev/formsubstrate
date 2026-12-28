@@ -1,9 +1,9 @@
-import { findReferences, formatDocument, jumpToDefinition, renameSymbol } from '@codemirror/lsp-client';
+import { findReferences, formatDocument, jumpToDefinition } from '@codemirror/lsp-client';
 import { CUSTOM_LSP_EVENT, syncTrust, type CustomServer, type LspServerInfo, type LspServers } from '../../io/lsp';
 import { setTrusted, TRUST_EVENT } from '../../io/trust';
 import { Dialog } from '../../ui/dialogs';
 import { el, patchList, q, setClass, setHidden, setText, setTitle } from '../../ui/dom';
-import { bindEditorMenu, organizeImports, quickFix, sourceActions } from '../../ui/editor/code-actions';
+import { bindEditorMenu, organizeImports, quickFix, renameSymbol, sourceActions } from '../../ui/editor/code-actions';
 import { lsp, type LspStatus, type OutlineItem, type Problem } from '../../ui/editor/lsp';
 import { onLanguage, t, tn } from '../../ui/i18n';
 import { icon } from '../../ui/icons';

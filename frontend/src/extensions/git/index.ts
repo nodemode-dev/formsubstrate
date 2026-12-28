@@ -1,9 +1,12 @@
-import { git, GitError, type Audit, type FlaggedCommit, type GitFile, type GitStatus, type Snapshot } from '../../io/git';
+import { git, GitError, needsTrust, type Audit, type FlaggedCommit, type GitFile, type GitStatus, type Snapshot } from '../../io/git';
+import { forgetTrustSync, syncTrust } from '../../io/lsp';
 import { sessionsClient } from '../../io/sessions';
+import { isTrusted, setTrusted } from '../../io/trust';
 import { confirmAction } from '../../ui/dialogs';
 import { el, mountOnce, patchList, q, setClass, setDisabled, setHidden, setText, setTitle } from '../../ui/dom';
 import { onLanguage, t, tn } from '../../ui/i18n';
 import { icon } from '../../ui/icons';
+import { leftOut } from '../../ui/snapshot-note';
 import { FOCUS_EVENT } from '../../ui/workbench';
 import { lazyPanel, register, type ExtensionContext, type Shell, type SidebarSection } from '../registry';
 import { FileHistory, HISTORY_HTML, OPEN_HISTORY } from './history';
@@ -255,6 +258,8 @@ ${REFS_HTML}
 
   get fileCount(): number { return this.status?.files.length ?? 0; }
 
+  get conflicted(): boolean { return !!this.status?.conflicted; }
+
   private schedule(): void {
     if (this.frame) return;
     this.frame = requestAnimationFrame(() => { this.frame = 0; this.paint(); });
@@ -399,11 +404,11 @@ ${REFS_HTML}
     setText(q(this.commitBtn, '.cv-sc-bt'), t('Commit'));
     setText(q(this.commitAllBtn, '.cv-sc-bt'), t('Commit All'));
     setTitle(this.commitBtn, t('Commit the staged changes'));
-    setTitle(this.commitAllBtn, t('Stage every tracked change and commit'));
+    setTitle(this.commitAllBtn, t(this.conflicted ? 'Resolve the merge conflicts first.' : 'Stage every tracked change and commit'));
     const typed = this.msg.value.trim().length > 0;
     const merging = !!this.status?.merging && !this.status.conflicted;
     setDisabled(this.commitBtn, this.busy || !typed || (this.stagedCount === 0 && !merging));
-    setDisabled(this.commitAllBtn, this.busy || !typed || this.fileCount === 0);
+    setDisabled(this.commitAllBtn, this.busy || !typed || this.fileCount === 0 || this.conflicted);
     setDisabled(this.refreshBtn, false);
     setDisabled(this.reviewBtn, !this.status);
   }
@@ -619,7 +624,7 @@ ${REFS_HTML}
     await this.run(async () => {
       const r = await git.takeSide(path, side, session);
       if (session !== this.session) return;
-      this.apply(r.status, `${t(side === 'ours' ? 'Took the current side of' : 'Took the incoming side of')} ${r.path} (${t('snapshot')} #${r.snapshot}).`);
+      this.apply(r.status, `${t(side === 'ours' ? 'Took the current side of' : 'Took the incoming side of')} ${r.path} (${t('snapshot')} #${r.snapshot}).${leftOut(r.skipped)}`);
       if (session === null) window.dispatchEvent(new CustomEvent(FILES_WRITTEN, { detail: { paths: [r.path] } }));
       this.fire();
     });
@@ -655,16 +660,37 @@ ${REFS_HTML}
 
   private async run(job: () => Promise<void>): Promise<void> {
     if (this.busy) return;
+    const held = await this.attempt(job);
+    if (held && (await this.askTrust(held))) await this.attempt(job);
+  }
+
+  private async attempt(job: () => Promise<void>): Promise<GitError | null> {
     this.busy = true;
     this.schedule();
     try {
       await job();
+      return null;
     } catch (err) {
       this.say(message(err), true);
+      this.fire();
+      return needsTrust(err) ? err : null;
     } finally {
       this.busy = false;
       this.schedule();
     }
+  }
+
+  private async askTrust(held: GitError): Promise<boolean> {
+    const path = this.ctx.store.workspace?.path;
+    if (!path) return false;
+    if (!isTrusted(path)) {
+      if (!(await confirmAction('Trust this workspace', `${held.message}. ${t('Trusting the workspace also lets its git hooks, tools and tasks run. Trust it and try again?')}`, t('Trust this workspace')))) return false;
+      if (this.ctx.store.workspace?.path !== path) return false;
+      setTrusted(path, true);
+    }
+    forgetTrustSync();
+    await syncTrust();
+    return !this.busy;
   }
 
   private say(text: string, bad: boolean): void {
@@ -708,8 +734,11 @@ ${REFS_HTML}
     await this.run(async () => {
       const tracked = files.filter((f) => f.kind !== 'untracked').map((f) => f.path);
       const loose = files.filter((f) => f.kind === 'untracked').map((f) => f.path);
-      if (tracked.length) this.apply(await git.discard(tracked, false, session));
-      if (loose.length) this.apply(await git.discard(loose, true, session));
+      for (const [paths, untracked] of [[tracked, false], [loose, true]] as const) {
+        if (!paths.length) continue;
+        const s = await git.discard(paths, untracked, session);
+        this.apply(s, leftOut(s.skipped).trim());
+      }
       this.fire();
     });
   }
@@ -750,7 +779,7 @@ ${REFS_HTML}
   snapshot(): Promise<void> {
     return this.run(async () => {
       const s = await git.snapshot(undefined, this.session);
-      this.say(`${t('Snapshot taken')}: #${s.n}`, false);
+      this.say(`${t('Snapshot taken')}: #${s.n}.${leftOut(s.skipped)}`, false);
       this.fire();
     });
   }
@@ -766,7 +795,7 @@ ${REFS_HTML}
     await this.run(async () => {
       const r = await git.rewind(n, session);
       this.apply(r.status);
-      this.say(`${t('Rewound to')} #${r.restored.n}. ${t('Safety snapshot')} #${r.safety.n}`, false);
+      this.say(`${t('Rewound to')} #${r.restored.n}. ${t('Safety snapshot')} #${r.safety.n}.${leftOut(r.safety.skipped)}`, false);
       this.fire();
     });
   }
@@ -787,6 +816,7 @@ ${REFS_HTML}
           this.say(r.check ? `${t('Push refused')}: ${r.check}` : last || t('Push refused'), true);
         }
       } catch (err) {
+        if (needsTrust(err)) throw err;
         this.say(message(err), true);
       }
       this.fire();
@@ -829,7 +859,7 @@ register({
         panel?.focusMessage();
         if (panel?.hasMessage && panel.stagedCount > 0) void panel.commit(false);
       } },
-      { id: 'git-commit-all', label: 'Commit All', enabled: () => ws() && !!panel?.hasMessage && (panel?.fileCount ?? 0) > 0, run: () => { void panel?.commit(true); } },
+      { id: 'git-commit-all', label: 'Commit All', enabled: () => ws() && !!panel?.hasMessage && (panel?.fileCount ?? 0) > 0 && !panel?.conflicted, run: () => { void panel?.commit(true); } },
       { id: 'git-snapshot', label: 'Take Snapshot', enabled: ws, run: () => { section?.reveal(); void panel?.snapshot(); } },
       { id: 'git-push', label: 'Push', enabled: ws, run: () => { section?.reveal(); void panel?.push(false); } },
       { id: 'git-sign-push', label: 'Sign and Push', enabled: ws, run: () => { section?.reveal(); void panel?.push(true); } },

@@ -1,7 +1,7 @@
 {
   "name": "formsubstrate",
   "private": true,
-  "version": "0.31.0",
+  "version": "0.31.1",
   "description": "FormSubstrate · Substrate, the Form family code and text editor with agents built in",
   "license": "GPL-3.0-only",
   "type": "module",
@@ -47,6 +47,6 @@
   "devDependencies": {
     "@tauri-apps/cli": "2.12.4",
     "typescript": "7.0.2",
-    "vite": "8.3.5"
+    "vite": "8.3.8"
   }
 }

@@ -6,7 +6,7 @@ import type { EditorHost } from '../editor/editor';
 import { baseName } from '../editor/languages';
 import type { Views } from '../review/views';
 import type { WorkspaceStore } from '../workspace-store';
-import { mediaKindOf } from './media';
+import { isTextMedia, mediaKindOf } from './media';
 import { MarkdownPreview } from './md-preview';
 import { MediaTab } from './media-tab';
 
@@ -19,6 +19,7 @@ export interface PreviewDeps {
   area: HTMLElement;
   editor: EditorHost;
   openFile(path: string): void;
+  openText(path: string): void;
   hint(text: string): void;
 }
 
@@ -68,7 +69,7 @@ export function installPreview(d: PreviewDeps): PreviewApi {
       const kind = mediaKindOf(path);
       if (!kind) return false;
       const id = mediaDocId(path);
-      d.views.open(id, { name: baseName(path), path }, () => new MediaTab(path, kind));
+      d.views.open(id, { name: baseName(path), path }, () => new MediaTab(path, kind, isTextMedia(path) ? () => d.openText(path) : undefined));
       d.views.show(id);
       return true;
     },

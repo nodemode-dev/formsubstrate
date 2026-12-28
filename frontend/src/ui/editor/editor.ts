@@ -54,7 +54,7 @@ interface Doc {
   queue: Promise<unknown>;
 }
 
-const BINARY_EXT = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp', 'ico', 'avif', 'mp3', 'wav', 'ogg', 'm4a', 'flac', 'mp4', 'webm', 'mov', 'mkv', 'zip', 'gz', 'tar', 'pdf', 'woff', 'woff2', 'ttf', 'otf', 'exe', 'dll', 'so', 'dylib', 'wasm', 'bin']);
+const BINARY_EXT = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'ico', 'avif', 'mp3', 'wav', 'ogg', 'm4a', 'flac', 'mp4', 'webm', 'mov', 'mkv', 'zip', 'gz', 'tar', 'pdf', 'woff', 'woff2', 'ttf', 'otf', 'exe', 'dll', 'so', 'dylib', 'wasm', 'bin']);
 
 const dominantEol = (text: string): string => {
   const crlf = (text.match(/\r\n/g) ?? []).length;
@@ -388,6 +388,10 @@ export class EditorHost {
 
   dirtyPaths(): string[] {
     return [...this.docs.values()].filter((d) => d.dirty).map((d) => d.path);
+  }
+
+  cleanFiles(): Array<{ path: string; mtime: number }> {
+    return [...this.docs.values()].flatMap((d) => (d.dirty || d.mtime === null ? [] : [{ path: d.path, mtime: d.mtime }]));
   }
 
   save(path?: string, auto = false): Promise<boolean> {

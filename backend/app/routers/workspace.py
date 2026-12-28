@@ -395,6 +395,13 @@ async def write_file(request: Request) -> dict:
         raise HTTPException(status_code=409, detail="already exists")
     if os.path.exists(real) and not os.access(real, os.W_OK):
         raise HTTPException(status_code=403, detail="file is read only")
+    try:
+        if os.path.isfile(real) and not await run_in_threadpool(ws.is_utf8, real):
+            raise HTTPException(status_code=415, detail=ws.NOT_UTF8)
+    except FileNotFoundError:
+        pass
+    except PermissionError:
+        raise HTTPException(status_code=403, detail="permission denied")
     if expected is not None:
         try:
             current = os.stat(real).st_mtime
@@ -446,6 +453,13 @@ async def mkdir(request: Request) -> dict:
     return {"path": rel}
 
 
+def _other_spelling(src: str, dst: str) -> bool:
+    try:
+        return os.path.samestat(os.lstat(src), os.lstat(dst)) and os.path.basename(dst) not in os.listdir(os.path.dirname(dst))
+    except OSError:
+        return False
+
+
 @router.post("/workspace/rename", dependencies=OWNER)
 async def rename(request: Request) -> dict:
     body = await _json(request)
@@ -455,7 +469,7 @@ async def rename(request: Request) -> dict:
         raise HTTPException(status_code=400, detail="paths required")
     if not os.path.lexists(src):
         raise HTTPException(status_code=404, detail="not found")
-    if os.path.lexists(dst):
+    if os.path.lexists(dst) and not _other_spelling(src, dst):
         raise HTTPException(status_code=409, detail="already exists")
     if not os.path.isdir(os.path.dirname(dst)):
         raise HTTPException(status_code=404, detail="parent folder does not exist")
@@ -481,7 +495,7 @@ async def delete(request: Request) -> dict:
     try:
         if os.path.isdir(real) and not os.path.islink(real):
             if os.listdir(real):
-                raise HTTPException(status_code=409, detail="folder is not empty")
+                raise HTTPException(status_code=409, detail="the folder is not empty, so it was not deleted; delete what is in it first")
             os.rmdir(real)
         else:
             os.unlink(real)

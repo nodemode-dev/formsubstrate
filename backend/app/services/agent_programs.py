@@ -339,20 +339,30 @@ def remove_tab_mcp(worktree: str) -> None:
         return
 
 
+def kept_mode(item: dict) -> str | None:
+    mode = item.get("permissionMode")
+    return mode if item.get("made") == "headless" and mode in modes(of(item)) else None
+
+
 def interactive_argv(program: str, exe: str, item: dict, resume: bool, literal: bool = False) -> list[str]:
     known_id = item.get("claudeSessionId") if resume else None
+    mode = kept_mode(item) if resume else None
     if program == "codex":
         argv = [exe, *codex_overrides(item["worktree"], literal)]
+        if mode in CODEX_SANDBOX:
+            argv += ["--sandbox", CODEX_SANDBOX[mode]]
         if resume:
             argv += ["resume", known_id] if known_id else ["resume", "--last"]
         return argv
     if program == "cursor":
+        words = ["--mode", "plan"] if mode == "plan" else []
         if resume:
-            return [exe, "--resume", known_id] if known_id else [exe, "--continue"]
+            return [exe, *words, "--resume", known_id] if known_id else [exe, *words, "--continue"]
         return [exe]
     if program == "antigravity":
+        words = [f"--mode={ANTIGRAVITY_MODE[mode]}"] if mode in ANTIGRAVITY_MODE else []
         if resume:
-            return [exe, "--conversation", known_id] if known_id else [exe, "--continue"]
+            return [exe, *words, "--conversation", known_id] if known_id else [exe, *words, "--continue"]
         return [exe]
     if program == "grok":
         if resume:

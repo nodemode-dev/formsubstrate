@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-from app.core import config, gitsafe, trust, workspace_root as ws
+from app.core import config, gitsafe, proctree, trust, workspace_root as ws
 from app.core.binres import find_bin
 
 IDENTITY_NAME = "identity.json"
@@ -22,6 +22,10 @@ OLD_SNAP_ROOT = "refs/subform/snapshots"
 SNAP_MAX = 50
 GIT_TIMEOUT = 60
 NET_TIMEOUT = 120
+LONG_TIMEOUT = 15 * 60
+LONG_STEPS = {"add", "checkout", "checkout-index", "commit", "merge", "push", "read-tree", "rebase", "reset", "restore", "rm", "stash", "switch"}
+STOP_WAIT = 5
+TIMED_OUT = 124
 DIFF_MAX = 2 * 1024 * 1024
 WRITE_MAX = 8 * 1024 * 1024
 AUDIT_MAX = 50
@@ -30,7 +34,7 @@ OUT_MAX = 4000
 EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 SESSION_RE = re.compile(r"^[a-z0-9]{16}$")
 REMOTE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
-BRANCH_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9._/-]*$")
+BRANCH_RE = re.compile(r"^(?!@\Z)[^-+:?*\[\\^~\x00-\x20\x7f-\x9f][^:?*\[\\^~\x00-\x20\x7f-\x9f]*\Z")
 CONTROL_RE = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]")
 LINE_TRAILER_RE = re.compile(r"^\s*(Co-Authored-By\s*:|Claude-Session\s*:|Signed-off-by:\s*Claude\b)", re.IGNORECASE)
 HUNK_RE = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(.*)$")
@@ -39,7 +43,6 @@ MARKER_RE = re.compile(rb"^(?:<{7}|>{7})(?:[ \t]|\r?$)", re.MULTILINE)
 TRAILER_RE = re.compile(r"^(Co-Authored-By|Claude-Session|Generated with|Signed-off-by: Claude)\b", re.IGNORECASE)
 GENERATED_MARK = "Generated with [Claude Code]"
 STALE = "the file changed; reload the review"
-LIVE_STATES = ("working", "needs-input")
 DIFF_FLAGS = ["--diff-algorithm=histogram", "-U3", "--no-color", "--no-ext-diff", "--no-textconv"]
 SNAP_IDENT = {"GIT_AUTHOR_NAME": "formsubstrate", "GIT_AUTHOR_EMAIL": "formsubstrate@localhost", "GIT_COMMITTER_NAME": "formsubstrate", "GIT_COMMITTER_EMAIL": "formsubstrate@localhost"}
 HOOK_SCRIPT = """#!/bin/sh
@@ -104,7 +107,7 @@ async def _exec(argv: list[str], cwd: str | None, env: dict | None = None, stdin
         out, err = await asyncio.wait_for(proc.communicate(stdin), timeout)
     except asyncio.TimeoutError:
         await _reap(proc)
-        return 124, b"", b"git timed out"
+        return TIMED_OUT, b"", b"git timed out"
     except BaseException:
         await asyncio.shield(_reap(proc))
         raise
@@ -112,12 +115,14 @@ async def _exec(argv: list[str], cwd: str | None, env: dict | None = None, stdin
 
 
 async def _reap(proc: asyncio.subprocess.Process) -> None:
-    try:
-        if os.name == "posix":
-            os.killpg(proc.pid, signal.SIGKILL)
-        else:
-            proc.kill()
-    except (ProcessLookupError, PermissionError):
+    if os.name == "posix" and proc.returncode is None:
+        try:
+            os.killpg(proc.pid, signal.SIGTERM)
+            await asyncio.wait_for(proc.wait(), STOP_WAIT)
+        except (ProcessLookupError, PermissionError, asyncio.TimeoutError):
+            pass
+    await asyncio.to_thread(proctree.kill_tree, proc.pid)
+    if proc.returncode is None:
         try:
             proc.kill()
         except ProcessLookupError:
@@ -131,6 +136,14 @@ def _text(raw: bytes) -> str:
 
 def _pub(text: str) -> str:
     return text.encode("utf-8", "surrogateescape").decode("utf-8", "replace")
+
+
+def _lossy(raw: bytes) -> bool:
+    try:
+        raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return True
+    return False
 
 
 def _clip(text: str, size: int = ERR_MAX) -> str:
@@ -154,13 +167,28 @@ async def _repo_configs(root: str) -> list[str | tuple[str, str]]:
     return [*found, ("core.hooksPath", await asyncio.to_thread(_own_hooks))]
 
 
-async def run(root: str, args: list[str], configs: list[str] | None = None, env: dict | None = None, stdin: bytes | None = None, timeout: int = GIT_TIMEOUT) -> tuple[int, str, str]:
+async def _lock_left(root: str) -> str:
+    code, out, _ = await _exec([_git_bin(), "rev-parse", "--git-path", "index.lock"], root)
+    path = os.path.join(root, _text(out).rstrip("\r\n"))
+    if code != 0 or not os.path.lexists(path):
+        return ""
+    return f"; {path} is still there, and git refuses to change anything here until it is gone. Delete it when no other git command is running"
+
+
+async def run(root: str, args: list[str], configs: list[str] | None = None, env: dict | None = None, stdin: bytes | None = None, timeout: int | None = None, literal: bool = True) -> tuple[int, str, str]:
+    step = next((word for word in args if not word.startswith("-")), "")
+    if timeout is None:
+        timeout = LONG_TIMEOUT if step in LONG_STEPS else GIT_TIMEOUT
     argv = [_git_bin(), "-c", "core.quotepath=off"]
+    if literal and "--" in args[:-1]:
+        argv.append("--literal-pathspecs")
     for entry in configs or []:
         argv += ["-c", entry]
     argv += args
     safe = gitsafe.config_env(await _repo_configs(root), _env(env))
     code, out, err = await _exec(argv, root, {**(env or {}), **safe}, stdin, timeout)
+    if code == TIMED_OUT and step in LONG_STEPS and step != "push" and not (env or {}).get("GIT_INDEX_FILE"):
+        return code, _text(out), _text(err) + await _lock_left(root)
     return code, _text(out), _text(err)
 
 
@@ -458,7 +486,7 @@ async def _has_head(root: str) -> bool:
 
 
 async def _blob(root: str, spec: str) -> bytes:
-    code, out, _ = await _exec([_git_bin(), "cat-file", "blob", spec], root)
+    code, out, _ = await _exec([_git_bin(), "cat-file", "blob", spec], root, gitsafe.config_env(await _repo_configs(root), _env()))
     return out if code == 0 else b""
 
 
@@ -538,6 +566,8 @@ def _write_checked(root: str, rel: str, full: str, data: bytes, expected: float 
     if not os.access(full, os.W_OK):
         raise Refused(403, "file is read only")
     try:
+        if not ws.is_utf8(full):
+            raise Refused(415, ws.NOT_UTF8)
         if expected is not None:
             if abs(os.stat(full).st_mtime - float(expected)) > 1e-6:
                 raise Refused(409, "file changed on disk")
@@ -588,7 +618,8 @@ async def diff_file(t: Target, path: str, staged: bool) -> dict:
         raw = await _raw_diff(t.root, "worktree", [path])
     binary, hunks = parse_diff(path, raw)
     original = modified = ""
-    too_large = False
+    too_large = lossy = False
+    mtime = None if staged else _file_mtime(t.root, path)
     if not binary:
         if staged:
             before = await _blob(t.root, f"HEAD:{old or path}")
@@ -600,7 +631,8 @@ async def diff_file(t: Target, path: str, staged: bool) -> dict:
             too_large = True
         else:
             original, modified = _pub(_text(before)), _pub(_text(after))
-    return {"path": path, "oldPath": old, "binary": binary, "staged": staged, "original": original, "modified": modified, "hunks": [_public_hunk(h) for h in hunks], "tooLarge": too_large, "mtime": None if staged else _file_mtime(t.root, path)}
+            lossy = _lossy(after)
+    return {"path": path, "oldPath": old, "binary": binary, "staged": staged, "original": original, "modified": modified, "hunks": [_public_hunk(h) for h in hunks], "tooLarge": too_large, "lossy": lossy, "mtime": mtime}
 
 
 async def _review_entry(t: Target, entry: dict, keep_raw: bool = False) -> dict:
@@ -681,10 +713,11 @@ async def hunks_action(t: Target, path: str, ids: list, action: str) -> dict:
     whole_only = kind in ("untracked", "renamed", "deleted") or not in_head or data["binary"] or not hunks
     if whole_only and not whole:
         raise Refused(400, "this change can only be accepted or rejected as a whole file")
-    paths = [p for p in (entry["oldPath"], path) if p]
     if action == "accept":
         if whole_only or whole:
-            await must(t.root, ["add", "-A", "--", *paths])
+            old = entry["oldPath"]
+            indexed = bool(old) and bool(await must(t.root, ["ls-files", "-z", "--", old]))
+            await must(t.root, ["add", "-A", "--", *([old] if indexed else []), path])
             return await _after(t, path, len(chosen) or 1)
         patch = _patch_for(path, chosen)
         code, err = await _apply(t, patch, ["--cached"], True)
@@ -702,7 +735,7 @@ async def hunks_action(t: Target, path: str, ids: list, action: str) -> dict:
         code, _ = await _apply(t, patch, ["-R"], True)
         if code != 0:
             raise Refused(409, STALE)
-    await snapshot_create(t, f"before reject {path}")
+    skipped = (await snapshot_create(t, f"before reject {path}"))["skipped"]
     if whole_only or whole:
         if kind == "untracked":
             _remove_file(t.root, path)
@@ -715,14 +748,14 @@ async def hunks_action(t: Target, path: str, ids: list, action: str) -> dict:
             await must(t.root, ["restore", "--source=HEAD", "--staged", "--worktree", "--", entry["oldPath"] or path])
         else:
             await must(t.root, ["restore", "--source=HEAD", "--staged", "--worktree", "--", path])
-        return await _after(t, path, len(chosen) or 1)
+        return {**await _after(t, path, len(chosen) or 1), "skipped": skipped}
     code, _ = await _apply(t, patch, ["-R"], False)
     if code != 0:
         raise Refused(409, STALE)
     back, _ = await _apply(t, patch, ["--cached", "-R"], True)
     if back == 0:
         await _apply(t, patch, ["--cached", "-R"], False)
-    return await _after(t, path, len(chosen))
+    return {**await _after(t, path, len(chosen)), "skipped": skipped}
 
 
 def _remove_file(root: str, path: str) -> None:
@@ -823,7 +856,7 @@ async def take_side(t: Target, path: object, side: object) -> dict:
     snap = await snapshot_create(t, f"before taking the {label} side of {rel}")
     await must(t.root, ["checkout", f"--{side}", "--", rel])
     await must(t.root, ["add", "--", rel])
-    return {"path": rel, "side": side, "snapshot": snap["n"], "status": await status(t)}
+    return {"path": rel, "side": side, "snapshot": snap["n"], "skipped": snap["skipped"], "status": await status(t)}
 
 
 async def unstage(t: Target, paths: object) -> dict:
@@ -838,7 +871,7 @@ async def discard(t: Target, paths: object, untracked: bool) -> dict:
     cleaned = _paths(t, paths)
     st = await status(t)
     chosen = _under(st["files"], cleaned)
-    tracked = [e for e in chosen if e["kind"] not in ("untracked", "conflicted")]
+    tracked = [e for e in chosen if e["unstaged"] and e["kind"] not in ("untracked", "conflicted")]
     loose = [e for e in chosen if e["kind"] == "untracked"] if untracked else []
     if not tracked and not loose:
         return st
@@ -846,17 +879,13 @@ async def discard(t: Target, paths: object, untracked: bool) -> dict:
         full = os.path.join(t.root, *entry["path"].rstrip("/").split("/"))
         if os.path.isdir(full) and not os.path.islink(full) and os.path.lexists(os.path.join(full, ".git")):
             raise Refused(409, f"{entry['path']} is a separate git repository; remove it yourself if you mean to")
-    await snapshot_create(t, "before discard")
+    skipped = (await snapshot_create(t, "before discard"))["skipped"]
     if tracked:
-        names = []
-        for entry in tracked:
-            names.append(entry["path"])
-            if entry["oldPath"]:
-                names.append(entry["oldPath"])
+        names = [entry["path"] for entry in tracked] + [entry["oldPath"] for entry in tracked if entry["worktree"] == "R"]
         await must(t.root, ["restore", "--worktree", "--", *names])
     for entry in loose:
         _remove_file(t.root, entry["path"])
-    return await status(t)
+    return {**await status(t), "skipped": skipped}
 
 
 def clean_message(message: object) -> str:
@@ -893,6 +922,9 @@ async def commit(t: Target, message: object, amend: bool, all_: bool) -> dict:
         pushed = [line for line in out.split("\n") if line.strip() and not line.strip().endswith("/HEAD")]
         if code == 0 and pushed:
             raise Refused(409, f"the last commit is already on {pushed[0]}; amending it would rewrite pushed history, so make a new commit instead")
+    merging = (await run(t.root, ["rev-parse", "-q", "--verify", "MERGE_HEAD"]))[0] == 0
+    if (await status(t))["conflicted"]:
+        raise Refused(409, "resolve the merge conflicts first, then commit to finish the merge" if merging else "resolve the conflicts first, then commit")
     if not amend:
         code, _, _ = await run(t.root, ["diff", "--cached", "--quiet"])
         has_staged = code == 1
@@ -900,9 +932,6 @@ async def commit(t: Target, message: object, amend: bool, all_: bool) -> dict:
         if all_:
             code, _, _ = await run(t.root, ["diff", "--quiet"])
             has_tracked = code == 1
-        merging = (await run(t.root, ["rev-parse", "-q", "--verify", "MERGE_HEAD"]))[0] == 0
-        if merging and (await status(t))["conflicted"]:
-            raise Refused(409, "resolve the merge conflicts first, then commit to finish the merge")
         if not has_staged and not has_tracked and not merging:
             raise Refused(409, "nothing to commit")
     args = ["commit", "-F", "-"]
@@ -912,7 +941,7 @@ async def commit(t: Target, message: object, amend: bool, all_: bool) -> dict:
         args.append("-a")
     if sign:
         args.append("-S")
-    code, out, err = await run(t.root, args, configs=[*_ident_configs(ident, sign), f"commit.gpgsign={'true' if sign else 'false'}"], env=_ident_env(ident), stdin=text.encode("utf-8", "surrogateescape"), timeout=NET_TIMEOUT)
+    code, out, err = await run(t.root, args, configs=[*_ident_configs(ident, sign), f"commit.gpgsign={'true' if sign else 'false'}"], env=_ident_env(ident), stdin=text.encode("utf-8", "surrogateescape"))
     if code != 0:
         message_out = _clip(_pub(err) or _pub(out) or "git commit failed")
         if sign or "nothing to commit" in message_out or "nothing added" in message_out:
@@ -924,7 +953,7 @@ async def commit(t: Target, message: object, amend: bool, all_: bool) -> dict:
 
 
 async def _is_signed(root: str, sha: str) -> bool:
-    header = _text((await _exec([_git_bin(), "cat-file", "commit", sha], root))[1]).split("\n\n", 1)[0]
+    header = (await run(root, ["cat-file", "commit", sha]))[1].split("\n\n", 1)[0]
     return any(line.startswith("gpgsig") for line in header.split("\n"))
 
 
@@ -1134,6 +1163,7 @@ async def show(t: Target, sha: object, path: object) -> dict:
         raise Refused(500, _clip(_pub(err) or "git diff failed"))
     binary, hunks = parse_diff(rel, raw)
     original = modified = ""
+    lossy = False
     too_large = max(before_size, after_size) > DIFF_MAX
     if not binary and not too_large:
         before = await _blob(t.root, before_spec) if before_spec else b""
@@ -1142,9 +1172,10 @@ async def show(t: Target, sha: object, path: object) -> dict:
             binary = True
         else:
             original, modified = _pub(_text(before)), _pub(_text(after))
+            lossy = _lossy(after)
     code, out, _ = await run(t.root, ["log", "-n1", "--format=%h%x1f%s", "--end-of-options", full, "--"])
     short, _, subject = out.strip("\n").partition("\x1f")
-    return {"path": rel, "oldPath": _pub(old) if old else None, "binary": binary, "staged": False, "original": original, "modified": modified, "hunks": [_public_hunk(h) for h in hunks], "tooLarge": too_large, "mtime": None, "commit": full, "short": short or full[:7], "subject": _pub(subject), "parent": parent, "status": status}
+    return {"path": rel, "oldPath": _pub(old) if old else None, "binary": binary, "staged": False, "original": original, "modified": modified, "hunks": [_public_hunk(h) for h in hunks], "tooLarge": too_large, "lossy": lossy, "mtime": None, "commit": full, "short": short or full[:7], "subject": _pub(subject), "parent": parent, "status": status}
 
 
 def _snap_ref_prefix(key: str) -> str:
@@ -1198,7 +1229,39 @@ async def snapshot_list(t: Target) -> list[dict]:
     return found
 
 
-async def snapshot_create(t: Target, label: object = None) -> dict:
+def _on_disk(root: str, name: str, folders: bool = False) -> bool:
+    parts = name.split("/")
+    parent = os.path.join(root, *parts[:-1])
+    if os.path.normcase(os.path.realpath(parent)) != os.path.normcase(parent):
+        return False
+    try:
+        mode = os.lstat(os.path.join(parent, parts[-1])).st_mode
+    except OSError:
+        return False
+    return folders or not stat.S_ISDIR(mode)
+
+
+async def _names(root: str, args: list[str], env: dict | None = None) -> set[str]:
+    return {name for name in (await must(root, args, env=env)).split("\0") if name}
+
+
+async def _fill_index(t: Target, env: dict, also: set[str]) -> list[str]:
+    nested = sorted(name for name in await _names(t.root, ["ls-files", "-z", "--others", "--exclude-standard"], env) if name.endswith("/"))
+    skipped = [name.rstrip("/") for name in nested if not await _has_head(os.path.join(t.root, *name.rstrip("/").split("/")))]
+    if skipped:
+        await must(t.root, ["--no-literal-pathspecs", "add", "-A", "--", ".", *(f":(exclude,literal){name}" for name in skipped)], env=env)
+    else:
+        await must(t.root, ["add", "-A"], env=env)
+    kept = await _names(t.root, ["ls-files", "-z", "--cached", "--ignored", "--exclude-standard"])
+    if kept or also:
+        held = await _names(t.root, ["ls-files", "-z"], env)
+        more = [name for name in sorted((kept | also) - held) if await asyncio.to_thread(_on_disk, t.root, name, name in also)]
+        if more:
+            await must(t.root, ["--literal-pathspecs", "add", "-f", "--pathspec-from-file=-", "--pathspec-file-nul"], env=env, stdin="\0".join(more).encode("utf-8", "surrogateescape"))
+    return [_pub(name) for name in skipped]
+
+
+async def snapshot_create(t: Target, label: object = None, also: set[str] = frozenset()) -> dict:
     text = " ".join(str(label or "").split())[:200] or "snapshot"
     has_head = await _has_head(t.root)
     folder = tempfile.mkdtemp(prefix="sfsnap-")
@@ -1206,7 +1269,7 @@ async def snapshot_create(t: Target, label: object = None) -> dict:
         env = {"GIT_INDEX_FILE": os.path.join(folder, "index")}
         if has_head:
             await must(t.root, ["read-tree", "HEAD"], env=env)
-        await must(t.root, ["add", "-A"], env=env)
+        skipped = await _fill_index(t, env, set(also))
         tree = (await must(t.root, ["write-tree"], env=env)).strip()
         changed = 0
         if has_head:
@@ -1238,7 +1301,7 @@ async def snapshot_create(t: Target, label: object = None) -> dict:
     kept = listing[:SNAP_MAX]
     _note_count(t.key, len(kept))
     mine = next((s for s in kept if s["n"] == number), None)
-    return mine or {"n": number, "ref": ref, "commit": sha, "label": text, "created": datetime.now(timezone.utc).isoformat(timespec="seconds"), "files": changed}
+    return {**(mine or {"n": number, "ref": ref, "commit": sha, "label": text, "created": datetime.now(timezone.utc).isoformat(timespec="seconds"), "files": changed}), "skipped": skipped}
 
 
 async def snapshot_for_item(item: dict, label: str) -> dict:
@@ -1251,22 +1314,27 @@ async def snapshot_for_item(item: dict, label: str) -> dict:
 async def rewind(t: Target, n: object) -> dict:
     if not isinstance(n, int) or isinstance(n, bool):
         raise Refused(400, "n must be a snapshot number")
-    if t.item is not None and t.item.get("state") in LIVE_STATES:
+    if _running(t):
         raise Refused(409, "the session is running; stop it before rewinding")
     snaps = await snapshot_list(t)
     target = next((s for s in snaps if s["n"] == n), None)
     if target is None:
         raise Refused(404, "no such snapshot")
-    safety = await snapshot_create(t, f"before rewind to {n}")
+    entries = [entry.partition("\t") for entry in await _names(t.root, ["ls-tree", "-r", "-z", target["commit"]])]
+    wanted = {name for _, _, name in entries}
+    files = {name for head, _, name in entries if not head.startswith("160000 ")}
+    safety = await snapshot_create(t, f"before rewind to {n}", files)
+    held = await _names(t.root, ["ls-tree", "-r", "--name-only", "-z", safety["commit"]])
+    folded = {name.casefold() for name in held}
+    risk = [name for name in sorted(files - held) if name.casefold() not in folded and await asyncio.to_thread(_on_disk, t.root, name)]
+    if risk:
+        raise Refused(409, f"{_pub(risk[0])} could not be put into the safety snapshot, and rewinding would write over it. Nothing was changed")
     folder = tempfile.mkdtemp(prefix="sfrewind-")
     try:
         env = {"GIT_INDEX_FILE": os.path.join(folder, "index")}
         await must(t.root, ["read-tree", target["commit"]], env=env)
-        wanted_raw = await must(t.root, ["ls-tree", "-r", "--name-only", "-z", target["commit"]])
-        wanted = {name for name in wanted_raw.split("\0") if name}
-        present_raw = await must(t.root, ["ls-files", "-z", "--cached", "--others", "--exclude-standard"])
-        present = {name for name in present_raw.split("\0") if name}
-        for name in sorted(present - wanted):
+        present = await _names(t.root, ["ls-files", "-z", "--cached", "--others", "--exclude-standard"])
+        for name in sorted((present - wanted) & held):
             full = os.path.join(t.root, *name.split("/"))
             try:
                 if os.path.lexists(full) and not os.path.isdir(full):
@@ -1292,20 +1360,33 @@ async def _remote_and_branch(t: Target, remote: object, branch: object) -> tuple
     remote = str(remote or "origin")
     if not REMOTE_RE.match(remote):
         raise Refused(400, "bad remote name")
-    name = str(branch).strip() if branch else await _current_branch(t)
-    if not BRANCH_RE.match(name):
-        raise Refused(400, "bad branch name")
-    code, _, _ = await run(t.root, ["check-ref-format", "--branch", name])
-    if code != 0:
-        raise Refused(400, "bad branch name")
+    name = await _ref_name(t, branch or await _current_branch(t), "branch")
     code, remotes, _ = await run(t.root, ["remote"])
     if code != 0 or remote not in remotes.split():
         raise Refused(400, f"{remote} is not a remote of this repository")
     return remote, name
 
 
+async def _hold(t: Target, what: str, pattern: str, remotes: list[str] | None = None) -> None:
+    if trust.is_trusted():
+        return
+    found = await asyncio.to_thread(gitsafe.named, _git_bin(), t.root, _env(), pattern)
+    if found is None:
+        raise Refused(403, f"the project's own git settings could not be read; trust this workspace before you {what}", {"trust": True})
+    for remote in remotes or []:
+        urls = [(await run(t.root, ["remote", "get-url", *side, "--all", remote]))[1] for side in ([], ["--push"])]
+        if any(gitsafe.in_folder(root, url) for url in "\n".join(urls).splitlines() if url for root in (t.root, ws.current()) if root):
+            found.append(f"remote.{remote}.url")
+    if found:
+        raise Refused(403, f"the project's own git settings can start a program ({_pub(', '.join(found))}); trust this workspace before you {what}", {"trust": True})
+
+
+def _submodule_flags() -> list[str]:
+    return [] if trust.is_trusted() else ["--no-recurse-submodules"]
+
+
 def _push_args(remote: str, name: str) -> tuple[list[str], list[str]]:
-    return ["push", "--no-force-with-lease", "-u", remote, f"refs/heads/{name}:refs/heads/{name}"], []
+    return ["push", "--no-force-with-lease", *_submodule_flags(), "-u", remote, f"refs/heads/{name}:refs/heads/{name}"], []
 
 
 def _combined(out: str, err: str) -> str:
@@ -1314,13 +1395,14 @@ def _combined(out: str, err: str) -> str:
 
 async def push(t: Target, remote: object, branch: object) -> dict:
     remote, name = await _remote_and_branch(t, remote, branch)
+    await _hold(t, "push", gitsafe.NETWORK, [remote])
     ident = await identity_get()
     signing = ident["source"] == "formsubstrate" and bool(ident["sign"]) and bool(ident["signingKey"])
     found = await _range_check(t.root, [f"refs/heads/{name}", "--not", f"--remotes={remote}"], ident if ident["source"] == "formsubstrate" else None, signing)
     if found["unsigned"] or found["other"] or found["trailers"]:
         raise Refused(409, "not pushed, nothing was changed: " + found["check"], {"ok": False, "check": found["check"], "output": ""})
     args, configs = _push_args(remote, name)
-    code, out, err = await run(t.root, args, configs=configs, timeout=NET_TIMEOUT)
+    code, out, err = await run(t.root, args, configs=configs)
     if code != 0:
         raise Refused(409, _clip(_pub(err) or _pub(out) or "git push failed"))
     return {"ok": True, "check": found["check"], "output": _combined(out, err)}
@@ -1334,6 +1416,15 @@ async def _agent_identity(t: Target) -> str:
     return f"{name.strip()} <{email.strip()}>"
 
 
+async def _as_before(t: Target, name: str, sha: str) -> bool:
+    st = await status(t)
+    return st["branch"] == name and st["head"] == sha and not st["merging"] and all(entry["kind"] == "untracked" for entry in st["files"])
+
+
+def _not_undone(name: str, sha: str) -> str:
+    return f"what it did could not be undone here. Look at the changes in Source Control before you go on; {name} was at commit {sha[:12]} before"
+
+
 async def sign_and_push(t: Target, remote: object, branch: object) -> dict:
     ident = await identity_get()
     if ident["source"] != "formsubstrate" or not ident["sign"] or not ident["signingKey"]:
@@ -1341,7 +1432,8 @@ async def sign_and_push(t: Target, remote: object, branch: object) -> dict:
     remote, name = await _remote_and_branch(t, remote, branch)
     if name != await _current_branch(t):
         raise Refused(409, f"check out {name} before signing and pushing it")
-    code, out, err = await run(t.root, ["fetch", remote], timeout=NET_TIMEOUT)
+    await _hold(t, "sign and push", f"{gitsafe.NETWORK}|{gitsafe.MERGE}", [remote])
+    code, out, err = await run(t.root, ["fetch", *_submodule_flags(), remote], timeout=NET_TIMEOUT)
     if code != 0:
         raise Refused(409, _clip(_pub(err) or "git fetch failed"))
     upstream = f"{remote}/{name}"
@@ -1379,13 +1471,15 @@ async def sign_and_push(t: Target, remote: object, branch: object) -> dict:
         raise Refused(409, "there are uncommitted changes to tracked files; commit or discard them first, because signing rewrites the new commits")
     original = (await must(t.root, ["rev-parse", f"refs/heads/{name}"])).strip()
     configs = [*_ident_configs(ident, True), "commit.gpgsign=true", f"core.hooksPath={ensure_hooks()}"]
-    code, out, err = await run(t.root, ["rebase", "--exec", "git commit --amend --allow-empty --no-edit --reset-author -S", floor], configs=configs, env=_ident_env(ident), timeout=NET_TIMEOUT)
+    code, out, err = await run(t.root, ["rebase", "--exec", "git commit --amend --allow-empty --no-edit --reset-author -S", floor], configs=configs, env=_ident_env(ident))
     if code != 0:
+        why = _clip(_pub(err) or _pub(out) or "git rebase failed")
         await run(t.root, ["rebase", "--abort"])
-        raise Refused(409, _clip(_pub(err) or _pub(out) or "git rebase failed"))
+        raise Refused(409, why if await _as_before(t, name, original) else f"signing stopped, and {_not_undone(name, original)}: {why}")
 
-    async def restore() -> None:
+    async def restore() -> str:
         await run(t.root, ["reset", "--keep", original])
+        return "not pushed, and " + ("the branch was put back as it was" if await _as_before(t, name, original) else _not_undone(name, original)) + ": "
     found = await _range_check(t.root, [span], ident, True)
     unsigned, other, trailers, check = found["unsigned"], found["other"], found["trailers"], found["check"]
     post_rows = [line.split("\0") for line in (await run(t.root, ["log", "--format=%T%x00%s", span]))[1].split("\n") if line]
@@ -1393,13 +1487,13 @@ async def sign_and_push(t: Target, remote: object, branch: object) -> dict:
         other += 1
         check += "  Rewritten commits do not match the originals"
     if unsigned or other or trailers:
-        await restore()
-        raise Refused(409, "not pushed, and the branch was put back as it was: " + check, {"ok": False, "check": check, "output": ""})
+        state = await restore()
+        raise Refused(409, state + check, {"ok": False, "check": check, "output": state.removesuffix(": ")})
     args, push_configs = _push_args(remote, name)
-    code, out, err = await run(t.root, args, configs=push_configs, timeout=NET_TIMEOUT)
+    code, out, err = await run(t.root, args, configs=push_configs)
     if code != 0:
-        await restore()
-        raise Refused(409, "not pushed, and the branch was put back as it was: " + _clip(_pub(err) or _pub(out) or "git push failed"), {"ok": False, "check": check, "output": ""})
+        why = await restore() + _clip(_pub(err) or _pub(out) or "git push failed")
+        raise Refused(409, why, {"ok": False, "check": check, "output": why})
     return {"ok": True, "check": check, "output": _combined(out, err)}
 
 
@@ -1416,8 +1510,14 @@ def _no_session(t: Target, what: str) -> None:
         raise Refused(409, SESSION_SIDE.format(what=what))
 
 
+def _running(t: Target) -> bool:
+    from app.services import sessions as sv
+
+    return t.item is not None and sv.running(t.item)
+
+
 def _not_live(t: Target, what: str) -> None:
-    if t.item is not None and t.item.get("state") in LIVE_STATES:
+    if _running(t):
         raise Refused(409, f"the session is running; stop it before you {what}")
 
 
@@ -1486,8 +1586,11 @@ def _overwrite_files(text: str) -> list[str]:
 
 
 def _overwrite_refusal(what: str, err: str, out: str) -> Refused:
-    text = _pub(err) + "\n" + _pub(out)
-    files = _overwrite_files(text)
+    return _would_overwrite(what, _overwrite_files(_pub(err) + "\n" + _pub(out)))
+
+
+def _would_overwrite(what: str, files: list[str]) -> Refused:
+    files = files[:20]
     named = f": {', '.join(files[:5])}{' and more' if len(files) > 5 else ''}" if files else ""
     return Refused(409, f"{what} would overwrite local changes{named}. Nothing was changed; commit your changes, or stash them and try again", {"overwrite": True, "files": files})
 
@@ -1603,7 +1706,8 @@ async def fetch(t: Target, remote: object, prune: bool) -> dict:
     names = await _remote_names(t)
     if not names:
         raise Refused(409, "this repository has no remote")
-    args = ["fetch"]
+    await _hold(t, "fetch", gitsafe.NETWORK, names)
+    args = ["fetch", *_submodule_flags()]
     if prune:
         args.append("--prune")
     if remote:
@@ -1626,11 +1730,12 @@ async def pull(t: Target, mode: object) -> dict:
     upstream = upstream.strip()
     if code != 0 or not upstream:
         raise Refused(409, f"{branch} has no upstream branch; push it once to set one")
+    await _hold(t, "pull", f"{gitsafe.NETWORK}|{gitsafe.MERGE}" if how == "merge" else gitsafe.NETWORK, await _remote_names(t))
     code, remote, _ = await run(t.root, ["config", "--get", f"branch.{branch}.remote"])
     remote = remote.strip()
     if code == 0 and remote and remote != ".":
         name = await _remote_name(t, remote)
-        code, out, err = await run(t.root, ["fetch", name], timeout=NET_TIMEOUT)
+        code, out, err = await run(t.root, ["fetch", *_submodule_flags(), name], timeout=NET_TIMEOUT)
         if code != 0:
             raise Refused(409, _clip(_pub(err) or _pub(out) or "git fetch failed"))
     if not await _has_ref(t, f"{branch}@{{upstream}}"):
@@ -1659,10 +1764,16 @@ async def pull(t: Target, mode: object) -> dict:
     if sign:
         args.append("-S")
     args.append(f"{branch}@{{upstream}}")
-    code, out, err = await run(t.root, args, configs=[*_ident_configs(ident, sign), f"commit.gpgsign={'true' if sign else 'false'}"], env=_ident_env(ident), timeout=NET_TIMEOUT)
+    before = (await must(t.root, ["rev-parse", "HEAD"])).strip()
+    code, out, err = await run(t.root, args, configs=[*_ident_configs(ident, sign), f"commit.gpgsign={'true' if sign else 'false'}"], env=_ident_env(ident))
     if code != 0:
-        await run(t.root, ["merge", "--abort"])
-        raise Refused(409, f"the merge stopped and was aborted, nothing was changed: {_clip(_pub(out) or _pub(err) or 'git merge failed')}", {"diverged": True, "ahead": ahead, "behind": behind})
+        why = _clip(_pub(out) or _pub(err) or "git merge failed")
+        code, _, _ = await run(t.root, ["merge", "--abort"])
+        if code != 0 and (await run(t.root, ["rev-parse", "HEAD"]))[1].strip() == before:
+            await run(t.root, ["reset", "--merge", before])
+        if not await _as_before(t, branch, before):
+            raise Refused(409, f"the merge stopped, and {_not_undone(branch, before)}: {why}")
+        raise Refused(409, f"the merge stopped and was aborted, nothing was changed: {why}", {"diverged": True, "ahead": ahead, "behind": behind})
     return {"ok": True, "result": "merged", "ahead": ahead, "behind": behind, "output": _combined(out, err), "status": await status(t)}
 
 
@@ -1730,16 +1841,51 @@ async def stash_push(t: Target, message: object, untracked: bool) -> dict:
     return {"stash": stashes[0] if stashes else None, "stashes": stashes, "status": await status(t)}
 
 
+def _in_the_way(root: str, name: str, leaving: set[str]) -> str | None:
+    parts = name.split("/")
+    for depth in range(1, len(parts) + 1):
+        here = "/".join(parts[:depth])
+        try:
+            mode = os.lstat(os.path.join(root, *parts[:depth])).st_mode
+        except OSError:
+            return None
+        if depth == len(parts) or not stat.S_ISDIR(mode):
+            return None if here in leaving else here
+    return None
+
+
+async def _stash_blocked(t: Target, exact: str) -> list[str]:
+    dirty = {entry["path"] for entry in (await status(t))["files"] if entry["unstaged"]}
+    changed = await _names(t.root, ["diff-tree", "-r", "--name-only", "-z", f"{exact}^1", exact])
+    differs = await _names(t.root, ["diff-index", "--cached", "--name-only", "-z", exact])
+    deleted = await _names(t.root, ["diff-tree", "-r", "--diff-filter=D", "--name-only", "-z", f"{exact}^1", exact])
+    leaving = {name for name in deleted if _pub(name) not in dirty}
+    blocked = {name for name in changed & differs if _pub(name) in dirty}
+    for name in await _names(t.root, ["ls-tree", "-r", "--name-only", "-z", f"{exact}^3"]):
+        found = await asyncio.to_thread(_in_the_way, t.root, name, leaving)
+        if found:
+            blocked.add(found)
+    return sorted(_pub(name) for name in blocked)
+
+
 async def stash_apply(t: Target, index: object, sha: object, pop: bool) -> dict:
     _not_live(t, "apply a stash")
+    await _hold(t, "apply a stash", gitsafe.MERGE)
     ref = await _stash_ref(t, index, sha)
     exact = (await must(t.root, ["rev-parse", ref])).strip()
+    loose = await _has_ref(t, f"{exact}^3")
+    if loose:
+        blocked = await _stash_blocked(t, exact)
+        if blocked:
+            raise _would_overwrite("applying the stash", blocked)
     code, out, err = await run(t.root, ["stash", "apply", exact])
     text = _pub(err) + "\n" + _pub(out)
     conflicted = code != 0 and "CONFLICT" in text
     if code != 0 and not conflicted:
+        if loose:
+            raise Refused(409, f"the stash may have been applied only in part, and it was kept; look at the changes before you try again: {_clip(_pub(err) or 'git stash apply failed')}")
         if OVERWRITE_RE.search(text):
-            raise _overwrite_refusal("applying the stash", err, out)
+            raise _overwrite_refusal("applying the stash", err, "")
         raise Refused(409, _clip(text.strip() or "git stash apply failed"))
     dropped = False
     if pop and not conflicted:
@@ -1798,7 +1944,8 @@ async def tag_push(t: Target, name: object, remote: object) -> dict:
     if not await _has_ref(t, f"refs/tags/{tag}"):
         raise Refused(404, f"there is no tag named {tag}")
     where = await _remote_name(t, remote)
-    code, out, err = await run(t.root, ["push", "--no-force-with-lease", where, f"refs/tags/{tag}:refs/tags/{tag}"], timeout=NET_TIMEOUT)
+    await _hold(t, "push a tag", gitsafe.NETWORK, [where])
+    code, out, err = await run(t.root, ["push", "--no-force-with-lease", *_submodule_flags(), where, f"refs/tags/{tag}:refs/tags/{tag}"])
     if code != 0:
         raise Refused(409, _clip(_pub(err) or _pub(out) or "git push failed"))
     return {"ok": True, "output": _combined(out, err)}

@@ -1,7 +1,10 @@
+import contextlib
+import contextvars
 import hashlib
 import os
 import re
 from pathlib import Path
+from typing import Iterator, Optional
 
 from app.core import config
 from app.core import workspace_root as ws
@@ -11,8 +14,24 @@ SAFE_REF = re.compile(r"^(?!-)[A-Za-z0-9._:/@-]{1,120}$")
 SENSITIVE_PREFIXES = (".formsubstrate/plugins", ".formsubstrate/cogentics", ".claude", ".mcp.json", ".git")
 
 
+_held: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar("formsubstrate_channel_root", default=None)
+
+
 def root() -> Path:
-    return Path(ws.real_root())
+    return Path(_held.get() or ws.real_root())
+
+
+@contextlib.contextmanager
+def hold(base: Path) -> Iterator[None]:
+    token = _held.set(str(base))
+    try:
+        yield
+    finally:
+        _held.reset(token)
+
+
+def resolve(rel: str, *, write: bool = False) -> tuple[str, str]:
+    return ws.resolve(rel, write=write, base=str(root()))
 
 
 def state_dir(base: Path | None = None) -> Path:
@@ -37,7 +56,7 @@ def has_symlink(rel: str, base: Path | None = None) -> bool:
 
 
 def safe_target(rel: str) -> tuple[Path, str]:
-    real, clean = ws.resolve(rel, write=True)
+    real, clean = resolve(rel, write=True)
     if has_symlink(clean):
         raise ws.Refused(403, "symlinked path components are refused")
     return Path(real), clean
@@ -45,11 +64,11 @@ def safe_target(rel: str) -> tuple[Path, str]:
 
 def is_sensitive(rel: str) -> bool:
     try:
-        real, clean = ws.resolve(rel, write=True)
+        real, clean = resolve(rel, write=True)
     except ws.Refused:
         return True
     low = clean.lower()
-    rlow = os.path.relpath(real, ws.real_root()).replace(os.sep, "/").lower()
+    rlow = os.path.relpath(real, root()).replace(os.sep, "/").lower()
     for cand in (low, rlow):
         for pre in SENSITIVE_PREFIXES:
             if cand == pre or cand.startswith(pre + "/"):

@@ -4,6 +4,37 @@ Versions follow `v*.*.*` with dots. Dates are US Eastern. The newest version is 
 
 The app was renamed Substrate (family name FormSubstrate, machine name `formsubstrate`) at 0.17.0. The entries below read with the new name throughout; the git history keeps the former one.
 
+## 0.31.1 · 2026-12-25
+
+A fix release: saving, discarding, rewinding and removing a session no longer lose work, sessions go on where they stopped, and git keeps up with large projects and slow hooks.
+
+### Changed
+
+- When a project's own git settings can start a program, Fetch, Pull, Push, Sign and Push, pushing a tag and applying a stash ask you to trust the workspace first. Settings in your own git configuration are never held back.
+- Rename Symbol changes every file of the project that uses the symbol, not only the open ones. It asks before it writes files that are not open, because Undo does not take those back.
+- An SVG can be edited as text: its picture tab has Open as Text, and a search hit in it opens the line.
+- New Session starts from the current commit unless you type a base, not from the branch that was current when the folder was opened.
+- Deleting a folder says that only an empty folder is deleted. Before, it promised to delete everything in it and then refused.
+
+### Fixed
+
+- Saving from a diff tab no longer damages a file that is not UTF-8: its diff is read only. Before, every accented letter in the file was replaced. Unsaved edits in a diff tab also stay when the file changes to something it cannot show.
+- A snapshot also holds a file that is ignored but was added by force, and going back to the snapshot brings it back. Before, Rewind and Reject deleted such a file for good.
+- Removing a session keeps every commit made in it and names the branches they are on. Before, commits on a detached HEAD went without a word.
+- Open files show the new text at once after Discard, Reject, Rewind, a branch switch, Pull or a stash, and keep their undo. Before, they kept the old text, and saving could bring it back.
+- A graph run or a channel turn stays in the folder it was started in. Before, it went on in the project you opened next.
+- Commit waits until every conflict is resolved, also one from a stash. Before, Commit All could commit the conflict markers.
+- A Claude member of a channel answers after it read a large file. Before, its turn ran on for good. A turn cut off by closing Substrate shows as failed after the next start.
+- A running session keeps its slot gate and its Substrate tools after Substrate is closed and opened again. Writes made meanwhile are marked Gate skipped.
+- Every ended session can be resumed, also Codex, Cursor, Antigravity and Grok, and one that ended asking for a permission can be answered with a comment. A session made with Plan stays read only when it is resumed.
+- A session starts in a repository whose checkout takes longer than a minute, and a failed start leaves no folder or branch behind.
+- Commit hooks may take up to 15 minutes, and a git command that is stopped no longer leaves the repository locked.
+- One empty git repository inside the project no longer blocks snapshots, Discard, Reject and Rewind; Substrate says that it was left out. Discard and Accept work for renamed files.
+- Branches and tags with `@`, `+`, `#` or accented letters can be switched to, pushed and deleted. Before, they were listed and then refused.
+- Staging, discarding and accepting a file such as `[id].ts` touches only that file, and names that start with a colon work.
+- Applying a stash names what is in its way and changes nothing. Before, it could put some files back and still say that nothing was changed.
+- On macOS and Windows a file or folder can be renamed to another letter case.
+
 ## 0.31.0 · 2026-12-25
 
 Substrate starts on Android again, and files can be saved out of the app there. The Android changes were checked on a computer that imitates Android, not on a phone or tablet.

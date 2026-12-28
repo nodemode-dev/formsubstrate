@@ -97,7 +97,7 @@ export function editsOf(edit: WorkspaceEdit | null | undefined, same: (uri: stri
 const failure = (verb: string, path: string, err: unknown): EditOutcome =>
   refused(statusOf(err) === 409 ? moved(path) : `${verb} ${baseOf(path)}: ${detailOf(err)}`);
 
-export async function applyWorkspaceEdit(edit: WorkspaceEdit | null | undefined, stamp: ReadonlyMap<string, number>, host: EditHost): Promise<EditOutcome> {
+export async function applyWorkspaceEdit(edit: WorkspaceEdit | null | undefined, stamp: ReadonlyMap<string, number>, host: EditHost, approve?: (unopened: number) => Promise<boolean>): Promise<EditOutcome> {
   const steps = stepsOf(edit);
   if (!steps) return refused(unsupported());
   if (!steps.length) return { applied: true, reason: '' };
@@ -137,6 +137,8 @@ export async function applyWorkspaceEdit(edit: WorkspaceEdit | null | undefined,
       return failure(t('Cannot open'), pathFor(s.uri), err);
     }
   }
+  const unopened = made.size + Array.from(disk.keys()).filter((uri) => !host.openDoc(uri)).length;
+  if (approve && unopened && !(await approve(unopened))) return refused('');
 
   host.sync();
   const live = new Map<string, { doc: Text; changes: ChangeSet | null }>();

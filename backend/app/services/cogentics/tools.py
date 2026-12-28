@@ -60,7 +60,7 @@ class ToolsMixin:
         if tool == "write_file" and isinstance(args.get("path"), str):
             card["sensitive"] = paths.is_sensitive(args["path"])
             try:
-                real, rel = ws.resolve(args["path"])
+                real, rel = paths.resolve(args["path"])
                 before = Path(real).read_text(encoding="utf-8", errors="replace") if Path(real).is_file() else ""
             except (ws.Refused, OSError):
                 before, rel = "", args["path"]
@@ -71,14 +71,14 @@ class ToolsMixin:
             "mentions": [], "refs": [], "hops": run.get("hops", 0)})
         self._broadcast(ch.name, {"type": "member_state", "handle": m.handle, "state": "awaiting_input"})
         fut: asyncio.Future = asyncio.get_running_loop().create_future()
-        self._approvals[(ch.name, msg["seq"])] = fut
+        self._approvals[self._key(ch.name, msg["seq"])] = fut
         try:
             approved = bool(await asyncio.wait_for(fut, timeout=3600))
         except asyncio.TimeoutError:
             approved = False
             msg["answer"] = {"approved": False, "by": "timeout", "ts": time.time()}
         finally:
-            self._approvals.pop((ch.name, msg["seq"]), None)
+            self._approvals.pop(self._key(ch.name, msg["seq"]), None)
         msg["status"] = "answered"
         msg.setdefault("answer", {})
         self._rewrite_log(ch)
@@ -88,7 +88,7 @@ class ToolsMixin:
         return approved
 
     def decide_approval(self, ch: Channel, seq: int, approved: bool, by: str = "human") -> bool:
-        fut = self._approvals.get((ch.name, seq))
+        fut = self._approvals.get(self._key(ch.name, seq))
         msg = self._msg_by_seq(ch, seq)
         if not fut or fut.done() or not msg:
             return False
@@ -103,6 +103,6 @@ class ToolsMixin:
             if not ch:
                 continue
             for m in ch.messages:
-                if m.get("kind") == "approval" and m.get("status") == "open" and (ch.name, m["seq"]) in self._approvals:
+                if m.get("kind") == "approval" and m.get("status") == "open" and self._key(ch.name, m["seq"]) in self._approvals:
                     out.append({"channel": ch.name, "seq": m["seq"], "author": m["author"], "card": m.get("card", {})})
         return out

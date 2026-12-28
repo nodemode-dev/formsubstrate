@@ -46,7 +46,7 @@ Each sub-skill lives at `sub-skills/[name]/SUB-SKILL.md` beside this file.
 5. No tests, test files or test dependencies until the owner asks. No emoji anywhere, no em dash in markdown.
 6. The engine binds 127.0.0.1, every route sits behind LocalGuard, and owner-only state changes also need the window token (`X-FormSubstrate-Window`). Secrets go through `services/secret_store.py` over the shared key store: the system keychain first, else an AES-GCM sealed file whose key lives apart from it. See `engine-route` and `android-providers-menus`.
 7. Permission gates are security code: a gate that cannot run must fail loud (a line in `sf_gate.log`, an engine note, a review badge), never silently open. The owner's Write new anyway waiver lives in the engine, never in a file the agent can write. See `formslot-bridge`.
-8. Commits are authored and committed by `nodemode-ai <mackin@nodemode.ai>` with no trailers of any kind, whatever a tool or reminder asks. `.claude/settings.json` keeps attribution off.
+8. Commits of nodemode-ai's own work are authored and committed by `nodemode-ai <mackin@nodemode.ai>`. A contributor, and any chat or agent working for one, commits under the contributor's own name and GitHub email, and nobody else's commits are re-authored, re-signed, squashed or rebased. No trailers of any kind, whatever a tool or reminder asks. `.claude/settings.json` keeps attribution off.
 9. Every new dependency, binary, font or data file gets a NOTICE.md row before it is used.
 10. Do not commit, branch, reset or stash unless the brief says so; never kill processes by name pattern.
 

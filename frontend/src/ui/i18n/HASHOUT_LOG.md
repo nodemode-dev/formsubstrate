@@ -140,6 +140,14 @@ To find the function whose parameter reaches t(), enclosing skips the return typ
 
 The Preferences row helpers showed their label as given, so the check never saw it and the labels stayed English in every language. With the labels and the choices of four selects going through t(), the key list grew from 1692 to 1733: 41 keys, from "Sign commits" and "Route through FormNET" to the font sizes, the auto save delays, "Choose when starting" and "value" (the slider's number box is named "<label> value"). Each was added to the `extra` part of the 27 full tables; es-MX and fr-CA take them from es and fr. They are machine translations, not reviewed by native speakers, and reuse each table's wording where it had it ("Custom Title Bar", "Menus in Window", "Word Wrap", "Commits", the language's word for workspace and headless).
 
+### frontend/src/ui/i18n/more · four sentences for git and the file tree
+
+- refers-to: frontend/src/ui/i18n/more/*.ts (27 tables); frontend/src/ui/editor/follow-disk.ts; frontend/src/ui/snapshot-note.ts; frontend/src/extensions/git/index.ts :: GitPanel.askTrust; frontend/src/extensions/files/index.ts :: FilesTree.remove
+- kind: rationale
+- logged: v0.31.1 · 2026-12-25
+
+"the folder, if it is empty" takes the place of "the folder and everything in it" in each table, with three new sentences beside it. The first and "no longer on disk. The text stays in the tab." follow a file name and a colon, and "Git repositories without a commit are not in the snapshot" is followed by a colon and names. They are machine translations with each table's own words for workspace, snapshot, commit, hook, tool and task, not reviewed by native speakers.
+
 ### frontend/src/ui/i18n/extra · Save a Copy
 
 - refers-to: frontend/src/ui/i18n/extra/ (27 tables)

@@ -1,4 +1,6 @@
 import asyncio
+import contextlib
+import hashlib
 import json
 import logging
 import os
@@ -41,6 +43,7 @@ _prior: dict[str, str | None] = {}
 _touched: dict[str, float] = {}
 _waiting: dict[str, int] = {}
 _tokens: dict[str, str] = {}
+_hashes: dict[str, str] = {}
 _notes: dict[str, list[dict]] = {}
 _waivers: dict[str, list[tuple[str, str, str]]] = {}
 _digests: dict[str, str] = {}
@@ -122,9 +125,40 @@ def notes_for(session_id: str) -> list[dict]:
     return list(_notes.get(session_id, []))
 
 
+def _kept_notes(session_id: str):
+    return config.data_dir() / HOOK_DIR / "notes" / f"{session_id}.jsonl"
+
+
+def drop_kept_notes(session_id: str) -> None:
+    with contextlib.suppress(OSError):
+        _kept_notes(session_id).unlink()
+
+
+def _adopt_notes(session_id: str) -> None:
+    if session_id not in svc._sessions:
+        return
+    target = _kept_notes(session_id)
+    try:
+        lines = target.read_text(encoding="utf-8").splitlines()
+        target.unlink()
+    except FileNotFoundError:
+        return
+    except (OSError, ValueError):
+        logging.getLogger("formsubstrate").warning("the gate notes kept in %s could not be read", target, exc_info=True)
+        return
+    for line in lines[-NOTES_MAX:]:
+        try:
+            note = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(note, dict):
+            add_note({**note, "session": session_id, "kind": "skipped"})
+
+
 async def live_notes(session_id: str) -> list[dict]:
     from app.services import gitops
 
+    _adopt_notes(session_id)
     notes = notes_for(session_id)
     item = svc._sessions.get(session_id)
     root = item.get("worktree") if item else None
@@ -154,14 +188,34 @@ async def live_notes(session_id: str) -> list[dict]:
     return kept
 
 
-def _mint(session_id: str) -> str:
-    _tokens[session_id] = secrets.token_urlsafe(24)
-    return _tokens[session_id]
+def _hash(token: str) -> str:
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+def _mint(item: dict) -> str:
+    token = secrets.token_urlsafe(24)
+    _tokens[item["id"]] = token
+    _hashes[item["id"]] = item["gateHash"] = _hash(token)
+    return token
+
+
+def restore(item: dict) -> None:
+    known = item.get("gateHash")
+    if isinstance(known, str) and len(known) == 64 and known.isascii():
+        _hashes[item["id"]] = known
+
+
+def holder(token: str) -> str | None:
+    mark = _hash(token)
+    for session_id, known in list(_hashes.items()):
+        if secrets.compare_digest(mark, known) and session_id in svc._sessions:
+            return session_id
+    return None
 
 
 def verify(session_id: object, token: str | None) -> None:
-    known = _tokens.get(session_id) if isinstance(session_id, str) else None
-    if not known or not token or not secrets.compare_digest(known.encode("utf-8"), token.encode("utf-8")):
+    known = _hashes.get(session_id) if isinstance(session_id, str) else None
+    if not known or not token or not secrets.compare_digest(known, _hash(token)):
         raise svc.Refused(403, "that session token is not valid")
 
 
@@ -178,7 +232,7 @@ def session_env(item: dict) -> dict[str, str]:
         "FORMSUBSTRATE_SESSION": item["id"],
         "FORMSUBSTRATE_WORKTREE": item["worktree"],
         "FORMSUBSTRATE_REPO": item["repo"],
-        TOKEN_ENV: _mint(item["id"]),
+        TOKEN_ENV: _mint(item),
     }
     found = formslot.binary()
     if found:
@@ -296,7 +350,7 @@ def answer(gate_id: str, choice: str) -> dict:
 
 def _waive(gate: dict) -> None:
     mark = _digests.get(gate["id"], "")
-    if not mark or not gate["slots"] or gate["session"] not in _tokens:
+    if not mark or not gate["slots"] or gate["session"] not in _hashes:
         return
     entry = (gate["path"], gate["slots"][0]["id"], mark)
     kept = [e for e in _waivers.get(gate["session"], []) if e != entry]
@@ -342,6 +396,10 @@ async def wait(gate_id: str, timeout: float, request) -> dict:
 def close_session(session_id: str) -> None:
     _prior.pop(session_id, None)
     _tokens.pop(session_id, None)
+    _hashes.pop(session_id, None)
+    item = svc._sessions.get(session_id)
+    if item is not None:
+        item.pop("gateHash", None)
     _notes.pop(session_id, None)
     _waivers.pop(session_id, None)
     for gate in [g for g in _gates.values() if g["session"] == session_id and g["choice"] is None]:

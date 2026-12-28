@@ -43,7 +43,7 @@ Trust lets Substrate:
 - let triggers start recipes;
 - load plugins from the project's `.formsubstrate/plugins` folder (bundled plugins load without trust).
 
-Without trust you can still edit, search, review and commit. Advise trust only for a project whose programs the person would run themselves; a cloned stranger's repository can stay untrusted and still be reviewed.
+Without trust you can still edit, search, review and commit. Fetch, Pull, Push and applying a stash work too, unless the project's own git settings can start a program with them; Substrate then names the setting and asks for trust first. Advise trust only for a project whose programs the person would run themselves; a cloned stranger's repository can stay untrusted and still be reviewed.
 
 ## Gate
 

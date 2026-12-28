@@ -95,7 +95,7 @@ class RouteMixin:
             self._dispatch(ch, m, dict(delivery))
 
     def _enqueue(self, ch: Channel, m: Member, delivery: dict) -> None:
-        key = (ch.name, m.handle)
+        key = self._key(ch.name, m.handle)
         self._inbox.setdefault(key, []).append(delivery)
         if self._busy.get(key):
             self._broadcast(ch.name, {"type": "member_state",
@@ -106,7 +106,7 @@ class RouteMixin:
         self._spawn(self._drain(ch, m))
 
     async def _drain(self, ch: Channel, m: Member) -> None:
-        key = (ch.name, m.handle)
+        key = self._key(ch.name, m.handle)
         try:
             while self._inbox.get(key):
                 q = self._inbox[key]

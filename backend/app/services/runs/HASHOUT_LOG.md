@@ -122,3 +122,11 @@ Exercised on a scratch git repo with a stand-in `claude` (SUBFORM_BIN_DIR) and a
 - logged: v0.25.0 · 2026-11-22
 
 Left alone in v0.25.0. An agent node builds a Claude Code command line (stream-json input and output, `--mcp-config`, `--settings`, permission flags) and reads Claude Code's events; letting a node name Codex, Cursor or Antigravity would need a second reader and a per-program argv there, which is not a small change. Runs keep `find_agent("claude")`, which now honours the Claude Code path from Preferences. The FormNET switch does not reach runs either: it is for terminals only.
+
+### backend/app/services/runs/tools.py · root in every tool; engine.py · exec_tool, node_agent, node_call_graph; core/workspace_root.py · resolve (base)
+
+- refers-to: backend/app/services/runs/tools.py :: protected_target, preview_diff, call, shared, _still_open; backend/app/services/runs/engine.py :: exec_tool, node_agent, node_call_graph; backend/app/services/runs/agent.py :: run_claude; backend/app/services/runs/rt.py :: plain_path, load_saved_graph; backend/app/core/workspace_root.py :: resolve
+- kind: warning-context
+- logged: v0.31.1 · 2026-12-25
+
+A run keeps `run.root`, but its nodes asked `workspace_root` for the open folder each time, so after Open Folder the next step listed, read, wrote or ran a command in the other project, on an approval and a trust given for the first. Every step now gets `run.root`; never call `ws.real_root()` or `ws.resolve()` without `base` from a node. The shared library tools (knowledge collections, plugins) can only work in the open folder, so while another one is open they answer an error instead; tools of an MCP server do not depend on the folder and still run.
