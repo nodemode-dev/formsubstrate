@@ -4,6 +4,14 @@ Versions follow `v*.*.*` with dots. Dates are US Eastern. The newest version is 
 
 The app was renamed Substrate (family name FormSubstrate, machine name `formsubstrate`) at 0.17.0. The entries below read with the new name throughout; the git history keeps the former one.
 
+## 0.31.2 · 2026-12-29
+
+A small release for Android. On macOS, Windows and Linux nothing changes.
+
+### Changed
+
+- On Android the engine answers only Substrate's own window. Agents still reach it at `/mcp` with their token.
+
 ## 0.31.1 · 2026-12-25
 
 A fix release: saving, discarding, rewinding and removing a session no longer lose work, sessions go on where they stopped, and git keeps up with large projects and slow hooks.
