@@ -1,3 +1,4 @@
+import json
 import logging
 import os
 import secrets
@@ -7,7 +8,41 @@ from pathlib import Path
 
 START_LIMIT = 90.0
 TOKEN_ENV = "FORMSUBSTRATE_WINDOW_TOKEN"
+COOKIE = "formsubstrate-window"
+REFUSED = "Substrate answers its own window only"
 _HELD: dict = {}
+
+
+class OwnWindowOnly:
+    """Every app on the device can reach 127.0.0.1, so what is under /api/ answers only the app's own window here:
+    the window key comes in its header, or in the cookie the shell sets before the page loads. The window sends the
+    header only where a route asks for it, so the cookie counts for every method. /api/hooks/ checks a signature itself."""
+
+    def __init__(self, app, header: str, key: str) -> None:
+        from starlette.requests import cookie_parser
+
+        self.app, self.header, self.key, self.cookies = app, header.lower(), key, cookie_parser
+
+    def _valid(self, given) -> bool:
+        return isinstance(given, str) and secrets.compare_digest(given.encode("utf-8"), self.key.encode("utf-8"))
+
+    def admits(self, scope) -> bool:
+        path = "/" + str(scope.get("path", "")).lstrip("/")
+        if not path.startswith("/api/") or path.startswith("/api/hooks/"):
+            return True
+        headers = {k.decode("latin-1").lower(): v.decode("latin-1") for k, v in scope.get("headers", [])}
+        return self._valid(headers.get(self.header)) or self._valid(self.cookies(headers.get("cookie", "")).get(COOKIE))
+
+    async def __call__(self, scope, receive, send) -> None:
+        if scope["type"] == "lifespan" or self.admits(scope):
+            await self.app(scope, receive, send)
+            return
+        if scope["type"] == "websocket":
+            await send({"type": "websocket.close", "code": 4403})
+            return
+        body = json.dumps({"detail": REFUSED}).encode("utf-8")
+        await send({"type": "http.response.start", "status": 403, "headers": [(b"content-type", b"application/json"), (b"content-length", str(len(body)).encode())]})
+        await send({"type": "http.response.body", "body": body})
 
 
 def _environment(home: str, dist: str) -> tuple[Path, int]:
@@ -66,7 +101,7 @@ def start(home: str, key: bytes, notices: str = "", dist: str = "") -> str:
     log = logging.getLogger("formsubstrate")
     if local_guard.WINDOW_TOKEN != window:
         raise RuntimeError("the engine was imported before the Android shell gave it its window key")
-    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, loop="asyncio", http="h11", ws="wsproto",
+    server = uvicorn.Server(uvicorn.Config(OwnWindowOnly(app, local_guard.WINDOW_HEADER, window), host="127.0.0.1", port=port, loop="asyncio", http="h11", ws="wsproto",
                                            lifespan="on", log_level="info", access_log=False))
     failure: list[BaseException] = []
     reasons = _Reasons()
