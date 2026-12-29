@@ -42,3 +42,11 @@ The app did not start (issue 32): two modules imported packages that are not in 
 Traps: Maven Central answered 429 for the Chaquopy plugin, so `./gradlew` did not resolve it in this workspace; the Kotlin was compiled with an init script outside the repository that points at Google's mirror. Two failed starts and a good one in the same Python process were tried on a desktop, not Try again after the 90 second limit, when the first engine thread may still be alive.
 
 Left open: no APK was built and nothing ran on a device or emulator. If the engine stops while the window is open, the window is not opened again until the activity is made anew. Text sent without a file (Send from a browser) is ignored without a word. `strings.xml` is English only.
+
+## v0.31.2 · the engine answers its own window only (Tue Dec 29 2026, Eastern)
+
+Every app on a device can reach 127.0.0.1. `OwnWindowOnly` in `backend/formsubstrate_android.py` wraps the whole app, so whatever is under `/api/`, the editor's and the debugger's sockets too, needs the window key, and a route added later has it. The desktop engine is untouched. `/mcp` keeps its bearer token, and `/api/hooks/` its signature.
+
+`MainActivity.kt` sets the key as a cookie (HttpOnly, SameSite=Strict) before it loads the page. Here the cookie counts for changes too, not only for reads as in the other Form apps: the window sends the key's header only on the routes that ask for it (`require_window`), and those go on asking for it.
+
+Run: the engine started through `formsubstrate_android.start` on Linux, asked with and without the key, and the built window in Chrome with the cookie; the 409 answers for git, runs and tasks are the ones Android gets anyway. No APK was built and no device was tried.
