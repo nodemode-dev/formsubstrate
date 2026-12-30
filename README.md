@@ -160,6 +160,21 @@ Nothing leaves your computer unless you use a feature that needs it. Substrate c
 - **formslot** is reached on this computer only (`127.0.0.1`).
 - **Links.** The desktop app opens an `http`, `https` or `mailto` link in your browser only when you click it.
 
+<!-- formbench:start -->
+## FormBench
+
+<p>
+  <a href="https://formai.tools/benchmarks/formsubstrate/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://formai.tools/benchmarks/formsubstrate/score-dark.svg">
+      <img src="https://formai.tools/benchmarks/formsubstrate/score.svg" alt="FormSubstrate's current FormBench scores: Parity and Beyond" width="720">
+    </picture>
+  </a>
+</p>
+
+How FormSubstrate compares with what it replaces and with its open rivals, check by check: [formai.tools/benchmarks/formsubstrate](https://formai.tools/benchmarks/formsubstrate/). The picture always shows the newest scores.
+<!-- formbench:end -->
+
 ## Download
 
 | Platform | Download | Release |
